@@ -320,6 +320,11 @@ Test
 
     A test was considered risky
 
+``PHPUnit\Event\Test\TimeLimitExceeded``
+
+    A test was aborted because it ran for longer than its time limit (see :ref:`risky-tests.test-execution-timeout`); ``timeLimit()``
+    returns the limit in seconds. This event is followed by ``PHPUnit\Event\Test\ConsideredRisky`` for the same test
+
 ``PHPUnit\Event\Test\MarkedIncomplete``
 
     A test was marked incomplete

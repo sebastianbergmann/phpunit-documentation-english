@@ -386,7 +386,10 @@ Reporting
    Prints defects in reverse order. This shows the most recently encountered defects first, which can be useful for large test suites.
 
 ``--compact``
-   Replaces the default progress and result output with a compact format that omits the progress section, the timing and memory usage line, and color codes. By default only errors, failures, risky tests, and the errors and warnings reported by PHPUnit itself are shown in detail; the ``--display-*`` options can be used to include additional issues, which are otherwise only counted in the summary line. The last record of the compact output is the receipt of the test run, which records what was run and how the run ended (see :ref:`textui.receipt`). Compact output can also be activated by setting the ``PHPUNIT_COMPACT_OUTPUT`` environment variable to ``1``. See :ref:`textui.output.alternative-formats.compact` for details.
+   Replaces the default progress and result output with a compact format that omits the progress section, the ``Time: ..., Memory: ...`` line, and color codes. By default only errors, failures, risky tests, and the errors and warnings reported by PHPUnit itself are shown in detail; the ``--display-*`` options can be used to include additional issues, which are otherwise only counted in the summary line. The last record of the compact output is the receipt of the test run, which records what was run, how the run ended, and how long it took to run the tests (see :ref:`textui.receipt`). Compact output can also be activated by setting the ``PHPUNIT_COMPACT_OUTPUT`` environment variable to ``1``. See :ref:`textui.output.alternative-formats.compact` for details.
+
+``--json``
+   Replaces all output of PHPUnit, including the runtime information, with the result of the test run as a single JSON document on a single line that is written to standard output (see :ref:`textui.json`). This is intended for programs that run PHPUnit and read the result. Cannot be combined with ``--compact``, ``--teamcity``, ``--testdox``, ``--testdox-summary``, ``--debug``, ``--no-output``, ``--no-progress``, ``--no-results``, or ``--stderr``. To write the document to a file instead, use ``--log-json`` (see :ref:`appendixes.cli-options.logging`).
 
 ``--teamcity``
    Replaces the default progress and result output with TeamCity format. This is used for integration with JetBrains TeamCity and other CI tools that support the TeamCity service message protocol.
@@ -408,6 +411,9 @@ Reporting
 
 Logging
 =======
+
+``--log-json <file>``
+   Writes the result of the test run as a single JSON document on a single line to the specified file. The document records what was run and how the test run ended and lists everything that is not a test that simply passed (see :ref:`textui.json`). To make the document the only output of PHPUnit, use ``--json`` instead.
 
 ``--log-junit <file>``
    Writes the test results in JUnit XML format to the specified file. This format is widely supported by CI/CD tools for test result reporting.
