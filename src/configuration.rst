@@ -412,6 +412,9 @@ Logging
     * - CLI option
       - XML setting
       - Default
+    * - ``--log-json <file>``
+      - :ref:`\<json outputFile\> <appendixes.xml-configuration-file.logging.json>` under ``<logging>``
+      - —
     * - ``--log-junit <file>``
       - :ref:`\<junit outputFile\> <appendixes.xml-configuration-file.logging.junit>` under ``<logging>``
       - —
@@ -543,6 +546,7 @@ Alternative output and event streaming:
 
 - ``--debug``
 - ``--with-telemetry``
+- ``--json``
 - ``--teamcity``
 - ``--log-events-text <file>``
 - ``--no-output``

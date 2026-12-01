@@ -1971,12 +1971,32 @@ The ``<logging>`` element and its children can be used to configure the logging 
 .. code-block:: xml
 
     <logging>
+        <json outputFile="result.json"/>
         <junit outputFile="junit.xml"/>
         <otr outputFile="otr.xml" includeGitInformation="false"/>
         <teamcity outputFile="teamcity.txt"/>
         <testdoxHtml outputFile="testdox.html"/>
         <testdoxText outputFile="testdox.txt"/>
     </logging>
+
+
+.. _appendixes.xml-configuration-file.logging.json:
+
+The ``<json>`` Element
+----------------------
+
+Parent element: ``<logging>``
+
+Configures a logfile with the result of the test run as a single JSON document.
+
+The document records what was run and how the test run ended and lists everything that is not a test that simply passed (see :ref:`textui.json`).
+
+The ``outputFile`` Attribute
+****************************
+
+Possible values: string
+
+The file to which the result of the test run in JSON format is written.
 
 
 .. _appendixes.xml-configuration-file.logging.junit:

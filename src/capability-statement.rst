@@ -139,7 +139,7 @@ itself opens a network connection:
    exits without running tests.
 
 ``socket://`` targets
-   When the target of ``--log-junit``, ``--log-teamcity``, ``--testdox-html``, or
+   When the target of ``--log-json``, ``--log-junit``, ``--log-teamcity``, ``--testdox-html``, or
    ``--testdox-text``, or of the corresponding element of the
    :ref:`\<logging\> <appendixes.xml-configuration-file.logging>` element, has the form
    ``socket://<host>:<port>``, then PHPUnit opens a TCP connection to that host and port and
@@ -170,7 +170,7 @@ A file or directory is only written to the target that is given for it on the co
 the XML configuration file, and only when it is requested. A file that already exists is
 overwritten. For most logs and code coverage reports, directories that are missing are created.
 
-- Logs: ``--log-otr``, ``--log-junit``, ``--log-teamcity``, ``--testdox-html``,
+- Logs: ``--log-otr``, ``--log-json``, ``--log-junit``, ``--log-teamcity``, ``--testdox-html``,
   ``--testdox-text``, and ``--log-events-text`` (see :ref:`textui.logging`) as well as the
   :ref:`\<logging\> <appendixes.xml-configuration-file.logging>` element
 - Code coverage reports: ``--coverage-clover``, ``--coverage-cobertura``, ``--coverage-crap4j``,

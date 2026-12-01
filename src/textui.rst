@@ -503,7 +503,7 @@ The ``--teamcity`` option replaces the default progress and result output with T
 Compact
 ^^^^^^^
 
-The ``--compact`` option replaces the default progress and result output with a compact format that is stripped down to what is actionable: there is no progress section, no timing or memory usage line, and no use of color. When all tests pass, only the runtime information section, a single summary line, and the receipt of the test run are printed:
+The ``--compact`` option replaces the default progress and result output with a compact format that is stripped down to what is actionable: there is no progress section, no ``Time: ..., Memory: ...`` line, and no use of color. The time it took to run the tests is reported by the receipt of the test run; memory usage is not reported. When all tests pass, only the runtime information section, a single summary line, and the receipt of the test run are printed:
 
 .. parsed-literal::
 
@@ -524,6 +524,7 @@ The ``--compact`` option replaces the default progress and result output with a 
     Extensions: (none)
     Started: 2027-02-05T10:00:00+00:00
     Ended: 2027-02-05T10:00:02+00:00 (completed)
+    Duration: 1.800 seconds
     Shell exit code: 0
     Tests: 4699 run, 13576 assertions
     Issues triggered by tests: (none)
@@ -567,7 +568,28 @@ Compact output can also be activated by setting the ``PHPUNIT_COMPACT_OUTPUT`` e
 
 .. admonition:: Note
 
-   When both the ``PHPUNIT_COMPACT_OUTPUT`` environment variable and the ``--compact`` CLI option are set, compact output is used. The CLI option ``--compact`` cannot be combined with ``--teamcity``, ``--testdox``, ``--testdox-summary``, ``--debug``, or ``--no-output``.
+   When both the ``PHPUNIT_COMPACT_OUTPUT`` environment variable and the ``--compact`` CLI option are set, compact output is used. The CLI option ``--compact`` cannot be combined with ``--json``, ``--teamcity``, ``--testdox``, ``--testdox-summary``, ``--debug``, or ``--no-output``.
+
+
+.. _textui.output.alternative-formats.json:
+
+JSON
+^^^^
+
+The ``--json`` option replaces all output of PHPUnit, including the runtime information, with the result of the test run as a single JSON document on a single line (see :ref:`textui.json`):
+
+.. parsed-literal::
+
+    $ ./tools/phpunit --json tests
+    {"schemaVersion":1,"invocation":{...},"outcome":{"status":"completed","shellExitCode":0,...},"tests":{"selected":3,"run":3,"passed":3,...},"observations":[]}
+
+This is intended for a program that runs PHPUnit and reads the result, for instance a mutation testing tool or an LLM-based coding assistant. The document says what was run, how the test run ended, and what went wrong, and its size does not depend on the size of the test suite when all tests pass.
+
+.. admonition:: Note
+
+   The CLI option ``--json`` cannot be combined with ``--compact``, ``--teamcity``, ``--testdox``, ``--testdox-summary``, ``--debug``, ``--no-output``, ``--no-progress``, ``--no-results``, or ``--stderr``. PHPUnit warns when it is; the warning is listed in the document as an observation.
+
+   To write the document to a file and keep the output of PHPUnit as it is, use ``--log-json <file>`` (see :ref:`textui.logging`).
 
 
 .. _textui.output.controlling:
@@ -609,6 +631,8 @@ The options described above fall into two groups:
 - ``--testdox``, ``--teamcity``, ``--compact``, and ``--debug`` select an **alternative** output format that replaces the default progress and result output.
 
 The ``--no-*`` options apply to the default output format only. They do not suppress the output produced by an alternative output format. For example, ``--testdox --no-output`` will still produce TestDox output.
+
+``--json`` is different from both groups: it replaces all output of PHPUnit, including the runtime information, with the result of the test run in JSON format (see :ref:`textui.output.alternative-formats.json`). It cannot be combined with an option of either group.
 
 The ``--testdox-html`` and ``--testdox-text`` options are **logging** options (see :ref:`textui.logging`): they write a TestDox-formatted report to a file. They are not intended to replace or augment the console output. Use ``--testdox`` when you want TestDox-formatted output on the console.
 
@@ -773,6 +797,7 @@ PHPUnit can write test results to log files in various formats:
 
 - ``--log-otr <file>`` writes test results in Open Test Reporting (OTR) XML format (recommended)
 - ``--log-junit <file>`` writes test results in JUnit XML format (legacy)
+- ``--log-json <file>`` writes the result of the test run as a single JSON document
 - ``--log-teamcity <file>`` writes test results in TeamCity format (used by PhpStorm)
 - ``--testdox-html <file>`` writes test results in TestDox format as an HTML file
 - ``--testdox-text <file>`` writes test results in TestDox format as a plain text file
@@ -783,6 +808,8 @@ These logfiles are commonly used for CI tool integration and reporting.
 The ``--testdox-html`` and ``--testdox-text`` options write a report to a file; they are not intended to replace or augment the console output. For TestDox-formatted console output use ``--testdox`` (see :ref:`textui.output.alternative-formats.testdox`).
 
 The logfile in Open Test Reporting XML format contains the receipt of the test run, which records what was run and how the run ended (see :ref:`textui.receipt`).
+
+The logfile in JSON format does not report each test. It contains the receipt of the test run and lists everything that is not a test that simply passed (see :ref:`textui.json`). Its target can be ``php://stdout``; to make it the only output of PHPUnit, use ``--json`` instead (see :ref:`textui.output.alternative-formats.json`).
 
 Logging can also be configured in the XML configuration file (see :ref:`appendixes.xml-configuration-file.logging`).
 
@@ -796,7 +823,7 @@ Receipt of the test run
 
 A process that runs PHPUnit learns one number from it: the shell exit code (see :ref:`textui.exit-codes`). That number cannot say which version of PHPUnit was run with which arguments and which configuration, and it cannot say whether the selected tests were run at all.
 
-The receipt of the test run records this information. It is written whenever ``--log-otr`` or ``--compact`` is used; there is no option to request it. It is intended for callers that are not a person watching the run:
+The receipt of the test run records this information. It is written whenever ``--log-otr``, ``--log-json``, ``--json``, or ``--compact`` is used; there is no option to request it. It is intended for callers that are not a person watching the run:
 
 - A tool that runs PHPUnit and interprets the result, for instance a mutation testing tool, reads the receipt instead of parsing output that is meant for humans.
 - A person who checks the work of a CI pipeline or of an LLM-based coding assistant can verify afterwards what "all tests pass" refers to.
@@ -817,8 +844,9 @@ The first part records what is being run. It is determined when the test run sta
 The second part records how the test run ended. It is the last thing that PHPUnit writes, after the shell exit code is known:
 
 - the time at which the test run ended
-- how the test run ended (see :ref:`textui.receipt.status`)
+- how the test run ended (see :ref:`textui.receipt.status`) and, for a test run that was stopped, the option that stopped it
 - the shell exit code
+- the time it took to run the tests
 - the number of tests that were run and, of those, the number of tests that errored, failed, were skipped, were marked incomplete, or were considered risky
 - the number of assertions
 - the number of issues, separately for the issues that were triggered by tests and for the issues that were triggered by the test runner (see :ref:`textui.receipt.issues`)
@@ -838,6 +866,10 @@ How the test run ended
 ``stopped``
 
     A ``--stop-on-*`` option, or its counterpart in the XML configuration file, ended the test run before every selected test was run (see :ref:`textui.stopping-early`).
+
+    The receipt then names the option that stopped the test run: ``defect``, ``error``, ``failure``, ``warning``, ``risky``, ``deprecation``, ``notice``, ``incomplete``, or ``skipped``. When more than one of these options is satisfied at the same time, the first one in this order is named. What a stopped test run means depends on this: a test run that ``--stop-on-failure`` stopped has a failure, whereas a test run that ``--stop-on-defect`` stopped because of a risky test may have none.
+
+    The option is only named when it is what ended the test run. A test run that was interrupted or that exceeded its time limit does not name one.
 
 ``interrupted``
 
@@ -904,7 +936,7 @@ The first part of the receipt is the ``phpunit:invocation`` element in the ``inf
      </e:finished>
      <e:finished id="0" time="2027-02-05T10:00:02.000000Z">
       <attachments>
-       <phpunit:outcome status="completed" shellExitCode="1" time="2027-02-05T10:00:02.000000Z">
+       <phpunit:outcome status="completed" shellExitCode="1" time="2027-02-05T10:00:02.000000Z" duration="1.800">
         <phpunit:tests run="12" assertions="30" errored="0" failed="0" skipped="1" incomplete="0" risky="1"/>
         <phpunit:issuesTriggeredByTests errors="0" deprecations="2" notices="0" warnings="0" phpunitErrors="0" phpunitDeprecations="0" phpunitNotices="0" phpunitWarnings="0"/>
         <phpunit:issuesTriggeredByTestRunner errors="0" deprecations="0" notices="0" warnings="0" phpunitErrors="0" phpunitDeprecations="0" phpunitNotices="0" phpunitWarnings="1"/>
@@ -916,6 +948,8 @@ The first part of the receipt is the ``phpunit:invocation`` element in the ``inf
 The node for the test run has the id ``0`` and the name ``PHPUnit``. It is started right after the ``infrastructure`` element and it is the parent of the nodes for the outermost test suites. The ids of the nodes for test suites and tests are positive integers.
 
 The ``phpunit:phar`` and ``phpunit:configurationFile`` elements are only present when PHPUnit is run from a PHAR and when an XML configuration file is used, respectively. There is one ``phpunit:argument`` element for each argument, one ``phpunit:bootstrap`` element for each bootstrap script, and one ``phpunit:extension`` element for the bootstrap class of each extension.
+
+The ``phpunit:outcome`` element of a test run that was stopped has a ``stoppedBy`` attribute, for instance ``stoppedBy="failure"``. The ``duration`` attribute is the time it took to run the tests, in seconds. It does not include the time it took to load the bootstrap script and the test suite or to generate code coverage reports, which is why it is smaller than the difference between the two times of the receipt.
 
 The first part of the receipt is written to the logfile, together with the start of the node for the test run, before the bootstrap script is loaded. The logfile of a test run that a bootstrap script, an extension, or a test ends therefore says what was run. Such a logfile ends after its last event, without the ``phpunit:outcome`` element. It is not a well-formed XML document, because its root element is not closed.
 
@@ -943,6 +977,7 @@ Both parts of the receipt are printed as the last record of the compact output (
     Extensions: Vendor\\Extension\\Bootstrap
     Started: 2027-02-05T10:00:00+00:00
     Ended: 2027-02-05T10:00:02+00:00 (completed)
+    Duration: 1.800 seconds
     Shell exit code: 1
     Tests: 12 run, 30 assertions, 1 skipped, 1 risky
     Issues triggered by tests: 2 deprecations
@@ -953,13 +988,24 @@ Each line of the record has a label and a value:
 - ``(none)`` is printed for a value that is empty.
 - An argument that is not made of characters that are safe in every shell is enclosed in single quotes, so that it can be told where one argument ends and where the next one begins.
 - Times are in UTC.
-- How the test run ended is printed in parentheses after the time at which it ended.
+- How the test run ended is printed in parentheses after the time at which it ended. For a test run that was stopped, this names the option that stopped it, for instance ``(stopped by --stop-on-failure)``.
+- The duration is the time it took to run the tests, in seconds.
 - A number of tests or issues that is zero is not printed, with the exception of the number of tests run and the number of assertions.
 - Control characters and line breaks in a value are made visible, so that a value cannot be mistaken for another line of the record.
 
 A test run that does not reach its end does not print the record.
 
 The record is not printed when an extension replaces the output of the test results.
+
+
+.. _textui.receipt.json:
+
+In the result of the test run in JSON format
+--------------------------------------------
+
+The document that ``--json`` and ``--log-json`` write contains both parts of the receipt as ``invocation`` and ``outcome``, together with the numbers of tests (see :ref:`textui.json.invocation-and-outcome`). Instead of the numbers of issues, it lists each issue as an observation that says whether it was triggered by a test or by the test runner (see :ref:`textui.json.observations`).
+
+Unlike the Open Test Reporting XML logfile, the document is written as a whole when the test run ended: a test run that does not reach its end leaves no part of it (see :ref:`textui.json.limitations`).
 
 
 .. _textui.receipt.limitations:
@@ -984,6 +1030,317 @@ The extensions are those that are configured
 
 Arguments are recorded as they were passed
     A command line that contains a secret puts that secret into the logfile and into the compact output.
+
+
+.. _textui.json:
+
+Result of the test run in JSON format
+=====================================
+
+The output that PHPUnit prints by default is meant to be read by a person. A program that runs PHPUnit, for instance a mutation testing tool, a CI integration, or an LLM-based coding assistant, needs something else: a small document with a fixed structure that says what was run, how the test run ended, and what went wrong, without having to interpret text.
+
+PHPUnit can write the result of a test run as such a document in JSON format:
+
+- ``--json`` replaces all output of PHPUnit with this document, which is written to standard output (see :ref:`textui.output.alternative-formats.json`)
+- ``--log-json <file>`` writes this document to a file while the output of PHPUnit stays as it is (see :ref:`textui.logging`)
+- the :ref:`\<json\> <appendixes.xml-configuration-file.logging.json>` element of the XML configuration file does the same as ``--log-json``
+
+``--json`` and ``--log-json`` can be used together. The same document is then written to standard output and to the file.
+
+The document has these properties:
+
+- It is a single line. A consumer that reads it from a stream that also carries other output, for instance text that a bootstrap script prints, finds it as the last line.
+- It is the last thing that PHPUnit writes, after the shell exit code is known. Its presence shows that the test run reached its end.
+- Tests that passed are counted and not listed. The size of the document therefore does not depend on the size of the test suite when nothing went wrong.
+- Everything that is not a test that simply passed is listed as an observation of its own. Nothing is reduced to the most severe outcome: a test that was skipped and whose ``tearDown()`` method then raised an exception has two observations.
+- Everything a consumer is meant to make a decision on is a value from a fixed list. No decision requires the text of a message to be interpreted.
+
+This is the document for a test run in which all tests passed, formatted here for readability:
+
+.. code-block:: json
+
+    {
+        "schemaVersion": 1,
+        "invocation": {
+            "version": "14.0.0",
+            "php": "8.5.5",
+            "workingDirectory": "/path/to/project",
+            "time": "2027-02-05T10:00:00.123456Z",
+            "arguments": ["--json"],
+            "configurationFile": {
+                "path": "/path/to/project/phpunit.xml",
+                "sha256": "..."
+            },
+            "bootstrap": ["/path/to/project/tests/bootstrap.php"],
+            "extensions": []
+        },
+        "outcome": {
+            "status": "completed",
+            "shellExitCode": 0,
+            "time": "2027-02-05T10:00:02.654321Z",
+            "duration": 2.531
+        },
+        "tests": {
+            "selected": 1002,
+            "run": 1002,
+            "passed": 1002,
+            "failed": 0,
+            "errored": 0,
+            "skipped": 0,
+            "incomplete": 0,
+            "risky": 0,
+            "assertions": 2417
+        },
+        "observations": []
+    }
+
+
+.. _textui.json.invocation-and-outcome:
+
+What was run and how the test run ended
+---------------------------------------
+
+``invocation`` and ``outcome`` are the two parts of the receipt of the test run (see :ref:`textui.receipt`).
+
+``invocation``
+
+    ``version`` and ``php`` are the versions of PHPUnit and PHP. ``workingDirectory``, ``arguments``, and ``bootstrap`` are recorded as described for the receipt. ``time`` is the time at which the test run started, in UTC. ``phar`` (with ``path`` and ``sha256``) is present when PHPUnit is run from a PHAR, ``configurationFile`` (with ``path`` and ``sha256``) when an XML configuration file is used; ``sha256`` is left out when the checksum cannot be calculated. Each entry of ``extensions`` has ``className``, for the bootstrap class of an extension.
+
+``outcome``
+
+    ``status`` is how the test run ended (see :ref:`textui.receipt.status`). ``shellExitCode`` is the shell exit code (see :ref:`textui.exit-codes`). ``time`` is the time at which the test run ended, in UTC. ``duration`` is the time it took to run the tests, in seconds; it does not include the time it took to load the bootstrap script and the test suite.
+
+    When ``status`` is ``stopped``, then ``stoppedBy`` names the ``--stop-on-*`` option that ended the test run: ``defect``, ``error``, ``failure``, ``warning``, ``risky``, ``deprecation``, ``notice``, ``incomplete``, or ``skipped``.
+
+``tests``
+
+    ``selected`` is the number of tests that were selected to be run, after filters were applied. ``run``, ``failed``, ``errored``, ``skipped``, ``incomplete``, ``risky``, and ``assertions`` are the numbers of the receipt. ``passed`` is the number of tests that passed; a test that passed can have triggered an issue or be considered risky.
+
+A shell exit code of ``0`` does not show that the selected tests were run and passed: it is also the shell exit code of a test run in which every test was skipped. This does:
+
+.. code-block:: text
+
+    outcome.status == "completed" and tests.selected > 0 and tests.passed == tests.selected
+
+
+.. _textui.json.observations:
+
+Observations
+------------
+
+Each element of ``observations`` is an object. These keys are always present:
+
+``kind``
+
+    What was observed (see :ref:`textui.json.observations.kinds`).
+
+``origin``
+
+    ``test`` when a test, a test class, or a hook method is the origin and ``test-runner`` when the test run itself is, for instance a warning about the configuration or an issue that was triggered while no test was running.
+
+``failsRun``
+
+    ``true`` when this observation makes the test run unsuccessful, that is when it makes the shell exit code different from ``0``. The ``--fail-on-*`` and ``--do-not-fail-on-*`` options and their counterparts in the XML configuration file are taken into account. A consumer does not have to know how PHPUnit is configured to tell which of several observations is the reason for the shell exit code.
+
+These keys are present when they apply:
+
+``phase``
+
+    When in the life cycle of a test, or of the test run, the observation was made (see :ref:`textui.json.observations.phases`).
+
+``hookMethod``
+
+    The hook method, such as ``setUp()`` or a method with the ``#[Before]`` attribute, that raised the throwable, in the form ``Class::method``.
+
+``test``
+
+    The test: its ``id``, which is the identifier that ``--list-test-ids`` prints and ``--run-test-id`` accepts (see :ref:`textui.selecting-tests.test-id`), the ``file`` it is declared in, and for a test method the ``line`` at which it is declared.
+
+``testClass``
+
+    The test class, for an observation that concerns all tests of a test class: a hook method that is called before the first or after the last test of the class, or a test class that is skipped as a whole. ``numberOfTests`` is then the number of tests of a test class that is skipped.
+
+``throwable``
+
+    ``class`` is the name of the class of the throwable. ``type`` is one of:
+
+    - ``assertion``: an assertion failed
+    - ``exception``: an exception was raised
+    - ``error``: PHP raised an error, that is an instance of ``Error`` such as ``TypeError`` or ``DivisionByZeroError``
+    - ``triggered-error``: the test triggered ``E_USER_ERROR``
+
+    ``previous`` lists the ``class`` and ``message`` of the previous throwables, when there are any.
+
+``message``, ``file``, ``line``, ``trace``, ``diff``
+
+    The message, where it was raised or triggered, the stack trace as a list of ``file:line`` strings, and for a failed comparison the difference between expected and actual value. These are meant for the person, or the assistant, that has to fix the problem.
+
+``childProcess``
+
+    How the child process ended that ran a test in isolation, when it did not end the way it should (see :ref:`textui.json.observations.child-process`).
+
+``count``, ``tests``, ``triggers``
+
+    For an issue that was triggered by tests: how often it was triggered, the identifiers of the tests that triggered it, and for a deprecation by which code it was triggered (``self``, ``direct``, ``indirect``, or ``unknown``; see :ref:`error-handling`). The same issue, that is the same message triggered at the same location, is listed once.
+
+``scope``, ``limit``
+
+    For an exceeded time limit: ``test`` or ``test-run``, and the time limit in seconds.
+
+This is the observation for an assertion that failed in ``setUp()``:
+
+.. code-block:: json
+
+    {
+        "kind": "failure",
+        "origin": "test",
+        "phase": "before-test-method",
+        "hookMethod": "ExampleTest::setUp",
+        "failsRun": true,
+        "test": {
+            "id": "ExampleTest::testOne",
+            "file": "/path/to/project/tests/ExampleTest.php",
+            "line": 23
+        },
+        "throwable": {
+            "class": "PHPUnit\\Framework\\ExpectationFailedException",
+            "type": "assertion"
+        },
+        "message": "Failed asserting that false is true.",
+        "file": "/path/to/project/tests/ExampleTest.php",
+        "line": 20,
+        "trace": ["/path/to/project/tests/ExampleTest.php:20"]
+    }
+
+
+.. _textui.json.observations.kinds:
+
+Kinds of observations
+^^^^^^^^^^^^^^^^^^^^^
+
+``failure``
+
+    An assertion failed, in a test or in a hook method.
+
+``error``
+
+    A throwable that is not a failed assertion was raised, in a test or in a hook method, or a test could not be run, for instance because a test it depends on does not exist. With ``origin`` ``test-runner``, the test run could not be started (see :ref:`textui.json.observations.phases`).
+
+``skipped``, ``incomplete``
+
+    A test, or a test class as a whole, was skipped, or a test was marked incomplete.
+
+``risky``
+
+    A test was considered risky (see :ref:`risky-tests`).
+
+``time-limit-exceeded``
+
+    With ``scope`` ``test``, a test was aborted because it ran for longer than its time limit (see :ref:`risky-tests.test-execution-timeout`). Such a test is considered risky and is counted as risky, but it is listed with this kind and not as ``risky``, so that a test that was not run to its end can be told apart from a test that, for instance, did not perform an assertion. With ``scope`` ``test-run``, the time limit for the test run that is configured with ``--timeout`` was exceeded (see :ref:`textui.time-limit`).
+
+``no-tests``
+
+    No test was selected.
+
+``child-process-ended-abnormally``
+
+    A test that was run in isolation returned its result and the child process then did not end the way it should (see :ref:`textui.json.observations.child-process`).
+
+``deprecation``, ``notice``, ``warning``, ``triggered-error``
+
+    ``E_USER_DEPRECATED``, ``E_USER_NOTICE``, ``E_USER_WARNING``, or ``E_USER_ERROR`` was triggered.
+
+``php-deprecation``, ``php-notice``, ``php-warning``
+
+    PHP triggered ``E_DEPRECATED``, ``E_NOTICE``, or ``E_WARNING``.
+
+``phpunit-deprecation``, ``phpunit-notice``, ``phpunit-warning``, ``phpunit-error``
+
+    PHPUnit reported a deprecation, a notice, a warning, or an error. With ``origin`` ``test``, it concerns a test, for instance a test method whose data provider is invalid, which is a ``phpunit-error``. With ``origin`` ``test-runner``, it concerns the test run, for instance a logfile that cannot be written.
+
+Issues that are ignored by a baseline, and issues that are filtered, for instance because they are suppressed, are not listed, just as they do not affect the shell exit code (see :ref:`error-handling`).
+
+
+.. _textui.json.observations.phases:
+
+Phases
+^^^^^^
+
+For an observation with ``origin`` ``test``, ``phase`` is one of:
+
+- ``before-first-test-method``: a method that is called before the first test of a test class, such as ``setUpBeforeClass()``
+- ``before-test-method``: a method that is called before each test, such as ``setUp()``
+- ``pre-condition``: a method with the ``#[PreCondition]`` attribute
+- ``test``: the test method itself as well as what PHPUnit verifies for it after it returned: an expected exception, the expectations of mock objects, and expected output
+- ``post-condition``: a method with the ``#[PostCondition]`` attribute
+- ``after-test-method``: a method that is called after each test, such as ``tearDown()``
+- ``after-last-test-method``: a method that is called after the last test of a test class, such as ``tearDownAfterClass()``
+
+The phase tells a test that rejected the behaviour of the code under test apart from a test that could not be prepared or cleaned up. It does not say why: a ``setUp()`` method can fail because the code under test changed or because a database is not available.
+
+``phase`` is left out when it is not known, for instance for a test that is skipped because a test it depends on failed, or for the error that is reported when the child process of a test that is run in isolation did not return a result.
+
+For an observation with ``origin`` ``test-runner`` and ``kind`` ``error``, ``phase`` is ``bootstrap`` when a bootstrap script could not be loaded and ``test-suite-loading`` when a test file does not exist or cannot be loaded. The ``status`` of the test run is then ``not-started``.
+
+
+.. _textui.json.observations.child-process:
+
+Tests that are run in isolation
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+A test that is run in a separate process is reported as errored when its child process does not return a result that can be used, or when it writes to standard error. Such an error is not evidence that the test rejected the behaviour of the code under test. The observation for it therefore has ``childProcess``:
+
+- ``exitCode``: the exit code of the child process, or ``null`` when it was terminated by a signal or when it is not known how it ended
+- ``signal``: the signal that terminated the child process, or ``null``
+- ``usableResult``: ``false`` when the child process did not return a result, or returned one that cannot be used
+- ``stderr``: ``true`` when the child process wrote to standard error; PHPUnit then reports an error without looking at the result
+
+``childProcess`` is also attached to the failure or error that a test reported when its child process then ended with an exit code other than ``0`` or was terminated by a signal.
+
+When a test returned its result, did not fail or error, and its child process then ended with an exit code other than ``0`` or was terminated by a signal, for instance because of a shutdown function, then this does not change the outcome of the test. It is listed as an observation with the kind ``child-process-ended-abnormally`` that does not make the test run unsuccessful.
+
+
+.. _textui.json.compatibility:
+
+Compatibility
+-------------
+
+``schemaVersion`` is incremented only when the format changes in a way that breaks a consumer that relies on the version it was written for. Keys can be added to the document, and values can be added to the lists of kinds and phases, without ``schemaVersion`` being incremented. A consumer should ignore a key it does not know and should treat a kind it does not know according to ``failsRun``.
+
+
+.. _textui.json.limitations:
+
+Limitations
+-----------
+
+A test run that does not reach its end does not write the document
+    A fatal error, ``exit()`` in a bootstrap script, in an extension, or in a test, a crash of PHPUnit, a second interrupt signal, and ``SIGKILL`` all end the process before the document is written. This is deliberate: a consumer treats a missing document as a test run that has no result. This includes ``exit(0)`` in a bootstrap script, which ends the process with a shell exit code that signals success although no test was run.
+
+    A file that is the target of ``--log-json`` is opened, and emptied, before the bootstrap script is loaded. After a test run that did not reach its end, it is empty and does not hold the document of an earlier test run.
+
+Code that runs after the document was written can change the shell exit code
+    A shutdown function that is registered by a bootstrap script or by a test runs after PHPUnit wrote the document and can end the process with a shell exit code of its own. ``outcome.shellExitCode`` is the shell exit code that PHPUnit calculated. A consumer that compares it with the shell exit code of the process notices that something happened after the test run ended.
+
+Invalid options and an invalid XML configuration file are reported as text
+    When the CLI options or the XML configuration file are invalid, PHPUnit exits before it knows that the document was requested. It then prints a message and does not write the document, also when ``--json`` is used. The same is true for commands that do not run tests, for instance ``--list-tests``.
+
+Standard output is shared
+    ``--json`` replaces the output of PHPUnit. It cannot keep a bootstrap script, an extension, or code that runs after the test run from writing to standard output. Because the document is a single line that is written last, such output is in front of the document and does not damage it; output of a shutdown function is after it. A consumer that needs to be sure uses ``--log-json`` with a file.
+
+The document is not a signature
+    The document is written by the process that runs the test code, into a file or a stream that the test code can write to as well. It makes a result checkable; it does not make it tamper-proof.
+
+The phase is not always known
+    See :ref:`textui.json.observations.phases`. A problem that PHPUnit detects while it builds the test suite, for instance an invalid data provider, is listed as a ``phpunit-error`` or ``phpunit-warning`` and has no phase.
+
+Tests that passed are not listed
+    The document does not say which tests passed, how long a single test took, or what a test printed. The Open Test Reporting XML logfile reports each test (see :ref:`textui.logging`).
+
+Only the final outcome of a test that is retried is listed
+    What is observed during an attempt that is followed by another attempt is not listed (see :ref:`flaky-tests`).
+
+Paths and arguments are recorded as they are
+    The document contains absolute paths, and a command line that contains a secret puts that secret into the document.
 
 
 .. _textui.test-execution-order:
