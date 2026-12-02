@@ -549,7 +549,7 @@ When tests fail or have other issues, each defect is printed as a clearly delimi
 
     FAILURES (23 tests, 42 assertions, 1 failure)
 
-A record begins with a header line, ``---`` followed by the type of the record and, for most types, what the record is about. The lines of a record below its header are indented by two spaces; empty lines are left empty. These lines are, for the most part, text that the tests and the code under test produce: a message, the diff of a failed comparison, a stack trace, the output of a test. Because they are indented, such text cannot be mistaken for something that PHPUnit prints in the first column: the header of a record, the summary line, or a line of the receipt of the test run. This is how a test that prints something that looks like a summary line and a receipt, and a failed comparison, whose diff has a line that begins with ``---``, are printed:
+A record begins with a header line, ``---`` followed by the type of the record and, for most types, what the record is about. The lines of a record below its header are indented by two spaces; empty lines are left empty. These lines are, for the most part, text that the tests and the code under test produce: a message, the diff of a failed comparison, a stack trace, the output of a test. The only line below a header that is not indented is the notice that ``--details-limit`` prints where it left something out (see :ref:`textui.output.alternative-formats.details-limit`). Because they are indented, such text cannot be mistaken for something that PHPUnit prints in the first column: the header of a record, the summary line, or a line of the receipt of the test run. This is how a test that prints something that looks like a summary line and a receipt, and a failed comparison, whose diff has a line that begins with ``---``, are printed:
 
 .. parsed-literal::
 
@@ -654,16 +654,16 @@ The ``--details-limit <n>`` option limits each of these texts to ``n`` character
       +++ Actual
       @@ @@
       -'aaaaaaaaaaaaaaaaaaa
-      [truncated by --details-limit: 586 more characters]
+    [truncated by --details-limit: 586 more characters]
 
       /path/to/tests/ExampleTest.php:20
 
     --- ERROR: ExampleTest::testSomethingElse
       RuntimeException: message message message message message message message message message message me
-      [truncated by --details-limit: 317 more characters]
+    [truncated by --details-limit: 317 more characters]
 
       /path/to/src/Example.php:48
-      [truncated by --details-limit: 11 more frames]
+    [truncated by --details-limit: 11 more frames]
 
     ERRORS (2 tests, 1 assertion, 1 error, 1 failure)
 
@@ -672,7 +672,7 @@ In the compact output (``--compact``), the limit applies to what a record has be
 - A message, which includes the diff of a failed comparison, and the output of a test are cut after ``n`` characters.
 - A stack trace is limited separately from the message it belongs to, so that the place where a test failed is still printed when the message of the failure is cut. Only the frames that fit into ``n`` characters as a whole are printed. The first frame is always printed.
 - The message and the stack trace of each previous throwable are limited separately as well.
-- A line that reads ``[truncated by --details-limit: ...]``, and that is indented like the text it follows, says how many characters, or how many frames, were left out.
+- A line that reads ``[truncated by --details-limit: ...]`` says how many characters, or how many frames, were left out. This line is not indented, although it is printed below the header of a record: only PHPUnit prints in the first column there, so a test cannot print something that passes for it.
 - The limit does not count the indentation of the lines.
 - The header of a record, the summary line, and the receipt of the test run are not limited.
 
