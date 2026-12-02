@@ -775,7 +775,7 @@ The PHPUnit command-line test runner exits with an exit code that indicates the 
 
 ``2``
 
-    At least one test errored, or the PHP process ended before the test run did, for instance because a bootstrap script or a test called ``exit()`` (also when ``exit(0)`` was called)
+    At least one test errored, or the PHP process ended before the test run did, for instance because a bootstrap script or a test called ``exit()`` (also when ``exit(0)`` was called) or because PHP raised an error that ends the process
 
 ``124``
 
@@ -1056,7 +1056,7 @@ How the test run ended
 
 ``ended-prematurely``
 
-    The PHP process ended before the test run did, and it was not PHPUnit that ended it: a bootstrap script, an extension, a data provider, a test, or a method that is called before the first or after the last test of a test class called ``exit()``, for instance, or PHP raised an error that ends the process. The numbers of tests are those of the tests that had ended by then, which is none when the process ended before the tests were executed. The test that was running, when there was one, is not counted. The shell exit code of such a test run is ``2``, also when ``exit(0)`` was called.
+    The PHP process ended before the test run did, and it was not PHPUnit that ended it: a bootstrap script, an extension, a data provider, a test, or a method that is called before the first or after the last test of a test class called ``exit()``, for instance, or PHP raised an error that ends the process, be it while a test was running or while a code coverage report was written after the tests had been executed. The numbers of tests are those of the tests that had ended by then, which is none when the process ended before the tests were executed. The test that was running, when there was one, is not counted. The shell exit code of such a test run is ``2``, also when ``exit(0)`` was called.
 
 ``not-started``
 
@@ -1175,7 +1175,7 @@ Each line of the record has a label and a value:
 - A number of tests or issues that is zero is not printed, with the exception of the number of tests run and the number of assertions.
 - Control characters and line breaks in a value are made visible, so that a value cannot be mistaken for another line of the record.
 
-A test run that ends prematurely because the PHP process ends while a bootstrap script, an extension, or the test suite is loaded, or while tests are executed, prints the record as well. What the test that was running had printed, and the message that says that the PHP process ended, are printed as records before it:
+A test run that ends prematurely because the PHP process ends while a bootstrap script, an extension, or the test suite is loaded, while tests are executed, or while the result of the test run is reported, prints the record as well. What the test that was running had printed, and the message that says that the PHP process ended, are printed as records before it:
 
 .. parsed-literal::
 
@@ -1206,7 +1206,7 @@ In the result of the test run in JSON format
 
 The document that ``--json`` and ``--log-json`` write contains both parts of the receipt as ``invocation`` and ``outcome``, together with the numbers of tests (see :ref:`textui.json.invocation-and-outcome`). Instead of the numbers of issues, it lists each issue as an observation that says whether it was triggered by a test or by the test runner (see :ref:`textui.json.observations`).
 
-Unlike the Open Test Reporting XML logfile, the document is written as a whole. It is also written, with the status ``ended-prematurely``, when the PHP process ends while a bootstrap script, an extension, or the test suite is loaded, or while tests are executed. A test run that does not reach its end for another reason leaves no part of it (see :ref:`textui.json.limitations`).
+Unlike the Open Test Reporting XML logfile, the document is written as a whole. It is also written, with the status ``ended-prematurely``, when the PHP process ends while a bootstrap script, an extension, or the test suite is loaded, while tests are executed, or while the result of the test run is reported. A test run that does not reach its end for another reason leaves no part of it (see :ref:`textui.json.limitations`).
 
 
 .. _textui.receipt.limitations:
@@ -1218,7 +1218,7 @@ The receipt is not a signature
     The receipt is written by the process that runs the test code, into a file and a stream that the test code can write to as well. It makes a result checkable; it does not make it tamper-proof. In the compact output, a message or the output of a test that PHPUnit prints as part of a record is indented and cannot imitate the receipt, which begins in the first column. Code that writes to the standard output stream without PHPUnit noticing, for instance using ``fwrite(STDOUT, ...)``, can.
 
 A test run that does not reach its end does not always have a complete receipt
-    When the PHP process ends while a bootstrap script, an extension, or the test suite is loaded, or while tests are executed, because of ``exit()`` or of an error that ends the process, the compact output and the result of the test run in JSON format have a complete receipt with the status ``ended-prematurely``. The Open Test Reporting XML logfile does not: it ends after its last event. An error that ends the process after the tests have been executed, for instance while a code coverage report is written, a crash of PHPUnit, a second interrupt signal, and ``SIGKILL`` all end the process before the second part is written, also in the compact output and in the result of the test run in JSON format. When the CLI options or the XML configuration file are invalid, PHPUnit exits before the logfile is opened. A tool therefore has to make sure that it does not read the logfile of an earlier test run, for instance by deleting it before it runs PHPUnit.
+    When the PHP process ends while a bootstrap script, an extension, or the test suite is loaded, while tests are executed, or while the result of the test run is reported, because of ``exit()`` or of an error that ends the process, the compact output and the result of the test run in JSON format have a complete receipt with the status ``ended-prematurely``. This includes an error that ends the process after the tests have been executed, for instance because writing a code coverage report exhausts the memory limit: the numbers of tests of such a receipt are complete, but the reports that were asked for may be missing. PHPUnit sets memory aside when a test run starts, so that it can write the receipt after the memory limit was exhausted. The Open Test Reporting XML logfile has no complete receipt in any of these cases: it ends after its last event. A crash of PHPUnit, a second interrupt signal, and ``SIGKILL`` all end the process before the second part is written, also in the compact output and in the result of the test run in JSON format. When the CLI options or the XML configuration file are invalid, PHPUnit exits before the logfile is opened. A tool therefore has to make sure that it does not read the logfile of an earlier test run, for instance by deleting it before it runs PHPUnit.
 
 Commands that do not run tests leave a logfile without the second part
     When ``--log-otr`` is combined with an option that makes PHPUnit do something other than running tests, for instance ``--list-tests``, the logfile has the first part of the receipt only.
@@ -1498,7 +1498,7 @@ The phase tells a test that rejected the behaviour of the code under test apart 
 
 For an observation with ``origin`` ``test-runner`` and ``kind`` ``error``, ``phase`` is ``bootstrap`` when a bootstrap script could not be loaded and ``test-suite-loading`` when a test file does not exist or cannot be loaded. The ``status`` of the test run is then ``not-started``.
 
-For an observation with ``origin`` ``test-runner`` and ``kind`` ``premature-end``, ``phase`` is ``bootstrap`` when the PHP process ended while a bootstrap script was loaded and ``test-suite-loading`` when it ended while the test suite was loaded, which is when test files are loaded and data providers are called. ``phase`` is left out when the PHP process ended while extensions were loaded, or while tests were executed and no test was running.
+For an observation with ``origin`` ``test-runner`` and ``kind`` ``premature-end``, ``phase`` is ``bootstrap`` when the PHP process ended while a bootstrap script was loaded and ``test-suite-loading`` when it ended while the test suite was loaded, which is when test files are loaded and data providers are called. ``phase`` is left out when the PHP process ended while extensions were loaded, while tests were executed and no test was running, or while the result of the test run was reported.
 
 
 .. _textui.json.observations.child-process:
@@ -1614,9 +1614,11 @@ Limitations
 -----------
 
 A test run that does not reach its end does not always write the document
-    When the PHP process ends while a bootstrap script, an extension, or the test suite is loaded, or while tests are executed, because of ``exit()``, for instance, or because PHP raises an error that ends the process, the document is written with the status ``ended-prematurely`` and an observation of the kind ``premature-end``. What the test that was running had printed is in front of the document in the output of ``--json``; the document is still the last line. This includes ``exit(0)`` in a bootstrap script: the shell exit code is then ``2`` and not ``0``.
+    When the PHP process ends while a bootstrap script, an extension, or the test suite is loaded, while tests are executed, or while the result of the test run is reported, because of ``exit()``, for instance, or because PHP raises an error that ends the process, the document is written with the status ``ended-prematurely`` and an observation of the kind ``premature-end``. What the test that was running had printed is in front of the document in the output of ``--json``; the document is still the last line. This includes ``exit(0)`` in a bootstrap script: the shell exit code is then ``2`` and not ``0``.
 
-    An error that ends the process after the tests have been executed, for instance while a code coverage report is written, a crash of PHPUnit, a second interrupt signal, and ``SIGKILL`` all end the process before the document is written. A consumer treats a missing document as a test run that has no result.
+    This also holds after the tests have been executed, for instance when writing a code coverage report exhausts the memory limit. The numbers of tests of such a document are complete, but the reports that were asked for may be missing.
+
+    A crash of PHPUnit, a second interrupt signal, and ``SIGKILL`` all end the process before the document is written. A consumer treats a missing document as a test run that has no result.
 
     A file that is the target of ``--log-json`` is opened, and emptied, before the bootstrap script is loaded. After a test run that did not reach its end, it is empty and does not hold the document of an earlier test run.
 
