@@ -545,9 +545,26 @@ When tests fail or have other issues, each defect is printed as a clearly delimi
     --- FAILURE: ExampleTest::testSomething
       Failed asserting that false is true.
 
-      /path/to/tests/ExampleTest.php:47
+      tests/ExampleTest.php:47
 
     FAILURES (23 tests, 42 assertions, 1 failure)
+
+The path of a file inside the working directory is printed relative to the working directory, which the receipt of the test run names (see :ref:`textui.receipt`). This applies to the frames of a stack trace, to the header of the record for an issue, which names the file and the line where the issue was triggered, and to the location of a test in a ``Triggered by:`` line. The path of any other file is printed as it is, which makes a file outside the working directory stand out:
+
+.. parsed-literal::
+
+    --- ERROR: ExampleTest::testSomethingElse
+      RuntimeException: message
+
+      src/Example.php:48
+      /usr/share/php/Library/Client.php:77
+      tests/ExampleTest.php:20
+
+    --- DEPRECATION: src/Example.php:31
+      Example::legacy() is deprecated
+      Triggered by: ExampleTest::testSomething (tests/ExampleTest.php:45)
+
+A path that is part of a message or of the output of a test is not changed, and neither is the name of a PHPT test, which is the path of its file, in the header of a record.
 
 A record begins with a header line, ``---`` followed by the type of the record and, for most types, what the record is about. The lines of a record below its header are indented by two spaces; empty lines are left empty. These lines are, for the most part, text that the tests and the code under test produce: a message, the diff of a failed comparison, a stack trace, the output of a test. The only line below a header that is not indented is the notice that ``--details-limit`` prints where it left something out (see :ref:`textui.output.alternative-formats.details-limit`). Because they are indented, such text cannot be mistaken for something that PHPUnit prints in the first column: the header of a record, the summary line, or a line of the receipt of the test run. This is how a test that prints something that looks like a summary line and a receipt, and a failed comparison, whose diff has a line that begins with ``---``, are printed:
 
@@ -567,7 +584,7 @@ A record begins with a header line, ``---`` followed by the type of the record a
       -'expected'
       +'actual'
 
-      /path/to/tests/ExampleTest.php:25
+      tests/ExampleTest.php:25
 
     FAILURES (2 tests, 2 assertions, 1 failure)
 
@@ -656,7 +673,7 @@ The ``--details-limit <n>`` option limits each of these texts to ``n`` character
       -'aaaaaaaaaaaaaaaaaaa
     [truncated by --details-limit: 586 more characters]
 
-      /path/to/tests/ExampleTest.php:20
+      tests/ExampleTest.php:20
 
     --- ERROR: ExampleTest::testSomethingElse
       RuntimeException: message message message message message message message message message message me
