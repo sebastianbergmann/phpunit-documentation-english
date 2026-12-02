@@ -1293,7 +1293,7 @@ These keys are present when they apply:
 
 ``hookMethod``
 
-    The hook method, such as ``setUp()`` or a method with the ``#[Before]`` attribute, that raised the throwable, in the form ``Class::method``.
+    The hook method, such as ``setUp()`` or a method with the ``#[Before]`` attribute, that raised the throwable, in the form ``Class::method``. The class is the one that declares the method. This is not the test class when the test class inherits the method.
 
 ``test``
 
