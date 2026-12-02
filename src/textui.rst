@@ -511,16 +511,11 @@ The ``--compact`` option replaces the default progress and result output with a 
     PHP: 8.5.5
     Arguments: --compact tests
     Working directory: /path/to/project
-    Configuration: (none)
-    Bootstrap: (none)
-    Extensions: (none)
     Started: 2026-12-04T10:00:00+00:00
     Ended: 2026-12-04T10:00:02+00:00 (completed)
     Duration: 1.800 seconds
     Shell exit code: 0
     Tests: 4699 run, 13576 assertions
-    Issues triggered by tests: (none)
-    Issues triggered by the test runner: (none)
 
 The record that begins with ``--- RECEIPT`` is the receipt of the test run. It records what was run and how the run ended, and it is always the last record of the compact output (see :ref:`textui.receipt`). It is left out of the other examples in this section.
 
@@ -1020,7 +1015,7 @@ Both parts of the receipt are printed as the last record of the compact output (
 
 Each line of the record has a label and a value:
 
-- ``(none)`` is printed for a value that is empty.
+- A line that has no value is not printed. The record of a test run without an XML configuration file, a bootstrap script, or an extension has no ``Configuration``, ``Bootstrap``, or ``Extensions`` line, and the record of a test run without issues has neither of the two ``Issues`` lines.
 - An argument that is not made of characters that are safe in every shell is enclosed in single quotes, so that it can be told where one argument ends and where the next one begins.
 - Times are in UTC.
 - How the test run ended is printed in parentheses after the time at which it ended. For a test run that was stopped, this names the option that stopped it, for instance ``(stopped by --stop-on-failure)``.
