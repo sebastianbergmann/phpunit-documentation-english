@@ -447,6 +447,21 @@ This section contains a summary of the test suite execution.
 - When there were no errors or failures, but a test was skipped, then the summary will be ``OK, but some tests were skipped!``
 - When there were no errors, failures, or skipped tests, but there were issues, then the summary will be ``OK, but there were issues!``
 
+The summary does not say ``OK`` when no test errored or failed but the test run was cut short, because the tests that were run until then say nothing about the tests that were not run:
+
+- When a ``--stop-on-*`` option, or its counterpart in the XML configuration file, ended the test run then the summary will be ``STOPPED!`` (see :ref:`textui.stopping-early`)
+- When a signal interrupted the test run then the summary will be ``INTERRUPTED!``
+- When the time limit for the test run was exceeded then the summary will be ``TIME LIMIT EXCEEDED!`` (see :ref:`textui.time-limit`)
+
+These summaries are followed by the numbers of tests and assertions, as the summaries for errors and failures are:
+
+.. parsed-literal::
+
+    INTERRUPTED!
+    Tests: 23, Assertions: 42.
+
+When a test errored or failed, the summary is ``ERRORS!`` or ``FAILURES!`` no matter how the test run ended.
+
 .. admonition:: ``--fail-on-*``
 
    Please note that if you use CLI options such as ``--fail-on-deprecation``, for example,
@@ -560,7 +575,7 @@ A program that reads the compact output can therefore find the records by lookin
 
 This only holds for what PHPUnit prints. Code that writes to the standard output stream without PHPUnit noticing, for instance a test that uses ``fwrite(STDOUT, ...)`` or a shutdown function, can still write a line that begins in the first column.
 
-The summary line begins with ``OK`` when all tests pass, ``FAILURES`` when at least one test failed, and ``ERRORS`` when at least one test errored. The counts that follow include the number of tests run and assertions made as well as, when non-zero, the number of errors, failures, deprecations, PHPUnit deprecations, warnings, PHPUnit warnings, notices, PHPUnit notices, skipped tests, incomplete tests, and risky tests.
+The summary line begins with ``OK`` when all tests pass, ``FAILURES`` when at least one test failed, and ``ERRORS`` when at least one test errored. When no test failed or errored but the test run was cut short, it does not begin with ``OK``, because the tests that were run until then say nothing about the tests that were not run. It then begins with ``STOPPED`` when a ``--stop-on-*`` option ended the test run (see :ref:`textui.stopping-early`), with ``INTERRUPTED`` when a signal did, and with ``TIME LIMIT EXCEEDED`` when the time limit for the test run was exceeded. The receipt of the test run names the option that stopped a test run (see :ref:`textui.receipt.compact`). The counts that follow include the number of tests run and assertions made as well as, when non-zero, the number of errors, failures, deprecations, PHPUnit deprecations, warnings, PHPUnit warnings, notices, PHPUnit notices, skipped tests, incomplete tests, and risky tests.
 
 Errors and failures are printed as soon as they occur, before the summary line. All other defects are listed after the summary line, in this order: errors, warnings, deprecations, and notices reported by PHPUnit itself, deprecations, warnings, notices, errors triggered by tests, risky tests, incomplete tests, skipped tests.
 
@@ -572,6 +587,15 @@ When the time limit for the test run configured with ``--timeout`` (see :ref:`te
 
     --- TIME LIMIT EXCEEDED
       The time limit of 300 seconds for the test run was exceeded.
+
+The same is done when the test run was interrupted by a signal. This is a test run in which no test failed or errored before it was interrupted:
+
+.. parsed-literal::
+
+    INTERRUPTED (23 tests, 42 assertions)
+
+    --- INTERRUPTED
+      Test execution was interrupted by a signal.
 
 By default, only errors, failures, risky tests, and the errors and warnings reported by PHPUnit itself are shown in detail. Like the default output, ``--compact`` respects the ``--display-*`` flags described under :ref:`textui.output.controlling`: use ``--display-deprecations``, ``--display-warnings``, ``--display-notices``, ``--display-errors``, ``--display-incomplete``, ``--display-skipped``, ``--display-phpunit-deprecations``, ``--display-phpunit-notices``, or ``--display-all-issues`` to display additional details. Issues that are only counted in the summary line are not shown in detail unless the corresponding flag is used.
 
@@ -829,6 +853,8 @@ The ``--stop-on-*`` family of options controls this:
 When used without a value, these options stop execution after the first occurrence. When a threshold
 ``n`` is specified (for example, ``--stop-on-failure=3``), execution continues until ``n`` occurrences
 have been encountered.
+
+A test run that one of these options stopped did not run every test that was selected. When no test errored or failed until then, the summary of the default output is ``STOPPED!`` and the summary line of the compact output begins with ``STOPPED``, not with ``OK`` (see :ref:`textui.output.summary` and :ref:`textui.output.alternative-formats.compact`). The shell exit code is not affected by this.
 
 See :ref:`appendixes.cli-options.execution` for the complete reference.
 
