@@ -1425,7 +1425,7 @@ Configures the code coverage reports to be generated.
         <cobertura outputFile="cobertura.xml"/>
         <crap4j outputFile="crap4j.xml" threshold="50"/>
         <html outputDirectory="html-coverage" lowUpperBound="50" highLowerBound="90"/>
-        <jsonl outputDirectory="jsonl-coverage"/>
+        <jsonl outputDirectory="jsonl-coverage" gapsOnly="false"/>
         <openclover outputFile="openclover.xml"/>
         <php outputFile="coverage.php"/>
         <text outputFile="coverage.txt" showUncoveredFiles="false" showOnlySummary="true"/>
@@ -1687,6 +1687,15 @@ The ``outputDirectory`` Attribute
 Possible values: string
 
 The directory to which the JSONL report is written.
+
+The ``gapsOnly`` Attribute
+++++++++++++++++++++++++++
+
+Possible values: ``true`` or ``false`` (default: ``false``)
+
+Configures whether ``coverage.jsonl`` only reports what is not covered. When this is set to
+``true``, a file that has nothing that is not covered has no record, and a method or function
+that is covered is not listed. See :ref:`code-coverage.jsonl-report.gaps-only`.
 
 .. _appendixes.xml-configuration-file.coverage.report.openclover:
 

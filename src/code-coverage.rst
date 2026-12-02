@@ -413,6 +413,7 @@ runs is meaningful.
         "generatedAt": "2026-08-17T08:16:48+02:00",
         "sourceRoot": "/path/to/project/src",
         "branchCoverage": true,
+        "gapsOnly": false,
         "files": 42,
         "executableLines": 3117,
         "executedLines": 2988
@@ -426,6 +427,12 @@ directory as its ``sourceRoot``.
 ``branchCoverage`` states whether branch coverage was collected at all, so that a consumer knows
 whether the absence of a ``branches`` key means "no branch was missed" or "branches were not
 measured". It is ``true`` only when the run used ``--branch-coverage`` or ``--path-coverage``.
+
+``gapsOnly`` states whether ``coverage.jsonl`` only reports what is not covered
+(see :ref:`code-coverage.jsonl-report.gaps-only`), so that a consumer knows whether a file
+without a record is a file that has nothing that is not covered or a file that is not part of the
+report. ``files``, ``executableLines``, and ``executedLines`` describe all files of the report in
+both cases.
 
 .. _code-coverage.jsonl-report.coverage:
 
@@ -471,7 +478,8 @@ legibility; in the file each record is a single line:
     * - ``symbols``
       - The methods and functions in the file, ordered by start line. Omitted when the file contains none.
 
-A file that is fully covered still gets a record, without an ``uncovered`` key. A file with no
+A file that is fully covered still gets a record, without an ``uncovered`` key, unless only
+what is not covered is reported (see :ref:`code-coverage.jsonl-report.gaps-only`). A file with no
 executable lines is omitted entirely.
 
 Each symbol has a ``name`` (fully qualified), a ``lines`` range covering its declaration, a
@@ -518,6 +526,39 @@ one of its 12 blocks entered, yet five of its conditionals were only ever taken 
 coverage alone reports that method as fully covered; ``"state": "partial"`` and the five listed
 lines say what is actually still untested.
 
+.. _code-coverage.jsonl-report.gaps-only:
+
+Reporting Only What Is Not Covered
+----------------------------------
+
+A record for a file that is fully covered and a record for a method that is covered say that there
+is nothing to do. In a code base with good code coverage, these records are most of
+``coverage.jsonl``. A consumer that reads the file as a whole to find out what is left to test,
+rather than looking up the record for one file, pays for all of them.
+
+The ``--gaps-only`` CLI option, and the ``gapsOnly`` attribute of the
+:ref:`\<jsonl\> <appendixes.xml-configuration-file.coverage.report.jsonl>` element in the XML
+configuration file, limit ``coverage.jsonl`` to what is not covered:
+
+.. parsed-literal::
+
+    $ ./tools/phpunit --coverage-jsonl build/coverage --gaps-only
+
+- A file has no record when it has no line that is not covered and no symbol whose ``state`` is
+  ``partial`` or ``uncovered``. A file of which every line was executed still has a record when a
+  branch of one of its symbols was never taken.
+
+- A symbol whose ``state`` is ``covered`` is not listed. The ``symbols`` key is omitted when no
+  symbol is left.
+
+Everything else is reported as described above. In particular, ``executable`` and ``executed``
+still count all executable lines of a file, and not only the lines of the symbols that are
+listed.
+
+``coverage.jsonl`` is empty when there is nothing that is not covered. ``meta.json`` has
+``"gapsOnly": true``, and ``tests.jsonl`` is not affected: it reports what is covered, and by
+which test.
+
 .. _code-coverage.jsonl-report.tests:
 
 ``tests.jsonl``
@@ -563,6 +604,9 @@ With `jq <https://jqlang.org/>`_, to list the symbols that are not fully covered
 
     jq -r 'select(.symbols) | .file as $f | .symbols[]
            | select(.state != "covered") | "\($f) \(.lines) \(.name) \(.state)"' coverage.jsonl
+
+A report that only reports what is not covered (see :ref:`code-coverage.jsonl-report.gaps-only`)
+does not list symbols that are covered in the first place.
 
 .. _code-coverage.jsonl-report.stability:
 

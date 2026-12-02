@@ -474,6 +474,9 @@ Code Coverage
 ``--coverage-jsonl <dir>``
    Writes the code coverage report in JSONL format to the specified directory. This format reports the code that is not covered, together with the mapping of tests to the code they execute, for consumption by tooling. See :ref:`code-coverage.jsonl-report`.
 
+``--gaps-only``
+   Limits the code coverage report in JSONL format to what is not covered: ``coverage.jsonl`` then has no record for a file that has nothing that is not covered, and does not list a method or function that is covered. This option only has an effect when a code coverage report in JSONL format is written. See :ref:`code-coverage.jsonl-report.gaps-only`.
+
 ``--coverage-php <file>``
    Writes serialized code coverage data to the specified file. This data can later be merged with other coverage data or processed programmatically.
 

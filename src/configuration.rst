@@ -463,6 +463,9 @@ Code Coverage
     * - ``--coverage-jsonl <dir>``
       - :ref:`\<jsonl outputDirectory\> <appendixes.xml-configuration-file.coverage.report.jsonl>` under ``<coverage><report>``
       - —
+    * - ``--gaps-only``
+      - ``gapsOnly`` attribute on ``<coverage><report><jsonl>``
+      - ``false``
     * - ``--coverage-php <file>``
       - :ref:`\<php outputFile\> <appendixes.xml-configuration-file.coverage.report.php>` under ``<coverage><report>``
       - —
