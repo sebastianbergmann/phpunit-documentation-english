@@ -998,13 +998,13 @@ Both parts of the receipt are printed as the last record of the compact output (
     FAILURES (12 tests, 30 assertions, 2 deprecations, 1 PHPUnit warning, 1 skipped, 1 risky)
 
     --- RECEIPT
-    PHPUnit: |version|.0 (PHAR: /path/to/project/tools/phpunit, SHA-256: ...)
+    PHPUnit: |version|.0 (PHAR: tools/phpunit, SHA-256: ...)
     PHP: 8.5.5
     Arguments: --compact
     Working directory: /path/to/project
-    Configuration: /path/to/project/phpunit.xml (SHA-256: ...)
-    Bootstrap: /path/to/project/tests/bootstrap.php
-    Extensions: Vendor\\Extension\\Bootstrap, /path/to/project/tools/phpunit-extensions/extension.phar
+    Configuration: phpunit.xml (SHA-256: ...)
+    Bootstrap: tests/bootstrap.php
+    Extensions: Vendor\\Extension\\Bootstrap, tools/phpunit-extensions/extension.phar
     Started: 2026-12-04T10:00:00+00:00
     Ended: 2026-12-04T10:00:02+00:00 (completed)
     Duration: 1.800 seconds
@@ -1016,6 +1016,7 @@ Both parts of the receipt are printed as the last record of the compact output (
 Each line of the record has a label and a value:
 
 - A line that has no value is not printed. The record of a test run without an XML configuration file, a bootstrap script, or an extension has no ``Configuration``, ``Bootstrap``, or ``Extensions`` line, and the record of a test run without issues has neither of the two ``Issues`` lines.
+- The path of a file inside the working directory is relative to the working directory. The path of any other file is printed as it is, which makes a file outside the working directory stand out. Arguments are not changed.
 - An argument that is not made of characters that are safe in every shell is enclosed in single quotes, so that it can be told where one argument ends and where the next one begins.
 - Times are in UTC.
 - How the test run ended is printed in parentheses after the time at which it ended. For a test run that was stopped, this names the option that stopped it, for instance ``(stopped by --stop-on-failure)``.
