@@ -683,7 +683,7 @@ In the result of the test run in JSON format that is the output of ``--json``, t
 What the option does not do:
 
 - It does not limit a logfile. ``--log-json <file>`` writes the complete document, also when ``--details-limit`` is used (see :ref:`textui.logging`). ``--json --log-json <file> --details-limit <n>`` therefore gives the output a size that can be read as a whole and keeps what was left out of it available in a file.
-- It does not limit the number of records or observations: a thousand tests that fail are reported a thousand times. Use ``--stop-on-defect`` or one of the other ``--stop-on-*`` options for that (see :ref:`textui.stopping-early`).
+- It does not limit the number of records or observations: a thousand tests that fail in different ways are reported a thousand times. Use ``--stop-on-defect`` or one of the other ``--stop-on-*`` options for that (see :ref:`textui.stopping-early`). Only the result of the test run in JSON format lists what is observed in the same way for tests of the same test method once (see :ref:`textui.json.observations.same-test-method`); the compact output prints a record for each test as soon as the test has ended.
 - It does not affect the default output or any other output format.
 
 The limit is a number of characters of the text and not a number of bytes of the output. A control character that is made visible in the compact output, or that is escaped in the JSON document, takes up more than one character there.
@@ -1195,6 +1195,7 @@ The document has these properties:
 - It is the last thing that PHPUnit writes, after the shell exit code is known. Its presence shows that the test run reached its end.
 - Tests that passed are counted and not listed. The size of the document therefore does not depend on the size of the test suite when nothing went wrong.
 - Everything that is not a test that simply passed is listed as an observation of its own. Nothing is reduced to the most severe outcome: a test that was skipped and whose ``tearDown()`` method then raised an exception has two observations.
+- What is observed in the same way for more than one test of a test method, for instance the same failure for each data set of a data provider, is listed once, together with these tests (see :ref:`textui.json.observations.same-test-method`). The size of the document therefore does not depend on the number of data sets when they all fail in the same way.
 - Everything a consumer is meant to make a decision on is a value from a fixed list. No decision requires the text of a message to be interpreted.
 
 This is the document for a test run in which all tests passed, formatted here for readability:
@@ -1296,7 +1297,7 @@ These keys are present when they apply:
 
 ``test``
 
-    The test: its ``id``, which is the identifier that ``--list-test-ids`` prints and ``--run-test-id`` accepts (see :ref:`textui.selecting-tests.test-id`), the ``file`` it is declared in, and for a test method the ``line`` at which it is declared.
+    The test: its ``id``, which is the identifier that ``--list-test-ids`` prints and ``--run-test-id`` accepts (see :ref:`textui.selecting-tests.test-id`), the ``file`` it is declared in, and for a test method the ``line`` at which it is declared. When the observation stands for more than one test of a test method, this is the first of them (see :ref:`textui.json.observations.same-test-method`).
 
 ``testClass``
 
@@ -1328,6 +1329,8 @@ These keys are present when they apply:
 ``count``, ``tests``, ``triggers``
 
     For an issue that was triggered by tests: how often it was triggered, the identifiers of the tests that triggered it, and for a deprecation by which code it was triggered (``self``, ``direct``, ``indirect``, or ``unknown``; see :ref:`error-handling`). The same issue, that is the same message triggered at the same location, is listed once.
+
+    For an observation that has ``test``, ``count`` and ``tests`` are present when the observation stands for more than one observation: how many, and the identifiers of the tests they were made for (see :ref:`textui.json.observations.same-test-method`).
 
 ``scope``, ``limit``
 
@@ -1444,6 +1447,59 @@ A test that is run in a separate process is reported as errored when its child p
 ``childProcess`` is also attached to the failure or error that a test reported when its child process then ended with an exit code other than ``0`` or was terminated by a signal.
 
 When a test returned its result, did not fail or error, and its child process then ended with an exit code other than ``0`` or was terminated by a signal, for instance because of a shutdown function, then this does not change the outcome of the test. It is listed as an observation with the kind ``child-process-ended-abnormally`` that does not make the test run unsuccessful.
+
+
+.. _textui.json.observations.same-test-method:
+
+Tests of the same test method
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+A test method that uses a data provider is run once for each data set, and each of these runs is a test of its own. When something is wrong with the code under test, or with the test method, then all of these tests commonly fail in exactly the same way.
+
+What is observed in the same way for tests of the same test method is therefore listed once. Two observations are the same when they do not differ in anything but the test: the kind, the phase, the throwable, the message, the diff, and the stack trace are all identical. The observation that is listed is the one for the first of these tests. It has two more keys:
+
+- ``count``: the number of observations it stands for
+- ``tests``: the identifiers of the tests these observations were made for, in the order in which they were made
+
+This is the observation for a test method that fails in the same way for each of the three data sets of its data provider:
+
+.. code-block:: json
+
+    {
+        "kind": "failure",
+        "origin": "test",
+        "phase": "test",
+        "failsRun": true,
+        "test": {
+            "id": "ExampleTest::testOne#0",
+            "file": "/path/to/project/tests/ExampleTest.php",
+            "line": 23
+        },
+        "count": 3,
+        "tests": [
+            "ExampleTest::testOne#0",
+            "ExampleTest::testOne#1",
+            "ExampleTest::testOne#name of data set"
+        ],
+        "throwable": {
+            "class": "PHPUnit\\Framework\\ExpectationFailedException",
+            "type": "assertion"
+        },
+        "message": "Failed asserting that false is true.",
+        "file": "/path/to/project/tests/ExampleTest.php",
+        "line": 25,
+        "trace": ["/path/to/project/tests/ExampleTest.php:25"]
+    }
+
+Nothing is lost by this: the tests of a test method are declared in the same file and on the same line, so ``test`` differs only in its ``id``, and each ``id`` is listed in ``tests``. The numbers in ``tests`` at the top of the document are not affected: three tests failed.
+
+- An observation whose message, diff, or stack trace is different for each data set, for instance because the message contains a value of the data set, is not the same as any other and is listed on its own.
+- This applies to every kind of observation that has ``test``, not only to failures and errors: a test method that is skipped in the same way for each data set is listed once as well.
+- Observations for different test methods are not combined, even when they are identical.
+- An observation that is made more than once in the same way for a single test is also listed once. ``tests`` then has one element and ``count`` is greater than one.
+- Observations are compared before ``--details-limit`` is applied (see :ref:`textui.output.alternative-formats.details-limit`).
+
+A consumer that needs to know which tests an observation was made for uses ``tests`` when it is present and the ``id`` of ``test`` otherwise.
 
 
 .. _textui.json.compatibility:
