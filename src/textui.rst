@@ -781,6 +781,12 @@ The PHPUnit command-line test runner exits with an exit code that indicates the 
 
     The time limit for the test run configured with ``--timeout`` was exceeded (see :ref:`textui.time-limit`)
 
+``130``
+
+    The test run was interrupted by a signal (``SIGINT``), for instance because Ctrl+C was pressed
+
+``124`` and ``130`` are the exit codes of a test run that was cut short. They do not depend on whether the tests that were run until then passed: these tests say nothing about the tests that were not run. ``130`` is the value that a shell reports for a command that was ended by ``SIGINT``.
+
 The exit code is a single number. It does not say whether the selected tests were run: a run in which no test matched the selection, in which every test was skipped, or which was stopped before its first test can exit with ``0``. The receipt of the test run records what the exit code cannot (see :ref:`textui.receipt`).
 
 By default, issues such as deprecations, notices, warnings, and risky tests do not affect the exit code. The ``--fail-on-*`` family of options changes this behaviour:
@@ -1038,7 +1044,7 @@ How the test run ended
 
 ``interrupted``
 
-    An interrupt signal (``SIGINT``) ended the test run before every selected test was run.
+    An interrupt signal (``SIGINT``) ended the test run before every selected test was run. The shell exit code of such a test run is ``130`` (see :ref:`textui.exit-codes`).
 
 ``time-limit-exceeded``
 
