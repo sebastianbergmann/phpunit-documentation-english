@@ -442,8 +442,8 @@ Summary
 This section contains a summary of the test suite execution.
 
 - When no test errored or failed then the summary will be ``OK``
-- When a test errored then the summary will be ``ERRORED!``
-- When a test failed and no test errored then the summary will be ``FAILED!``
+- When a test errored then the summary will be ``ERRORS!``
+- When a test failed and no test errored then the summary will be ``FAILURES!``
 - When there were no errors or failures, but a test was skipped, then the summary will be ``OK, but some tests were skipped!``
 - When there were no errors, failures, or skipped tests, but there were issues, then the summary will be ``OK, but there were issues!``
 
