@@ -1301,7 +1301,7 @@ These keys are present when they apply:
 
 ``testClass``
 
-    The test class, for an observation that concerns all tests of a test class: a hook method that is called before the first or after the last test of the class, or a test class that is skipped as a whole. ``numberOfTests`` is then the number of tests of a test class that is skipped.
+    The test class, for an observation that concerns all tests of a test class: a hook method that is called before the first or after the last test of the class, or a test class that is skipped as a whole. ``numberOfTests`` is then the number of tests of a test class that is skipped. When the observation stands for more than one test class, ``testClass`` is the first of them and ``numberOfTests`` is the number of tests of all of them (see :ref:`textui.json.observations.more-than-one-test`).
 
 ``throwable``
 
@@ -1331,6 +1331,10 @@ These keys are present when they apply:
     For an issue that was triggered by tests: how often it was triggered, the identifiers of the tests that triggered it, and for a deprecation by which code it was triggered (``self``, ``direct``, ``indirect``, or ``unknown``; see :ref:`error-handling`). The same issue, that is the same message triggered at the same location, is listed once.
 
     For an observation that has ``test``, ``count`` and ``tests`` are present when the observation stands for more than one observation: how many, and the identifiers of the tests they were made for (see :ref:`textui.json.observations.more-than-one-test`).
+
+``testClasses``
+
+    For an observation that has ``testClass`` and that stands for more than one observation: the test classes these observations were made for. ``count`` is then present as well.
 
 ``scope``, ``limit``
 
@@ -1451,8 +1455,8 @@ When a test returned its result, did not fail or error, and its child process th
 
 .. _textui.json.observations.more-than-one-test:
 
-Observations for more than one test
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Observations for more than one test or test class
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 One problem commonly affects more than one test. A test method that uses a data provider is run once for each data set, and all of these tests fail in exactly the same way when something is wrong with the code under test. A ``setUp()`` or ``tearDown()`` method that raises an exception does so for every test of its test class.
 
@@ -1496,14 +1500,39 @@ The numbers in ``tests`` at the top of the document are not affected: three test
 
 - An observation whose message, diff, or stack trace is different for each test is not the same as any other and is listed on its own. This is the case when the message contains a value of the data set. It is also the case for an assertion that fails in the test methods themselves, since the stack trace then has a different line for each test method; only the data sets of one test method have the same stack trace.
 - This applies to every kind of observation that has ``test``, not only to failures and errors. Tests that are skipped with the same message, or that are considered risky for the same reason, are listed once as well, no matter which test class they belong to.
-- The tests do not have to belong to the same test class. A test method that two test classes inherit from the same abstract test case class, and that fails in the same way for both of them, is listed once. An exception that a hook method such as ``setUp()`` raises is listed once for each test class, also when the hook method is inherited, because ``hookMethod`` names the test class.
+- The tests do not have to belong to the same test class. A test method that two test classes inherit from the same abstract test case class, and that fails in the same way for both of them, is listed once. So is an exception that a ``setUp()`` method raises that test classes inherit: ``hookMethod`` names the class that declares the method, and the stack trace does not have a line of the test classes.
 - An observation that is made more than once in the same way for a single test is also listed once. ``tests`` then has one element and ``count`` is greater than one.
 - The observation is listed where the first of the observations it stands for would be listed. The order of the observations therefore does not say in which order they were made for a single test.
 - Observations are compared before ``--details-limit`` is applied (see :ref:`textui.output.alternative-formats.details-limit`).
 
+What is observed in the same way for more than one test class is listed once as well. This concerns the observations that have ``testClass`` instead of ``test``: a hook method that is called before the first or after the last test of a test class, such as ``setUpBeforeClass()``, and a test class that is skipped as a whole. Such an observation has ``count`` and, instead of ``tests``, ``testClasses``:
+
+.. code-block:: json
+
+    {
+        "kind": "error",
+        "origin": "test",
+        "phase": "before-first-test-method",
+        "hookMethod": "DatabaseTestCase::setUpBeforeClass",
+        "failsRun": true,
+        "testClass": "FirstTest",
+        "count": 2,
+        "testClasses": ["FirstTest", "SecondTest"],
+        "throwable": {
+            "class": "RuntimeException",
+            "type": "exception"
+        },
+        "message": "Cannot connect to database",
+        "file": "/path/to/project/tests/DatabaseTestCase.php",
+        "line": 19,
+        "trace": ["/path/to/project/tests/DatabaseTestCase.php:19"]
+    }
+
+Test classes that are skipped as a whole with the same message are one observation, no matter how many tests they have. Its ``numberOfTests`` is the number of tests of all of these test classes; the number of tests of each of them is not part of the document.
+
 ``test`` describes the first test only. The ``file`` and the ``line`` of the other tests are not part of the document: their identifiers in ``tests`` name their test class and their test method, and they are what ``--run-test-id`` accepts (see :ref:`textui.selecting-tests.test-id`).
 
-A consumer that needs to know which tests an observation was made for uses ``tests`` when it is present and the ``id`` of ``test`` otherwise.
+A consumer that needs to know which tests an observation was made for uses ``tests`` when it is present and the ``id`` of ``test`` otherwise. In the same way, it uses ``testClasses`` when it is present and ``testClass`` otherwise.
 
 
 .. _textui.json.compatibility:
