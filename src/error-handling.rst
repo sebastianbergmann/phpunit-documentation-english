@@ -225,10 +225,10 @@ The limit also applies to the compact output (see :ref:`textui.output.alternativ
 .. parsed-literal::
 
     --- DEPRECATION: /path/to/vendor/ThirdPartyClass.php:10
-    deprecation in third-party code
-    Triggered 6 times (direct) by 5 tests in 2 test classes
-    Triggered by: example\\OneTest (3 tests, 4 times)
-    Triggered by: ... 1 more test class
+      deprecation in third-party code
+      Triggered 6 times (direct) by 5 tests in 2 test classes
+      Triggered by: example\\OneTest (3 tests, 4 times)
+      Triggered by: ... 1 more test class
 
 The default value, ``0``, disables grouping and limiting: every test that triggered an issue is listed individually.
 As a value passed using the CLI option takes precedence over the XML configuration file, ``--triggering-tests-limit 0``

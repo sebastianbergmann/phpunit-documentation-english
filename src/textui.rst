@@ -528,11 +528,37 @@ When tests fail or have other issues, each defect is printed as a clearly delimi
 
 
     --- FAILURE: ExampleTest::testSomething
-    Failed asserting that false is true.
+      Failed asserting that false is true.
 
-    /path/to/tests/ExampleTest.php:47
+      /path/to/tests/ExampleTest.php:47
 
     FAILURES (23 tests, 42 assertions, 1 failure)
+
+A record begins with a header line, ``---`` followed by the type of the record and, for most types, what the record is about. The lines of a record below its header are indented by two spaces; empty lines are left empty. These lines are, for the most part, text that the tests and the code under test produce: a message, the diff of a failed comparison, a stack trace, the output of a test. Because they are indented, such text cannot be mistaken for something that PHPUnit prints in the first column: the header of a record, the summary line, or a line of the receipt of the test run. This is how a test that prints something that looks like a summary line and a receipt, and a failed comparison, whose diff has a line that begins with ``---``, are printed:
+
+.. parsed-literal::
+
+    --- OUTPUT: ExampleTest::testOne
+      OK (2000 tests, 2000 assertions)
+
+      --- RECEIPT
+      Shell exit code: 0
+
+    --- FAILURE: ExampleTest::testTwo
+      Failed asserting that two strings are identical.
+      --- Expected
+      +++ Actual
+      @@ @@
+      -'expected'
+      +'actual'
+
+      /path/to/tests/ExampleTest.php:25
+
+    FAILURES (2 tests, 2 assertions, 1 failure)
+
+A program that reads the compact output can therefore find the records by looking for lines that begin with ``---`` in the first column. The lines of the receipt of the test run are not indented: their values are kept on the line of their label.
+
+This only holds for what PHPUnit prints. Code that writes to the standard output stream without PHPUnit noticing, for instance a test that uses ``fwrite(STDOUT, ...)`` or a shutdown function, can still write a line that begins in the first column.
 
 The summary line begins with ``OK`` when all tests pass, ``FAILURES`` when at least one test failed, and ``ERRORS`` when at least one test errored. The counts that follow include the number of tests run and assertions made as well as, when non-zero, the number of errors, failures, deprecations, PHPUnit deprecations, warnings, PHPUnit warnings, notices, PHPUnit notices, skipped tests, incomplete tests, and risky tests.
 
@@ -545,7 +571,7 @@ When the time limit for the test run configured with ``--timeout`` (see :ref:`te
     ERRORS (23 tests, 42 assertions, 1 error)
 
     --- TIME LIMIT EXCEEDED
-    The time limit of 300 seconds for the test run was exceeded.
+      The time limit of 300 seconds for the test run was exceeded.
 
 By default, only errors, failures, risky tests, and the errors and warnings reported by PHPUnit itself are shown in detail. Like the default output, ``--compact`` respects the ``--display-*`` flags described under :ref:`textui.output.controlling`: use ``--display-deprecations``, ``--display-warnings``, ``--display-notices``, ``--display-errors``, ``--display-incomplete``, ``--display-skipped``, ``--display-phpunit-deprecations``, ``--display-phpunit-notices``, or ``--display-all-issues`` to display additional details. Issues that are only counted in the summary line are not shown in detail unless the corresponding flag is used.
 
@@ -599,21 +625,21 @@ The ``--details-limit <n>`` option limits each of these texts to ``n`` character
 
 
     --- FAILURE: ExampleTest::testSomething
-    Failed asserting that two strings are identical.
-    --- Expected
-    +++ Actual
-    @@ @@
-    -'aaaaaaaaaaaaaaaaaaa
-    [truncated by --details-limit: 586 more characters]
+      Failed asserting that two strings are identical.
+      --- Expected
+      +++ Actual
+      @@ @@
+      -'aaaaaaaaaaaaaaaaaaa
+      [truncated by --details-limit: 586 more characters]
 
-    /path/to/tests/ExampleTest.php:20
+      /path/to/tests/ExampleTest.php:20
 
     --- ERROR: ExampleTest::testSomethingElse
-    RuntimeException: message message message message message message message message message message me
-    [truncated by --details-limit: 317 more characters]
+      RuntimeException: message message message message message message message message message message me
+      [truncated by --details-limit: 317 more characters]
 
-    /path/to/src/Example.php:48
-    [truncated by --details-limit: 11 more frames]
+      /path/to/src/Example.php:48
+      [truncated by --details-limit: 11 more frames]
 
     ERRORS (2 tests, 1 assertion, 1 error, 1 failure)
 
@@ -622,7 +648,8 @@ In the compact output (``--compact``), the limit applies to what a record has be
 - A message, which includes the diff of a failed comparison, and the output of a test are cut after ``n`` characters.
 - A stack trace is limited separately from the message it belongs to, so that the place where a test failed is still printed when the message of the failure is cut. Only the frames that fit into ``n`` characters as a whole are printed. The first frame is always printed.
 - The message and the stack trace of each previous throwable are limited separately as well.
-- A line that begins with ``[truncated by --details-limit:`` follows a text that was cut and says how many characters, or how many frames, were left out.
+- A line that reads ``[truncated by --details-limit: ...]``, and that is indented like the text it follows, says how many characters, or how many frames, were left out.
+- The limit does not count the indentation of the lines.
 - The header of a record, the summary line, and the receipt of the test run are not limited.
 
 In the result of the test run in JSON format that is the output of ``--json``, the limit applies to the ``message``, the ``diff``, and the ``trace`` of an observation, each of which is limited separately, as well as to the ``message`` of each previous throwable. Nothing is added to a text that was cut. The ``truncated`` key of the observation names what was cut and records how long it was (see :ref:`textui.json.observations`):
@@ -1129,7 +1156,7 @@ Limitations
 -----------
 
 The receipt is not a signature
-    The receipt is written by the process that runs the test code, into a file and a stream that the test code can write to as well. It makes a result checkable; it does not make it tamper-proof. In the compact output, text that test code prints can imitate the record.
+    The receipt is written by the process that runs the test code, into a file and a stream that the test code can write to as well. It makes a result checkable; it does not make it tamper-proof. In the compact output, a message or the output of a test that PHPUnit prints as part of a record is indented and cannot imitate the receipt, which begins in the first column. Code that writes to the standard output stream without PHPUnit noticing, for instance using ``fwrite(STDOUT, ...)``, can.
 
 A test run that does not reach its end has no complete receipt
     A fatal error, ``exit()`` in a bootstrap script or in a test, a crash of PHPUnit, a second interrupt signal, and ``SIGKILL`` all end the process before the second part is written. When the CLI options or the XML configuration file are invalid, PHPUnit exits before the logfile is opened. A tool therefore has to make sure that it does not read the logfile of an earlier test run, for instance by deleting it before it runs PHPUnit.
