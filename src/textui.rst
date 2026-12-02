@@ -1141,7 +1141,33 @@ The ``phpunit:phar`` and ``phpunit:configurationFile`` elements are only present
 
 The ``phpunit:outcome`` element of a test run that was stopped has a ``stoppedBy`` attribute, for instance ``stoppedBy="failure"``. The ``duration`` attribute is the time it took to run the tests, in seconds. It does not include the time it took to load the bootstrap script and the test suite or to generate code coverage reports, which is why it is smaller than the difference between the two times of the receipt.
 
-The first part of the receipt is written to the logfile, together with the start of the node for the test run, before the bootstrap script is loaded. The logfile of a test run that a bootstrap script, an extension, or a test ends therefore says what was run. Such a logfile ends after its last event, without the ``phpunit:outcome`` element. It is not a well-formed XML document, because its root element is not closed.
+The first part of the receipt is written to the logfile, together with the start of the node for the test run, before the bootstrap script is loaded. The logfile of a test run that a bootstrap script, an extension, or a test ends therefore says what was run.
+
+PHPUnit completes the logfile of a test run that does not reach its end, when the PHP process ends although PHPUnit did not end it, when an error occurs inside PHPUnit, and when a second interrupt signal ends the test run at once. The test that was running, when there was one, and the test suites that are not finished are finished with the status ``ABORTED`` and a reason, unless something more severe is known about them, for instance that a method that is called before the first test of a test class errored. The ``phpunit:outcome`` element is then written with the status ``ended-prematurely``, ``crashed``, or ``interrupted``:
+
+.. code-block:: xml
+
+    <e:finished id="2" time="2026-12-04T10:00:01.793801Z">
+     <result status="ABORTED">
+      <reason>Fatal error: Premature end of PHP process when running ExampleTest::testSomething.</reason>
+     </result>
+    </e:finished>
+    <e:finished id="1" time="2026-12-04T10:00:01.793801Z">
+     <result status="ABORTED">
+      <reason>Fatal error: Premature end of PHP process when running ExampleTest::testSomething.</reason>
+     </result>
+    </e:finished>
+    <e:finished id="0" time="2026-12-04T10:00:01.793801Z">
+     <attachments>
+      <phpunit:outcome status="ended-prematurely" shellExitCode="2" time="2026-12-04T10:00:01.793801Z" duration="0.800">
+       ...
+      </phpunit:outcome>
+     </attachments>
+    </e:finished>
+
+A node that is finished this way has no ``phpunit:resourceUsage`` element, because its resource usage was not measured.
+
+Only a logfile that PHPUnit did not get to complete, for instance because the process was killed with ``SIGKILL``, ends after its last event, without the ``phpunit:outcome`` element. Such a logfile is not a well-formed XML document, because its root element is not closed.
 
 The elements of the receipt are in the namespace ``https://schema.phpunit.de/otr/phpunit/0.5.0``. A logfile with a receipt validates against the schemas of the Open Test Reporting format.
 
@@ -1232,9 +1258,9 @@ The receipt is not a signature
     The receipt is written by the process that runs the test code, into a file and a stream that the test code can write to as well. It makes a result checkable; it does not make it tamper-proof. In the compact output, a message or the output of a test that PHPUnit prints as part of a record is indented and cannot imitate the receipt, which begins in the first column. Code that writes to the standard output stream without PHPUnit noticing, for instance using ``fwrite(STDOUT, ...)``, can.
 
 A test run that does not reach its end does not always have a complete receipt
-    When the PHP process ends while a bootstrap script, an extension, or the test suite is loaded, while tests are executed, or while the result of the test run is reported, because of ``exit()`` or of an error that ends the process, the compact output and the result of the test run in JSON format have a complete receipt with the status ``ended-prematurely``. This includes an error that ends the process after the tests have been executed, for instance because writing a code coverage report exhausts the memory limit: the numbers of tests of such a receipt are complete, but the reports that were asked for may be missing. PHPUnit sets memory aside when a test run starts, so that it can write the receipt after the memory limit was exhausted. An error that occurs inside PHPUnit and a second interrupt signal do not keep the compact output and the result of the test run in JSON format from having a complete receipt either: its status is then ``crashed`` or ``interrupted``. The Open Test Reporting XML logfile has no complete receipt in any of these cases: it ends after its last event.
+    When the PHP process ends while a bootstrap script, an extension, or the test suite is loaded, while tests are executed, or while the result of the test run is reported, because of ``exit()`` or of an error that ends the process, the compact output and the result of the test run in JSON format have a complete receipt with the status ``ended-prematurely``. This includes an error that ends the process after the tests have been executed, for instance because writing a code coverage report exhausts the memory limit: the numbers of tests of such a receipt are complete, but the reports that were asked for may be missing. PHPUnit sets memory aside when a test run starts, so that it can write the receipt after the memory limit was exhausted. An error that occurs inside PHPUnit and a second interrupt signal do not keep the compact output and the result of the test run in JSON format from having a complete receipt either: its status is then ``crashed`` or ``interrupted``. The Open Test Reporting XML logfile is completed in all of these cases as well (see :ref:`textui.receipt.otr`).
 
-    What remains are the cases in which PHPUnit does not get to write anything. ``SIGKILL`` ends the process before the second part is written, as does an error that occurs inside PHPUnit before it knows what is run or while it writes the receipt. When the CLI options or the XML configuration file are invalid, PHPUnit exits before the logfile is opened. A tool therefore has to make sure that it does not read the logfile of an earlier test run, for instance by deleting it before it runs PHPUnit.
+    What remains are the cases in which PHPUnit does not get to write anything. ``SIGKILL`` ends the process before the second part is written, as does an error that occurs inside PHPUnit before it knows what is run or while it writes the receipt. The Open Test Reporting XML logfile then ends after its last event. When the CLI options or the XML configuration file are invalid, PHPUnit exits before the logfile is opened. A tool therefore has to make sure that it does not read the logfile of an earlier test run, for instance by deleting it before it runs PHPUnit.
 
 Commands that do not run tests leave a logfile without the second part
     When ``--log-otr`` is combined with an option that makes PHPUnit do something other than running tests, for instance ``--list-tests``, the logfile has the first part of the receipt only.
