@@ -507,8 +507,6 @@ The ``--compact`` option replaces the default progress and result output with a 
     OK (4699 tests, 13576 assertions)
 
     --- RECEIPT
-    PHPUnit: |version|.0
-    PHP: 8.5.5
     Arguments: --compact tests
     Working directory: /path/to/project
     Started: 2026-12-04T10:00:00+00:00
@@ -998,8 +996,7 @@ Both parts of the receipt are printed as the last record of the compact output (
     FAILURES (12 tests, 30 assertions, 2 deprecations, 1 PHPUnit warning, 1 skipped, 1 risky)
 
     --- RECEIPT
-    PHPUnit: |version|.0 (PHAR: tools/phpunit, SHA-256: ...)
-    PHP: 8.5.5
+    PHAR: tools/phpunit (SHA-256: ...)
     Arguments: --compact
     Working directory: /path/to/project
     Configuration: phpunit.xml (SHA-256: ...)
@@ -1012,6 +1009,8 @@ Both parts of the receipt are printed as the last record of the compact output (
     Tests: 12 run, 30 assertions, 1 skipped, 1 risky
     Issues triggered by tests: 2 deprecations
     Issues triggered by the test runner: 1 PHPUnit warning
+
+The versions of PHPUnit and PHP are not lines of the record: they are what the compact output begins with, and the record is only printed when they are printed as well. The ``PHAR`` line is only printed when PHPUnit is run from a PHAR.
 
 Each line of the record has a label and a value:
 
