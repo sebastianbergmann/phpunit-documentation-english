@@ -638,7 +638,7 @@ Limiting the size of details
 
 The compact output and the result of the test run in JSON format are small when nothing went wrong. When something did go wrong, their size has no limit: the message of a failed comparison of two long strings, the stack trace of an exception that is raised deep inside a recursion, and the output of a test that prints in a loop can each be hundreds of kilobytes large. A program that has to read all of the output of PHPUnit, for instance an LLM-based coding assistant, cannot afford that.
 
-The ``--details-limit <n>`` option limits each of these texts to ``n`` characters. ``n`` has to be a positive integer. Without the option, nothing is limited.
+The ``--details-limit <n>`` option limits each of these texts to ``n`` characters. ``n`` has to be a positive integer: PHPUnit warns about any other value and ignores the option. Without the option, nothing is limited.
 
 .. parsed-literal::
 
