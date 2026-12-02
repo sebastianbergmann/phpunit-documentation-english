@@ -549,6 +549,8 @@ When the time limit for the test run configured with ``--timeout`` (see :ref:`te
 
 By default, only errors, failures, risky tests, and the errors and warnings reported by PHPUnit itself are shown in detail. Like the default output, ``--compact`` respects the ``--display-*`` flags described under :ref:`textui.output.controlling`: use ``--display-deprecations``, ``--display-warnings``, ``--display-notices``, ``--display-errors``, ``--display-incomplete``, ``--display-skipped``, ``--display-phpunit-deprecations``, ``--display-phpunit-notices``, or ``--display-all-issues`` to display additional details. Issues that are only counted in the summary line are not shown in detail unless the corresponding flag is used.
 
+A message, a stack trace, and the output of a test are printed in full, no matter how large they are. Use ``--details-limit <n>`` to limit each of them to ``n`` characters (see :ref:`textui.output.alternative-formats.details-limit`).
+
 Compact output can also be activated by setting the ``PHPUNIT_COMPACT_OUTPUT`` environment variable to ``1``. This makes it easy to enable compact output globally without changing how PHPUnit is invoked, for example when running tests inside an LLM-based coding assistant where every token of test output consumes context window budget.
 
 .. admonition:: Note
@@ -570,11 +572,94 @@ The ``--json`` option replaces all output of PHPUnit, including the runtime info
 
 This is intended for a program that runs PHPUnit and reads the result, for instance a mutation testing tool or an LLM-based coding assistant. The document says what was run, how the test run ended, and what went wrong, and its size does not depend on the size of the test suite when all tests pass.
 
+A message, a diff, and a stack trace are part of the document in full, no matter how large they are. Use ``--details-limit <n>`` to limit each of them to ``n`` characters (see :ref:`textui.output.alternative-formats.details-limit`).
+
 .. admonition:: Note
 
    The CLI option ``--json`` cannot be combined with ``--compact``, ``--teamcity``, ``--testdox``, ``--testdox-summary``, ``--debug``, ``--no-output``, ``--no-progress``, ``--no-results``, or ``--stderr``. PHPUnit warns when it is; the warning is listed in the document as an observation.
 
    To write the document to a file and keep the output of PHPUnit as it is, use ``--log-json <file>`` (see :ref:`textui.logging`).
+
+
+.. _textui.output.alternative-formats.details-limit:
+
+Limiting the size of details
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+The compact output and the result of the test run in JSON format are small when nothing went wrong. When something did go wrong, their size has no limit: the message of a failed comparison of two long strings, the stack trace of an exception that is raised deep inside a recursion, and the output of a test that prints in a loop can each be hundreds of kilobytes large. A program that has to read all of the output of PHPUnit, for instance an LLM-based coding assistant, cannot afford that.
+
+The ``--details-limit <n>`` option limits each of these texts to ``n`` characters. ``n`` has to be a positive integer. Without the option, nothing is limited.
+
+.. parsed-literal::
+
+    $ ./tools/phpunit --compact --details-limit 100 tests
+    PHPUnit |version|.0 by Sebastian Bergmann and contributors.
+
+    Runtime: PHP 8.5.5
+
+
+    --- FAILURE: ExampleTest::testSomething
+    Failed asserting that two strings are identical.
+    --- Expected
+    +++ Actual
+    @@ @@
+    -'aaaaaaaaaaaaaaaaaaa
+    [truncated by --details-limit: 586 more characters]
+
+    /path/to/tests/ExampleTest.php:20
+
+    --- ERROR: ExampleTest::testSomethingElse
+    RuntimeException: message message message message message message message message message message me
+    [truncated by --details-limit: 317 more characters]
+
+    /path/to/src/Example.php:48
+    [truncated by --details-limit: 11 more frames]
+
+    ERRORS (2 tests, 1 assertion, 1 error, 1 failure)
+
+In the compact output (``--compact``), the limit applies to what a record has below its header:
+
+- A message, which includes the diff of a failed comparison, and the output of a test are cut after ``n`` characters.
+- A stack trace is limited separately from the message it belongs to, so that the place where a test failed is still printed when the message of the failure is cut. Only the frames that fit into ``n`` characters as a whole are printed. The first frame is always printed.
+- The message and the stack trace of each previous throwable are limited separately as well.
+- A line that begins with ``[truncated by --details-limit:`` follows a text that was cut and says how many characters, or how many frames, were left out.
+- The header of a record, the summary line, and the receipt of the test run are not limited.
+
+In the result of the test run in JSON format that is the output of ``--json``, the limit applies to the ``message``, the ``diff``, and the ``trace`` of an observation, each of which is limited separately, as well as to the ``message`` of each previous throwable. Nothing is added to a text that was cut. The ``truncated`` key of the observation names what was cut and records how long it was (see :ref:`textui.json.observations`):
+
+.. code-block:: json
+
+    {
+        "kind": "error",
+        "origin": "test",
+        "phase": "test",
+        "failsRun": true,
+        "test": {
+            "id": "ExampleTest::testSomethingElse",
+            "file": "/path/to/project/tests/ExampleTest.php",
+            "line": 23
+        },
+        "throwable": {
+            "class": "RuntimeException",
+            "type": "exception"
+        },
+        "message": "message message message message message message message message message message message message mess",
+        "file": "/path/to/project/src/Example.php",
+        "line": 48,
+        "trace": ["/path/to/project/src/Example.php:48"],
+        "truncated": {
+            "message": 400,
+            "trace": 12
+        }
+    }
+
+What the option does not do:
+
+- It does not limit a logfile. ``--log-json <file>`` writes the complete document, also when ``--details-limit`` is used (see :ref:`textui.logging`). ``--json --log-json <file> --details-limit <n>`` therefore gives the output a size that can be read as a whole and keeps what was left out of it available in a file.
+- It does not limit the number of records or observations: a thousand tests that fail are reported a thousand times. Use ``--stop-on-defect`` or one of the other ``--stop-on-*`` options for that (see :ref:`textui.stopping-early`).
+- It does not affect the default output or any other output format.
+
+The limit is a number of characters of the text and not a number of bytes of the output. A control character that is made visible in the compact output, or that is escaped in the JSON document, takes up more than one character there.
 
 
 .. _textui.output.controlling:
@@ -1208,6 +1293,10 @@ These keys are present when they apply:
 ``childProcess``
 
     How the child process ended that ran a test in isolation, when it did not end the way it should (see :ref:`textui.json.observations.child-process`).
+
+``truncated``
+
+    What ``--details-limit`` cut in the output of ``--json`` (see :ref:`textui.output.alternative-formats.details-limit`): for each of ``message``, ``diff``, and ``trace`` that was cut, how long it was. This is a number of characters for ``message`` and ``diff`` and a number of frames for ``trace``. An element of ``previous`` whose ``message`` was cut has a ``truncated`` key of its own. The key is left out when nothing was cut.
 
 ``count``, ``tests``, ``triggers``
 
