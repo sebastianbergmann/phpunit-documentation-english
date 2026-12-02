@@ -1187,7 +1187,7 @@ PHPUnit can write the result of a test run as such a document in JSON format:
 - ``--log-json <file>`` writes this document to a file while the output of PHPUnit stays as it is (see :ref:`textui.logging`)
 - the :ref:`\<json\> <appendixes.xml-configuration-file.logging.json>` element of the XML configuration file does the same as ``--log-json``
 
-``--json`` and ``--log-json`` can be used together. The same document is then written to standard output and to the file.
+``--json`` and ``--log-json`` can be used together. The same document is then written to standard output and to the file, unless ``--details-limit`` is used: it only limits what is written to standard output (see :ref:`textui.output.alternative-formats.details-limit`).
 
 The document has these properties:
 
