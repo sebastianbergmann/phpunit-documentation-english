@@ -687,7 +687,7 @@ In the result of the test run in JSON format that is the output of ``--json``, t
         "failsRun": true,
         "test": {
             "id": "ExampleTest::testSomethingElse",
-            "file": "/path/to/project/tests/ExampleTest.php",
+            "file": "tests/ExampleTest.php",
             "line": 23
         },
         "throwable": {
@@ -695,9 +695,9 @@ In the result of the test run in JSON format that is the output of ``--json``, t
             "type": "exception"
         },
         "message": "message message message message message message message message message message message message mess",
-        "file": "/path/to/project/src/Example.php",
+        "file": "src/Example.php",
         "line": 48,
-        "trace": ["/path/to/project/src/Example.php:48"],
+        "trace": ["src/Example.php:48"],
         "truncated": {
             "message": 400,
             "trace": 12
@@ -1312,10 +1312,10 @@ This is the document for a test run in which all tests passed, formatted here fo
             "time": "2026-12-04T10:00:00.123456Z",
             "arguments": ["--json"],
             "configurationFile": {
-                "path": "/path/to/project/phpunit.xml",
+                "path": "phpunit.xml",
                 "sha256": "..."
             },
-            "bootstrap": ["/path/to/project/tests/bootstrap.php"],
+            "bootstrap": ["tests/bootstrap.php"],
             "extensions": []
         },
         "outcome": {
@@ -1348,7 +1348,7 @@ What was run and how the test run ended
 
 ``invocation``
 
-    ``version`` and ``php`` are the versions of PHPUnit and PHP. ``workingDirectory``, ``arguments``, and ``bootstrap`` are recorded as described for the receipt. ``time`` is the time at which the test run started, in UTC. ``phar`` (with ``path`` and ``sha256``) is present when PHPUnit is run from a PHAR, ``configurationFile`` (with ``path`` and ``sha256``) when an XML configuration file is used; ``sha256`` is left out when the checksum cannot be calculated. Each entry of ``extensions`` has either ``className``, for the bootstrap class of an extension, or ``phar``, for a PHAR in the directory from which extensions are loaded.
+    ``version`` and ``php`` are the versions of PHPUnit and PHP. ``workingDirectory``, ``arguments``, and ``bootstrap`` are recorded as described for the receipt. The path of a file inside the working directory is relative to the working directory, here and in ``observations`` (see :ref:`textui.json.paths`). ``time`` is the time at which the test run started, in UTC. ``phar`` (with ``path`` and ``sha256``) is present when PHPUnit is run from a PHAR, ``configurationFile`` (with ``path`` and ``sha256``) when an XML configuration file is used; ``sha256`` is left out when the checksum cannot be calculated. Each entry of ``extensions`` has either ``className``, for the bootstrap class of an extension, or ``phar``, for a PHAR in the directory from which extensions are loaded.
 
 ``outcome``
 
@@ -1417,7 +1417,7 @@ These keys are present when they apply:
 
 ``message``, ``file``, ``line``, ``trace``, ``diff``
 
-    The message, where it was raised or triggered, the stack trace as a list of ``file:line`` strings, and for a failed comparison the difference between expected and actual value. These are meant for the person, or the assistant, that has to fix the problem.
+    The message, where it was raised or triggered, the stack trace as a list of ``file:line`` strings, and for a failed comparison the difference between expected and actual value. These are meant for the person, or the assistant, that has to fix the problem. The path of a file inside the working directory is relative to the working directory (see :ref:`textui.json.paths`).
 
 ``childProcess``
 
@@ -1453,7 +1453,7 @@ This is the observation for an assertion that failed in ``setUp()``:
         "failsRun": true,
         "test": {
             "id": "ExampleTest::testOne",
-            "file": "/path/to/project/tests/ExampleTest.php",
+            "file": "tests/ExampleTest.php",
             "line": 23
         },
         "throwable": {
@@ -1461,9 +1461,9 @@ This is the observation for an assertion that failed in ``setUp()``:
             "type": "assertion"
         },
         "message": "Failed asserting that false is true.",
-        "file": "/path/to/project/tests/ExampleTest.php",
+        "file": "tests/ExampleTest.php",
         "line": 20,
-        "trace": ["/path/to/project/tests/ExampleTest.php:20"]
+        "trace": ["tests/ExampleTest.php:20"]
     }
 
 
@@ -1588,7 +1588,7 @@ This is the observation for a ``tearDown()`` method that raises the same excepti
         "failsRun": true,
         "test": {
             "id": "ExampleTest::testOne#0",
-            "file": "/path/to/project/tests/ExampleTest.php",
+            "file": "tests/ExampleTest.php",
             "line": 23
         },
         "count": 3,
@@ -1602,9 +1602,9 @@ This is the observation for a ``tearDown()`` method that raises the same excepti
             "type": "exception"
         },
         "message": "Cannot remove temporary directory",
-        "file": "/path/to/project/tests/ExampleTest.php",
+        "file": "tests/ExampleTest.php",
         "line": 17,
-        "trace": ["/path/to/project/tests/ExampleTest.php:17"]
+        "trace": ["tests/ExampleTest.php:17"]
     }
 
 The numbers in ``tests`` at the top of the document are not affected: three tests errored.
@@ -1634,9 +1634,9 @@ What is observed in the same way for more than one test class is listed once as 
             "type": "exception"
         },
         "message": "Cannot connect to database",
-        "file": "/path/to/project/tests/DatabaseTestCase.php",
+        "file": "tests/DatabaseTestCase.php",
         "line": 19,
-        "trace": ["/path/to/project/tests/DatabaseTestCase.php:19"]
+        "trace": ["tests/DatabaseTestCase.php:19"]
     }
 
 Test classes that are skipped as a whole with the same message are one observation, no matter how many tests they have. Its ``numberOfTests`` is the number of tests of all of these test classes; the number of tests of each of them is not part of the document.
@@ -1644,6 +1644,34 @@ Test classes that are skipped as a whole with the same message are one observati
 ``test`` describes the first test only. The ``file`` and the ``line`` of the other tests are not part of the document: their identifiers in ``tests`` name their test class and their test method, and they are what ``--run-test-id`` accepts (see :ref:`textui.selecting-tests.test-id`).
 
 A consumer that needs to know which tests an observation was made for uses ``tests`` when it is present and the ``id`` of ``test`` otherwise. In the same way, it uses ``testClasses`` when it is present and ``testClass`` otherwise.
+
+
+.. _textui.json.paths:
+
+Paths
+-----
+
+The path of a file inside the working directory is recorded relative to the working directory, which ``invocation`` names as ``workingDirectory``. This applies to the ``path`` of ``phar`` and of ``configurationFile``, to the entries of ``bootstrap``, and to the ``phar`` of an entry of ``extensions`` in ``invocation``, and to the ``file`` of ``test``, to ``file``, and to each entry of ``trace`` of an observation.
+
+The path of any other file is recorded as it is. This makes a file outside the working directory stand out, for instance a frame of a stack trace that names a file of a library that is not installed inside the project:
+
+.. code-block:: json
+
+    {
+        "file": "src/Example.php",
+        "line": 48,
+        "trace": [
+            "src/Example.php:48",
+            "/usr/share/php/Library/Client.php:77",
+            "tests/ExampleTest.php:20"
+        ]
+    }
+
+Paths are compared as text. The filesystem is not asked whether two different paths lead to the same file.
+
+The identifier of a test is not changed, also when it is a path, as the identifier of a PHPT test is: it is the identifier that ``--run-test-id`` accepts.
+
+``arguments`` are not changed either.
 
 
 .. _textui.json.compatibility:
@@ -1691,8 +1719,8 @@ Tests that passed are not listed
 Only the final outcome of a test that is retried is listed
     What is observed during an attempt that is followed by another attempt is not listed (see :ref:`flaky-tests`).
 
-Paths and arguments are recorded as they are
-    The document contains absolute paths, and a command line that contains a secret puts that secret into the document.
+Arguments are recorded as they are
+    A command line that contains a secret puts that secret into the document. The document also contains the absolute path of the working directory, and the absolute path of every file outside of it that it refers to.
 
 
 .. _textui.test-execution-order:
