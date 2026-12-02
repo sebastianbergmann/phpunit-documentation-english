@@ -162,7 +162,7 @@ Execution
    Sets the timeout in seconds for tests that have no declared size. This is used in conjunction with ``--enforce-time-limit``.
 
 ``--timeout <sec>``
-   Stops the test run after the specified number of seconds of wall-clock time for the entire run, including bootstrapping and loading the test suite. When the limit is exceeded, no further tests are started, the logs are written, the result is printed, and PHPUnit exits with exit code ``124``. When the ``pcntl`` extension is available, the test that is running when the limit is exceeded is aborted and reported as an error. See :ref:`textui.time-limit`.
+   Stops the test run after the specified number of seconds of wall-clock time for the entire run, including bootstrapping and loading the test suite. When the limit is exceeded, no further tests are started, the logs are written, the result is printed, and PHPUnit exits with exit code ``124``. The process of a test that runs in a separate process, or of a PHPT test, that is running when the limit is exceeded is terminated. When the ``pcntl`` extension is available, the test, before-first-test method, after-last-test method, or data provider that is running in the test runner's process when the limit is exceeded is aborted. An aborted test is reported as an error. A test run that does not end by itself after the limit was exceeded is stopped. See :ref:`textui.time-limit`.
 
 ``--do-not-report-useless-tests``
    Suppresses reporting of useless tests. A test is considered useless if it does not perform any assertions.

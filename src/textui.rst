@@ -739,9 +739,15 @@ The ``--timeout <sec>`` option sets a wall-clock limit, in seconds, for the enti
 
     $ ./tools/phpunit --timeout 300
 
-The clock starts as soon as the configuration is known, so bootstrapping and loading the test suite count toward the limit. The limit is checked whenever a test has finished; no PHP extension is required for this. When the limit is exceeded, no further tests are started and the run ends the way a run that was stopped by a ``--stop-on-*`` option ends: the configured logs are written, the result is printed, and a message states that the time limit was exceeded.
+The clock starts as soon as the configuration is known, so bootstrapping and loading the test suite count toward the limit. The limit is checked before a test is started and whenever a test has finished; no PHP extension is required for this. When the limit is exceeded, no further tests are started and the run ends the way a run that was stopped by a ``--stop-on-*`` option ends: the configured logs are written, the result is printed, and a message states that the time limit was exceeded.
 
-When the ``pcntl`` extension is available, a test that is still running when the limit is exceeded is aborted. It is reported as an error whose stack trace shows where the test was stuck:
+What is running when the limit is exceeded is not left to finish:
+
+- The process of a test that runs in a separate process (see :ref:`appendixes.attributes.RunInSeparateProcess`) and the process of a PHPT test are terminated. The test is reported as an error. No PHP extension is required for this.
+
+- When the ``pcntl`` extension is available, a test, a before-first-test method such as ``setUpBeforeClass()``, an after-last-test method such as ``tearDownAfterClass()``, or a data provider that is running in the test runner's process is aborted with an exception.
+
+A test that was aborted is reported as an error whose stack trace shows where the test was stuck:
 
 .. parsed-literal::
 
@@ -767,7 +773,46 @@ When the ``pcntl`` extension is available, a test that is still running when the
     ERRORS!
     Tests: 8, Assertions: 7, Errors: 1.
 
-Without the ``pcntl`` extension, the test that is running when the limit is exceeded is not aborted. The test run stops after it has finished. The same applies to tests that run in a separate process (see :ref:`appendixes.attributes.RunInSeparateProcess`) and to PHPT tests, regardless of whether ``pcntl`` is available.
+Only the code that is running when the limit is exceeded is aborted. The code that is run afterwards to clean up, for instance ``tearDown()`` and ``tearDownAfterClass()``, is run as usual.
+
+.. _textui.time-limit.test-run-that-does-not-end:
+
+When the test run does not end
+------------------------------
+
+Aborting what is running is not always enough to end a test run. A test can catch the exception it is aborted with and carry on, the code that cleans up after a test can hang, and the bootstrap script, which is not aborted, can fail to return. A caller that set a time limit has to get the process back in each of these cases.
+
+When the execution of the tests has not ended two seconds after the time limit was exceeded, the test run is stopped where it is. This requires the ``pcntl`` extension. The test that was running is reported as an error, the configured logs are written, the result is printed, and the shell exit code is ``124``. A PHPUnit test runner warning states that the test run had to be stopped:
+
+.. parsed-literal::
+
+    There was 1 PHPUnit test runner warning:
+
+    1) The test run did not end within 2 seconds after the time limit of 300 seconds for the test run was exceeded and was stopped
+
+A test run that has to be stopped before its first test was run, for instance because the bootstrap script does not return, has no result that could be printed. PHPUnit then prints where the test run was stopped and exits with shell exit code ``124``:
+
+.. parsed-literal::
+
+    The test run did not end within 2 seconds after the time limit of 300 seconds for the test run was exceeded and was stopped while this code was running:
+
+    /path/to/tests/bootstrap.php:12
+
+There is code that the test runner cannot abort and in which it cannot stop: PHP only interrupts PHP code. While a test waits for a process that it started using ``exec()``, or that it waits for using ``proc_close()``, the test runner does not notice that the time limit was exceeded. Without the ``pcntl`` extension it does not notice this while a test is running at all. PHPUnit therefore starts a second process that watches over the test runner. This requires the ``posix`` extension and is not available on Windows.
+
+- When the test runner has not noticed that the time limit was exceeded one second after that was the case, the processes that the test runner started, and the processes started by those, are terminated. A test that waited for one of them is then aborted, when the ``pcntl`` extension is available, or continues, when it is not. In both cases the test run ends as described above.
+
+- When the test runner still has not ended the test run five seconds after the time limit was exceeded, it is terminated, together with the processes it started. This is the last resort, and such a test run has no result: no logs are written, nothing but a message on the standard error stream is printed, and the process does not exit with a shell exit code of its own. A shell reports ``137`` for it.
+
+A test run with ``--timeout 300`` therefore ends after 300 seconds when nothing was running that had to be aborted, after little more than that when something was aborted, and after about 305 seconds in the worst case.
+
+These are the limits of this:
+
+- On Windows, a test that runs in the test runner's process is not aborted when the time limit is exceeded, and a test runner that does not end the test run is not terminated. The test run stops after the test that is running has finished. Tests that run in a separate process and PHPT tests are terminated on Windows as well.
+
+- The time limit applies to bootstrapping, loading the tests, and running the tests. It does not apply to what the test runner does after the last test, for instance to writing a code coverage report.
+
+- When the process of a test that runs in a separate process, or the process of a PHPT test, is terminated, the processes that this process started are not terminated with it.
 
 The shell exit code of a run that exceeded its time limit is ``124``, the value that GNU ``timeout(1)`` uses for a command that exceeded its time limit, regardless of whether the tests that did run passed (see :ref:`textui.exit-codes`). Code coverage reports and the baseline are not generated for such a run, as for a run that was interrupted by a signal. The ``PHPUnit\Event\TestRunner\TimeLimitExceeded`` event (see :ref:`appendixes.events`) is emitted when the limit is exceeded.
 
