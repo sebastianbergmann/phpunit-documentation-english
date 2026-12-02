@@ -74,7 +74,8 @@ when PHPUnit is invoked with ``--help``, ``--version``, ``--atleast-version``,
 The ``--show-effective-configuration`` option
 (see :ref:`appendixes.configuration.show-effective-configuration`) can therefore be used to
 inspect which bootstrap scripts, extensions, test files, and targets for output a configuration
-names before any of it is used.
+names before any of it is used. Its output begins with two sections, ``Executes`` and ``Writes``,
+that list these and that mark each path that is not inside the working directory.
 
 
 .. _appendixes.capability-statement.processes:
