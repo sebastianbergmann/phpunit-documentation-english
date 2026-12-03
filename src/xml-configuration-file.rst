@@ -84,7 +84,7 @@ This attribute configures the caching of what PHPUnit learns about a test file w
 
 A test run that does not select tests by group or by name loads every test file. It still records what it learns, so the first test run with this attribute set to ``true`` is the one that fills the test index.
 
-What is recorded for a test file is only used while the files it was derived from have the contents they had when it was recorded: the test file, the files that declare the parent classes of the test class, and the files that declare the traits that these classes use. A test file for which this is not the case is loaded, and what is recorded for it is replaced. The test index as a whole is discarded when it was written by another version of PHPUnit or by another version of PHP.
+What is recorded for a test file is only used while the files it was derived from have the contents they had when it was recorded: the test file, the files that declare the parent classes of the test class, the files that declare the traits that these classes use, and the files of the other classes that a test method of the test class uses a data provider of (see :ref:`appendixes.attributes.DataProviderExternal`). A test file for which this is not the case is loaded, and what is recorded for it is replaced. The test index as a whole is discarded when it was written by another version of PHPUnit or by another version of PHP.
 
 The test index does not change which tests are run or what PHPUnit reports about them. The following is always loaded for this reason:
 
