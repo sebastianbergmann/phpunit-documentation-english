@@ -49,6 +49,7 @@ This attribute configures the directory in which PHPUnit stores data between tes
 The following data is stored in this directory:
 
 - ``test-run-history``: Status and duration of each test from the previous test suite run (used for reordering tests based on previous defects or duration, for instance; see below)
+- ``test-index``: What is known about the tests in each test file without loading it (only written when this is enabled using ``--cache-test-index`` or the ``cacheTestIndex`` attribute; used to not load test files that cannot contribute a test when tests are selected by group or by name)
 - ``code-coverage``: Results of static analysis of tested code and test code (only written when code coverage reporting is requested; significantly improves performance of code coverage analysis on subsequent runs)
 
 .. _appendixes.xml-configuration-file.phpunit.recordTestRunHistory:
