@@ -29,6 +29,21 @@ The ``--show-effective-configuration`` CLI option shows the configuration that r
     $ ./tools/phpunit --show-effective-configuration
     PHPUnit |version|.0 by Sebastian Bergmann and contributors.
 
+    Working directory: /path/to/project
+
+    Executes:
+      Bootstrap scripts:
+        - vendor/autoload.php
+      Extensions: (none)
+      PHP configuration settings:
+        - memory_limit=-1
+      Include paths: (none)
+      Test files: 3
+
+    Writes:
+      Test run history: .phpunit.cache/test-run-history
+      Logfile (JUnit XML): /tmp/junit.xml (outside of the working directory)
+
     Settings:
       backupGlobals: false
       backupStaticProperties: false
@@ -56,23 +71,33 @@ The ``--show-effective-configuration`` CLI option shows the configuration that r
 
     Test files:
       unit:
-        - /path/to/project/tests/unit/GreeterTest.php
-        - /path/to/project/tests/unit/MoneyTest.php
+        - tests/unit/GreeterTest.php
+        - tests/unit/MoneyTest.php
       integration:
-        - /path/to/project/tests/integration/RepositoryTest.php (groups: database)
+        - tests/integration/RepositoryTest.php (groups: database)
 
     Source files:
-      - /path/to/project/src/Generated/Proxy.php
-      - /path/to/project/src/Greeter.php
-      - /path/to/project/src/Money.php
+      - src/Generated/Proxy.php
+      - src/Greeter.php
+      - src/Money.php
 
     Source files excluded from code coverage:
-      - /path/to/project/src/Generated/Proxy.php
+      - src/Generated/Proxy.php
 
-The output consists of the following sections:
+The output begins with the working directory. The path of a file inside the working directory is shown relative to it in every section but ``Settings``: the path to the project is otherwise repeated for each test file and each source file. The path of any other file is shown as it is.
+
+The output then consists of the following sections:
+
+``Executes``
+   What a test run with this configuration executes because the configuration names it: the bootstrap script and the bootstrap scripts of the test suites that are not left out of the test run, the bootstrap classes of the extensions, and the number of test files, which are listed under ``Test files``. The PHP configuration settings and the include paths that are configured using the :ref:`\<php\> <appendixes.xml-configuration-file.php>` element are listed here as well, because they decide what is executed: ``auto_prepend_file``, for instance, names a script, and it is applied to the child processes that tests are run in. This section does not list the code that the code listed here loads, or the programs that it starts: this cannot be known without executing it.
+
+``Writes``
+   The files and directories that the test runner writes to because the configuration names them: the file in which the test run history is recorded, the cache for the test index and for code coverage, the test impact data, the code coverage reports, the logfiles, and the baseline. A report or a logfile that is written to standard output is not listed. This section does not list what the tests and the code under test write, and it does not list the temporary files that the test runner uses to run tests in separate processes.
+
+A path in these two sections that is not inside the working directory is shown as it is and is followed by ``(outside of the working directory)``. Somebody who is about to run the tests of a project they do not know, for instance an LLM-based coding assistant, finds here what would otherwise be a few lines among hundreds.
 
 ``Settings``
-   All settings of the effective configuration, in alphabetical order. A setting that is not set is shown as ``(not set)``, and an empty list is shown as ``(none)``. The names of the settings are those of PHPUnit's internal representation of the configuration. They often, but not always, match the names of the corresponding XML configuration attributes: the ``stderr`` attribute, for instance, is shown as ``outputToStandardErrorStream``, and the file that is configured using ``<junit outputFile="...">`` is shown as ``logfileJunit``.
+   All settings of the effective configuration, in alphabetical order. A setting that is not set is shown as ``(not set)``, and an empty list is shown as ``(none)``. A path is shown as the value that the setting has, which is, for most settings, an absolute path. The names of the settings are those of PHPUnit's internal representation of the configuration. They often, but not always, match the names of the corresponding XML configuration attributes: the ``stderr`` attribute, for instance, is shown as ``outputToStandardErrorStream``, and the file that is configured using ``<junit outputFile="...">`` is shown as ``logfileJunit``.
 
 ``Test files``
    The test files of each test suite after the include and exclude rules of the :ref:`\<testsuites\> <appendixes.xml-configuration-file.testsuites>` element as well as ``--testsuite`` and ``--exclude-testsuite`` have been applied. Test files that are passed as CLI arguments are listed under ``CLI Arguments`` instead. Groups that are assigned using the ``groups`` attribute of the ``<directory>`` and ``<file>`` elements are shown in parentheses.
@@ -84,6 +109,16 @@ The output consists of the following sections:
    The source files that are not considered for code coverage analysis because they are included using ``includeInCodeCoverage="false"``.
 
 No code from the configuration is executed: the bootstrap script is not included, the PHP settings configured using the ``<php>`` element are not applied, and neither test runner extensions nor test files are loaded.
+
+Showing the effective configuration does not leave the filesystem untouched, though: the :ref:`cache directory <appendixes.xml-configuration-file.phpunit.cacheDirectory>` that the configuration names is created when the configuration is loaded, and it is created by this option as well. The ``Writes`` section lists what a test run writes into that directory. It does not list the directory itself when a test run would write nothing into it.
+
+A test run is not started when the cache directory cannot be created or cannot be written to. The ``Writes`` section then begins with an entry for the cache directory that says so:
+
+.. code-block:: text
+
+    Writes:
+      Cache directory: .phpunit.cache (cannot be written to, a test run is not started)
+      Test run history: .phpunit.cache/test-run-history
 
 Because the test files are not loaded, options such as ``--filter`` or ``--group``, which select tests based on what the test files declare, are not reflected in the ``Test files`` section, and groups that are assigned using the :ref:`Group <appendixes.attributes.Group>` attribute are not shown. Use ``--list-tests`` (see :ref:`textui.selecting-tests.listing`) to find out which tests these options select.
 
@@ -480,6 +515,9 @@ Code Coverage
     * - ``--coverage-jsonl <dir>``
       - :ref:`\<jsonl outputDirectory\> <appendixes.xml-configuration-file.coverage.report.jsonl>` under ``<coverage><report>``
       - —
+    * - ``--gaps-only``
+      - ``gapsOnly`` attribute on ``<coverage><report><jsonl>``
+      - ``false``
     * - ``--coverage-php <file>``
       - :ref:`\<php outputFile\> <appendixes.xml-configuration-file.coverage.report.php>` under ``<coverage><report>``
       - —

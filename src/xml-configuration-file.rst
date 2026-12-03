@@ -51,6 +51,20 @@ The following data is stored in this directory:
 - ``test-run-history``: Status and duration of each test from the previous test suite run (used for reordering tests based on previous defects or duration, for instance; see below)
 - ``code-coverage``: Results of static analysis of tested code and test code (only written when code coverage reporting is requested; significantly improves performance of code coverage analysis on subsequent runs)
 
+The directory is created, together with the directories above it that do not exist yet, when PHPUnit loads the configuration, not when something is written to it for the first time. An invocation that loads the configuration without running tests therefore creates it as well: ``--list-suites``, ``--list-groups``, ``--list-tests``, ``--list-test-files``, and ``--show-effective-configuration`` do, for instance. ``--help``, ``--version``, ``--check-version``, ``--check-php-configuration``, and ``--validate-configuration`` do not.
+
+A cache directory that is configured has to be usable. When the directory cannot be created, or when it exists and PHPUnit cannot write to it, PHPUnit prints an error message that names the directory and does not run tests:
+
+.. code-block:: text
+
+    Cache directory "/path/to/project/.phpunit.cache" cannot be written to
+
+The shell exit code is then ``2``. This is checked before the bootstrap script, the test runner extensions, and the tests are loaded, and it does not depend on whether the test run would write something to the directory. Whether PHPUnit can write to the directory is found out by creating a file in it, which is deleted again right away.
+
+The same applies to ``--warm-coverage-cache``. The options that list what a test suite contains, ``--list-suites``, ``--list-groups``, ``--list-tests``, ``--list-tests-xml``, ``--list-test-ids``, and ``--list-test-files``, do not write to the cache directory and work without one that can be used, unless the test index is cached. ``--show-effective-configuration`` works as well and shows that a test run would not be started (see :ref:`appendixes.configuration.show-effective-configuration`).
+
+A project that is mounted read-only, in a container for instance, therefore cannot be tested with a cache directory inside the project. Use ``--cache-directory`` to configure a directory that can be written to in this case. The directory that is configured using ``--cache-directory`` is used in place of the one that is configured using this attribute, also when it cannot be used: PHPUnit does not fall back to the directory from the XML configuration file.
+
 .. _appendixes.xml-configuration-file.phpunit.recordTestRunHistory:
 
 The ``recordTestRunHistory`` Attribute
@@ -1594,7 +1608,7 @@ Configures the code coverage reports to be generated.
         <cobertura outputFile="cobertura.xml"/>
         <crap4j outputFile="crap4j.xml" threshold="50"/>
         <html outputDirectory="html-coverage" lowUpperBound="50" highLowerBound="90"/>
-        <jsonl outputDirectory="jsonl-coverage"/>
+        <jsonl outputDirectory="jsonl-coverage" gapsOnly="false"/>
         <openclover outputFile="openclover.xml"/>
         <php outputFile="coverage.php"/>
         <text outputFile="coverage.txt" showUncoveredFiles="false" showOnlySummary="true"/>
@@ -1856,6 +1870,15 @@ The ``outputDirectory`` Attribute
 Possible values: string
 
 The directory to which the JSONL report is written.
+
+The ``gapsOnly`` Attribute
+++++++++++++++++++++++++++
+
+Possible values: ``true`` or ``false`` (default: ``false``)
+
+Configures whether ``coverage.jsonl`` only reports what is not covered. When this is set to
+``true``, a file that has nothing that is not covered has no record, and a method or function
+that is covered is not listed. See :ref:`code-coverage.jsonl-report.gaps-only`.
 
 .. _appendixes.xml-configuration-file.coverage.report.openclover:
 

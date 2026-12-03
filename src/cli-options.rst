@@ -41,6 +41,8 @@ Configuration
    - ``test-run-history``: Status and duration of each test from the previous test suite run (used for reordering tests based on previous defects or duration with the ``--order-by`` option, for instance)
    - ``code-coverage``: Results of static analysis of tested code and test code (only written when code coverage reporting is requested; significantly improves performance of code coverage analysis on subsequent runs)
 
+   The directory is created when PHPUnit loads the configuration, also by an invocation that does not run tests. Tests are not run when the directory cannot be created or cannot be written to (see :ref:`appendixes.xml-configuration-file.phpunit.cacheDirectory`).
+
 ``--generate-configuration``
    Generates a ``phpunit.xml`` configuration file with suggested settings through an interactive wizard. This is a convenient way to bootstrap a new PHPUnit configuration.
 
@@ -51,7 +53,7 @@ Configuration
    Validates the XML configuration file against the XML schema definition for the current PHPUnit version and then exits. Validation errors are reported with the line numbers on which they occur.
 
 ``--show-effective-configuration``
-   Shows the configuration that results from PHPUnit's built-in defaults, the XML configuration file, and the CLI options and arguments, and then exits. No code from the configuration is executed: the bootstrap script is not included, the PHP settings configured using the ``<php>`` element are not applied, and neither extensions nor test files are loaded. See :ref:`appendixes.configuration.show-effective-configuration`.
+   Shows the configuration that results from PHPUnit's built-in defaults, the XML configuration file, and the CLI options and arguments, and then exits. No code from the configuration is executed: the bootstrap script is not included, the PHP settings configured using the ``<php>`` element are not applied, and neither extensions nor test files are loaded. The output begins with what a test run with this configuration executes and where it writes to. See :ref:`appendixes.configuration.show-effective-configuration`.
 
 ``--generate-baseline <file>``
    Generates a baseline file that records currently existing issues such as deprecations and warnings. This baseline can later be used to suppress known issues so that only new issues are reported.
@@ -168,7 +170,7 @@ Execution
    Sets the timeout in seconds for tests that have no declared size. This is used in conjunction with ``--enforce-time-limit``.
 
 ``--timeout <sec>``
-   Stops the test run after the specified number of seconds of wall-clock time for the entire run, including bootstrapping and loading the test suite. When the limit is exceeded, no further tests are started, the logs are written, the result is printed, and PHPUnit exits with exit code ``124``. When the ``pcntl`` extension is available, the test that is running when the limit is exceeded is aborted and reported as an error. See :ref:`textui.time-limit`.
+   Stops the test run after the specified number of seconds of wall-clock time for the entire run, including bootstrapping and loading the test suite. When the limit is exceeded, no further tests are started, the logs are written, the result is printed, and PHPUnit exits with exit code ``124``. The process of a test that runs in a separate process, or of a PHPT test, that is running when the limit is exceeded is terminated. The test, before-first-test method, after-last-test method, or data provider that is running in the test runner's process when the limit is exceeded is aborted. This requires the ``pcntl`` extension: when the time limit cannot be enforced because this extension is not available, as is the case on Windows, PHPUnit does not start the test run and exits with an error message and exit code ``2``. An aborted test is reported as an error. A test run that does not end by itself after the limit was exceeded is stopped. See :ref:`textui.time-limit`.
 
 ``--do-not-report-useless-tests``
    Suppresses reporting of useless tests. A test is considered useless if it does not perform any assertions.
@@ -435,6 +437,9 @@ Reporting
 ``--json``
    Replaces all output of PHPUnit, including the runtime information, with the result of the test run as a single JSON document on a single line that is written to standard output (see :ref:`textui.json`). This is intended for programs that run PHPUnit and read the result. Cannot be combined with ``--compact``, ``--teamcity``, ``--testdox``, ``--testdox-summary``, ``--debug``, ``--no-output``, ``--no-progress``, ``--no-results``, or ``--stderr``. To write the document to a file instead, use ``--log-json`` (see :ref:`appendixes.cli-options.logging`).
 
+``--details-limit <n>``
+   Limits each message, each stack trace, and the output of each test that the compact output (``--compact``) prints, and each message, diff, and stack trace of the result of the test run in JSON format that is the output of ``--json``, to ``n`` characters. What was cut is marked: by a line that reads ``[truncated by --details-limit: ...]`` in the compact output and by the ``truncated`` key of an observation in the JSON document. A logfile that is written using ``--log-json`` is not limited, and neither is the default output. ``n`` has to be a positive integer: PHPUnit warns about any other value and ignores the option. See :ref:`textui.output.alternative-formats.details-limit` for details.
+
 ``--teamcity``
    Replaces the default progress and result output with TeamCity format. This is used for integration with JetBrains TeamCity and other CI tools that support the TeamCity service message protocol.
 
@@ -514,6 +519,9 @@ Code Coverage
 
 ``--coverage-jsonl <dir>``
    Writes the code coverage report in JSONL format to the specified directory. This format reports the code that is not covered, together with the mapping of tests to the code they execute, for consumption by tooling. See :ref:`code-coverage.jsonl-report`.
+
+``--gaps-only``
+   Limits the code coverage report in JSONL format to what is not covered: ``coverage.jsonl`` then has no record for a file that has nothing that is not covered, and does not list a method or function that is covered. This option only has an effect when a code coverage report in JSONL format is written. See :ref:`code-coverage.jsonl-report.gaps-only`.
 
 ``--coverage-php <file>``
    Writes serialized code coverage data to the specified file. This data can later be merged with other coverage data or processed programmatically.

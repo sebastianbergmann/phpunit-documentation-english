@@ -80,7 +80,8 @@ when PHPUnit is invoked with ``--help``, ``--version``, ``--atleast-version``,
 The ``--show-effective-configuration`` option
 (see :ref:`appendixes.configuration.show-effective-configuration`) can therefore be used to
 inspect which bootstrap scripts, extensions, test files, and targets for output a configuration
-names before any of it is used.
+names before any of it is used. Its output begins with two sections, ``Executes`` and ``Writes``,
+that list these and that mark each path that is not inside the working directory.
 
 
 .. _appendixes.capability-statement.processes:
@@ -197,6 +198,7 @@ Test run history
    attribute. The file is ``test-run-history`` in the cache directory. When no cache directory
    is configured, it is ``.phpunit.result.cache`` in the directory of the XML configuration
    file or, when no XML configuration file is used, in the directory of the ``phpunit`` script.
+   When the file cannot be written, a test runner warning is triggered.
 
 Test index
    An index of the test files is written to ``test-index`` in the cache directory when this is
@@ -221,10 +223,17 @@ Cache for static analysis
    files, where ``<user>`` is the ID of the current user (on Windows
    ``phpunit-code-coverage-cache``). On systems other than Windows, this directory is created
    so that only the current user can access it, and it is not used when another user owns it
-   or can write to it.
+   or can write to it. When the directory cannot be created or cannot be written to, the
+   results are not cached and a test runner warning is triggered. ``--warm-coverage-cache``
+   ends with an error message that names the directory in this case.
 
 The :ref:`cache directory <appendixes.xml-configuration-file.phpunit.cacheDirectory>` is created
-as soon as it is configured, whether or not something is written to it.
+as soon as it is configured, whether or not something is written to it. This is done when the
+configuration is loaded, and therefore also by an invocation that does not run tests, such as
+``--list-tests`` or ``--show-effective-configuration``. Tests are not run when the cache
+directory cannot be created or cannot be written to: the test run then ends with an error
+message and the shell exit code ``2`` before the bootstrap script, the test runner extensions,
+or the tests are loaded.
 
 
 .. _appendixes.capability-statement.files.temporary:
