@@ -283,6 +283,12 @@ Execution
 ``--do-not-record-test-run-history``
    Disables the recording of the status and duration of each test in the ``test-run-history`` file. This overrides the corresponding XML configuration setting. PHPUnit emits a test runner warning when this is combined with ``--order-by defects`` or ``--order-by duration-*``, as those cannot work without the test run history.
 
+``--cache-test-index``
+   Enables the caching of what PHPUnit learns about the tests in a test file when it loads the file in the ``test-index`` file in the cache directory. A test run that selects tests by group or by name uses this test index to not load the test files that cannot contribute a test. This overrides the corresponding XML configuration setting. See :ref:`appendixes.xml-configuration-file.phpunit.cacheTestIndex`.
+
+``--do-not-cache-test-index``
+   Disables the caching of the test index: it is neither used nor written. This overrides the corresponding XML configuration setting.
+
 ``--warn-when-php-is-not-configured-for-development``
    Enables the triggering of a test runner warning when PHP is not configured for development (see :ref:`installation.configuring-php-for-development`). A warning is triggered for each PHP configuration setting that is not configured as recommended. This overrides the corresponding XML configuration setting.
 

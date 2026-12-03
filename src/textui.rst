@@ -69,6 +69,8 @@ Selecting tests
 
 PHPUnit provides several command-line options for selecting which tests to run.
 
+PHPUnit loads every test file before it selects tests. When the test index is cached, a test run that selects tests by group or by name does not load the test files that cannot contribute a test (see :ref:`appendixes.xml-configuration-file.phpunit.cacheTestIndex`).
+
 
 .. _textui.selecting-tests.filter:
 
