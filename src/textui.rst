@@ -517,7 +517,7 @@ The ``--compact`` option replaces the default progress and result output with a 
     $ ./tools/phpunit --compact tests
     PHPUnit |version|.0 by Sebastian Bergmann and contributors.
 
-    Runtime: PHP 8.5.5
+    Runtime:       PHP 8.5.5
 
     OK (4699 tests, 13576 assertions)
 
@@ -539,7 +539,7 @@ When tests fail or have other issues, each defect is printed as a clearly delimi
     $ ./tools/phpunit --compact tests
     PHPUnit |version|.0 by Sebastian Bergmann and contributors.
 
-    Runtime: PHP 8.5.5
+    Runtime:       PHP 8.5.5
 
 
     --- FAILURE: ExampleTest::testSomething
@@ -662,7 +662,7 @@ The ``--details-limit <n>`` option limits each of these texts to ``n`` character
     $ ./tools/phpunit --compact --details-limit 100 tests
     PHPUnit |version|.0 by Sebastian Bergmann and contributors.
 
-    Runtime: PHP 8.5.5
+    Runtime:       PHP 8.5.5
 
 
     --- FAILURE: ExampleTest::testSomething
@@ -888,7 +888,7 @@ A test run that one of these options stopped did not run every test that was sel
     $ ./tools/phpunit --stop-on-failure tests
     PHPUnit |version|.0 by Sebastian Bergmann and contributors.
 
-    Runtime: PHP 8.5.5
+    Runtime:       PHP 8.5.5
 
     ..F
 
@@ -1303,7 +1303,7 @@ A test run that PHPUnit does not start prints the record as well. The reason for
 
     PHPUnit |version|.0 by Sebastian Bergmann and contributors.
 
-    Runtime: PHP 8.5.5
+    Runtime:       PHP 8.5.5
 
     --- NOT STARTED
       Cache directory ".phpunit.cache" cannot be written to
