@@ -202,8 +202,9 @@ Test run history
 
 Test index
    An index of the test files is written to ``test-index`` in the cache directory when this is
-   enabled with ``--cache-test-index`` or the ``cacheTestIndex`` attribute of the ``<phpunit>``
-   element. It is not written when no cache directory is configured.
+   enabled with ``--cache-test-index`` or the
+   :ref:`cacheTestIndex <appendixes.xml-configuration-file.phpunit.cacheTestIndex>` attribute
+   of the ``<phpunit>`` element. It is not written when no cache directory is configured.
 
 Test impact data
    What each test depends on is written to ``test-impact-data`` in the cache directory at the
