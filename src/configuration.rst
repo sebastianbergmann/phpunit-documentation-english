@@ -114,6 +114,8 @@ A path in these two sections that is not inside the working directory is shown a
 
 No code from the configuration is executed: the bootstrap script is not included, the PHP settings configured using the ``<php>`` element are not applied, and neither test runner extensions nor test files are loaded.
 
+Showing the effective configuration does not leave the filesystem untouched, though: the :ref:`cache directory <appendixes.xml-configuration-file.phpunit.cacheDirectory>` that the configuration names is created when the configuration is loaded, and it is created by this option as well. The ``Writes`` section lists what a test run writes into that directory. It does not list the directory itself when a test run would write nothing into it.
+
 Because the test files are not loaded, options such as ``--filter`` or ``--group``, which select tests based on what the test files declare, are not reflected in the ``Test files`` section, and groups that are assigned using the :ref:`Group <appendixes.attributes.Group>` attribute are not shown. Use ``--list-tests`` (see :ref:`textui.selecting-tests.listing`) to find out which tests these options select.
 
 When the test files cannot be determined, for instance because a test file that is passed as a CLI argument does not exist, the reason is shown instead of the list of test files and PHPUnit exits with a shell exit code that indicates failure (see :ref:`textui.exit-codes`).

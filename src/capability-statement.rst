@@ -202,7 +202,9 @@ Cache for static analysis
    or can write to it.
 
 The :ref:`cache directory <appendixes.xml-configuration-file.phpunit.cacheDirectory>` is created
-as soon as it is configured, whether or not something is written to it.
+as soon as it is configured, whether or not something is written to it. This is done when the
+configuration is loaded, and therefore also by an invocation that does not run tests, such as
+``--list-tests`` or ``--show-effective-configuration``.
 
 
 .. _appendixes.capability-statement.files.temporary:

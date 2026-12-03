@@ -51,6 +51,8 @@ The following data is stored in this directory:
 - ``test-run-history``: Status and duration of each test from the previous test suite run (used for reordering tests based on previous defects or duration, for instance; see below)
 - ``code-coverage``: Results of static analysis of tested code and test code (only written when code coverage reporting is requested; significantly improves performance of code coverage analysis on subsequent runs)
 
+The directory is created, together with the directories above it that do not exist yet, when PHPUnit loads the configuration, not when something is written to it for the first time. An invocation that loads the configuration without running tests therefore creates it as well: ``--list-suites``, ``--list-groups``, ``--list-tests``, ``--list-test-files``, and ``--show-effective-configuration`` do, for instance. ``--help``, ``--version``, ``--check-version``, ``--check-php-configuration``, and ``--validate-configuration`` do not.
+
 .. _appendixes.xml-configuration-file.phpunit.recordTestRunHistory:
 
 The ``recordTestRunHistory`` Attribute
