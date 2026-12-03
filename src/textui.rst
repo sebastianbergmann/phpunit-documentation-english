@@ -1148,7 +1148,7 @@ The first part of the receipt is the ``phpunit:invocation`` element in the ``inf
 .. code-block:: xml
 
     <?xml version="1.0"?>
-    <e:events xmlns="https://schemas.opentest4j.org/reporting/core/0.2.0" xmlns:e="https://schemas.opentest4j.org/reporting/events/0.2.0" xmlns:php="https://schema.phpunit.de/otr/php/0.1.0" xmlns:phpunit="https://schema.phpunit.de/otr/phpunit/0.5.0">
+    <e:events xmlns="https://schemas.opentest4j.org/reporting/core/0.2.0" xmlns:e="https://schemas.opentest4j.org/reporting/events/0.2.0" xmlns:php="https://schema.phpunit.de/otr/php/0.1.0" xmlns:phpunit="https://schema.phpunit.de/otr/phpunit/0.6.0">
      <infrastructure>
       <!-- ... -->
       <php:phpVersion>8.5.5</php:phpVersion>
@@ -1213,7 +1213,7 @@ PHPUnit completes the logfile of a test run that does not reach its end, when th
 
 A node that is finished this way has no ``phpunit:resourceUsage`` element, because its resource usage was not measured.
 
-The logfile of a test run that PHPUnit does not start, for instance because a bootstrap script cannot be loaded, is a complete document as well. The node for the test run is its only node, and the ``phpunit:outcome`` element has the status ``not-started``:
+The logfile of a test run that PHPUnit does not start, for instance because a bootstrap script cannot be loaded, is a complete document as well. The node for the test run is its only node. The ``phpunit:outcome`` element has the status ``not-started``, and its first child element is a ``phpunit:reason`` element that says why the test run was not started:
 
 .. code-block:: xml
 
@@ -1221,16 +1221,18 @@ The logfile of a test run that PHPUnit does not start, for instance because a bo
     <e:finished id="0" time="2026-12-04T10:00:00.010000Z">
      <attachments>
       <phpunit:outcome status="not-started" shellExitCode="2" time="2026-12-04T10:00:00.010000Z" duration="0.000">
+       <phpunit:reason>Cannot open bootstrap script &quot;tests/bootstrap.php&quot;</phpunit:reason>
+       <phpunit:tests run="0" assertions="0" errored="0" failed="0" skipped="0" incomplete="0" risky="0"/>
        ...
       </phpunit:outcome>
      </attachments>
     </e:finished>
 
-The logfile does not say why the test run was not started. The reason is printed, and it is an observation in the result of the test run in JSON format (see :ref:`textui.json`).
+The ``phpunit:reason`` element is only present when the status is ``not-started``. The reason is the message that is printed, and that is an observation in the result of the test run in JSON format (see :ref:`textui.json`).
 
 Only a logfile that PHPUnit did not get to complete, for instance because the process was killed with ``SIGKILL``, ends after its last event, without the ``phpunit:outcome`` element. Such a logfile is not a well-formed XML document, because its root element is not closed.
 
-The elements of the receipt are in the namespace ``https://schema.phpunit.de/otr/phpunit/0.5.0``. A logfile with a receipt validates against the schemas of the Open Test Reporting format.
+The elements of the receipt are in the namespace ``https://schema.phpunit.de/otr/phpunit/0.6.0``. A logfile with a receipt validates against the schemas of the Open Test Reporting format.
 
 
 .. _textui.receipt.compact:
