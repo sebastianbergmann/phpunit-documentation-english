@@ -50,6 +50,7 @@ The following data is stored in this directory:
 
 - ``test-run-history``: Status and duration of each test from the previous test suite run (used for reordering tests based on previous defects or duration, for instance; see below)
 - ``test-index``: What is known about the tests in each test file without loading it (only written when this is enabled, see :ref:`appendixes.xml-configuration-file.phpunit.cacheTestIndex`; used to not load test files that cannot contribute a test when tests are selected by group or by name)
+- ``test-impact-data``: What each test depends on (only written when the recording of test impact data is enabled, see :ref:`appendixes.xml-configuration-file.phpunit.recordTestImpactData`; used to only run the tests that can be affected by what changed, see :ref:`test-impact-analysis`)
 - ``code-coverage``: Results of static analysis of tested code and test code (only written when code coverage reporting is requested; significantly improves performance of code coverage analysis on subsequent runs)
 
 The directory is created, together with the directories above it that do not exist yet, when PHPUnit loads the configuration, not when something is written to it for the first time. An invocation that loads the configuration without running tests therefore creates it as well: ``--list-suites``, ``--list-groups``, ``--list-tests``, ``--list-test-files``, and ``--show-effective-configuration`` do, for instance. ``--help``, ``--version``, ``--check-version``, ``--check-php-configuration``, and ``--validate-configuration`` do not.
