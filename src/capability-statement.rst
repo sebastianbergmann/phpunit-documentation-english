@@ -207,7 +207,10 @@ Cache for static analysis
 The :ref:`cache directory <appendixes.xml-configuration-file.phpunit.cacheDirectory>` is created
 as soon as it is configured, whether or not something is written to it. This is done when the
 configuration is loaded, and therefore also by an invocation that does not run tests, such as
-``--list-tests`` or ``--show-effective-configuration``.
+``--list-tests`` or ``--show-effective-configuration``. Tests are not run when the cache
+directory cannot be created or cannot be written to: the test run then ends with an error
+message and the shell exit code ``2`` before the bootstrap script, the test runner extensions,
+or the tests are loaded.
 
 
 .. _appendixes.capability-statement.files.temporary:

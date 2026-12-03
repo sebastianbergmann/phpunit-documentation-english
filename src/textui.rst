@@ -792,7 +792,7 @@ The PHPUnit command-line test runner exits with an exit code that indicates the 
 
 ``2``
 
-    At least one test errored, or the PHP process ended before the test run did, for instance because a bootstrap script or a test called ``exit()`` (also when ``exit(0)`` was called) or because PHP raised an error that ends the process
+    At least one test errored, the test run could not be started, for instance because the bootstrap script cannot be loaded or because the :ref:`cache directory <appendixes.xml-configuration-file.phpunit.cacheDirectory>` cannot be written to, or the PHP process ended before the test run did, for instance because a bootstrap script or a test called ``exit()`` (also when ``exit(0)`` was called) or because PHP raised an error that ends the process
 
 ``124``
 
@@ -1586,7 +1586,7 @@ The phase tells a test that rejected the behaviour of the code under test apart 
 
 ``phase`` is left out when it is not known, for instance for a test that is skipped because a test it depends on failed, or for the error that is reported when the child process of a test that is run in isolation did not return a result.
 
-For an observation with ``origin`` ``test-runner`` and ``kind`` ``error``, ``phase`` is ``bootstrap`` when a bootstrap script could not be loaded and ``test-suite-loading`` when a test file does not exist or cannot be loaded. The ``status`` of the test run is then ``not-started``.
+For an observation with ``origin`` ``test-runner`` and ``kind`` ``error``, ``phase`` is ``bootstrap`` when a bootstrap script could not be loaded and ``test-suite-loading`` when a test file does not exist or cannot be loaded. The ``status`` of the test run is then ``not-started``. A test run that is not started for another reason, for instance because the :ref:`cache directory <appendixes.xml-configuration-file.phpunit.cacheDirectory>` cannot be created or cannot be written to, has this ``status`` as well, and its observation does not have a ``phase``.
 
 For an observation with ``origin`` ``test-runner`` and ``kind`` ``premature-end``, ``phase`` is ``bootstrap`` when the PHP process ended while a bootstrap script was loaded and ``test-suite-loading`` when it ended while the test suite was loaded, which is when test files are loaded and data providers are called. ``phase`` is left out when the PHP process ended while extensions were loaded, while tests were executed and no test was running, or while the result of the test run was reported.
 
