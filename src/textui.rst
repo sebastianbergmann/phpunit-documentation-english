@@ -1114,7 +1114,9 @@ How the test run ended
 
 ``not-started``
 
-    No test was run because the test run could not be started. This is the case when a code coverage report is requested and code coverage cannot be collected, for instance because no code coverage driver is available.
+    No test was run because the test run could not be started. This is the case when the :ref:`cache directory <appendixes.xml-configuration-file.phpunit.cacheDirectory>` cannot be created or cannot be written to, when a bootstrap script or a test file cannot be loaded, when the time limit configured with ``--timeout`` cannot be enforced, and when a code coverage report is requested and code coverage cannot be collected, for instance because no code coverage driver is available.
+
+    The shell exit code of such a test run is the one of the reason for which it was not started (see :ref:`textui.exit-codes`).
 
 Only ``completed`` together with a number of tests run that is greater than zero means that the selected tests were run. A shell exit code of ``0`` does not: it is also the shell exit code of a test run in which every test was skipped and, when ``--do-not-fail-on-empty-test-suite`` is used, of a test run for which no test was selected.
 
@@ -1277,6 +1279,27 @@ A test run that ends prematurely because the PHP process ends while a bootstrap 
 There is no summary line for such a test run.
 
 The same is done when an error occurs inside PHPUnit and when a second interrupt signal ends the test run at once. The record that precedes the receipt is then ``--- CRASHED``, with the message and the stack trace of the error, or ``--- INTERRUPTED``, and the receipt has the status ``crashed`` or ``interrupted``.
+
+A test run that PHPUnit does not start prints the record as well. The reason for which it is not started is printed as a record before it:
+
+.. parsed-literal::
+
+    PHPUnit |version|.0 by Sebastian Bergmann and contributors.
+
+    --- NOT STARTED
+      Cache directory ".phpunit.cache" cannot be written to
+
+    --- RECEIPT
+    Arguments: --compact
+    Working directory: /path/to/project
+    Configuration: phpunit.xml (SHA-256: ...)
+    Started: 2026-12-04T10:00:00+00:00
+    Ended: 2026-12-04T10:00:00+00:00 (not-started)
+    Duration: 0.000 seconds
+    Shell exit code: 2
+    Tests: 0 run, 0 assertions
+
+This is all that is printed for such a test run: there is no line for the version of PHP, and no summary line. ``--details-limit`` limits the reason as it limits every other message (see :ref:`textui.output.alternative-formats.details-limit`).
 
 A test run that does not reach its end for another reason does not print the record (see :ref:`textui.receipt.limitations`).
 
