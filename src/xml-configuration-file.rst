@@ -49,8 +49,41 @@ This attribute configures the directory in which PHPUnit stores data between tes
 The following data is stored in this directory:
 
 - ``test-run-history``: Status and duration of each test from the previous test suite run (used for reordering tests based on previous defects or duration, for instance; see below)
-- ``test-index``: What is known about the tests in each test file without loading it (only written when this is enabled using ``--cache-test-index`` or the ``cacheTestIndex`` attribute; used to not load test files that cannot contribute a test when tests are selected by group or by name)
+- ``test-index``: What is known about the tests in each test file without loading it (only written when this is enabled, see :ref:`appendixes.xml-configuration-file.phpunit.cacheTestIndex`; used to not load test files that cannot contribute a test when tests are selected by group or by name)
 - ``code-coverage``: Results of static analysis of tested code and test code (only written when code coverage reporting is requested; significantly improves performance of code coverage analysis on subsequent runs)
+
+.. _appendixes.xml-configuration-file.phpunit.cacheTestIndex:
+
+The ``cacheTestIndex`` Attribute
+--------------------------------
+
+Possible values: ``true`` or ``false`` (default: ``false``)
+
+PHPUnit has to load a test file to find out which tests it contains. A test run that selects a few tests by group or by name therefore loads every test file, and calls every data provider, before it runs the first test.
+
+This attribute configures the caching of what PHPUnit learns about a test file when it loads it: the test class, its test methods, the groups that each test method is in, and whether a test method has data sets. This test index is stored in the ``test-index`` file in the :ref:`cache directory <appendixes.xml-configuration-file.phpunit.cacheDirectory>`. A later test run that selects tests by group or by name does not load a test file when the test index shows that none of the tests in it can be selected:
+
+- Tests are selected by group when ``--group``, ``--exclude-group``, ``--covers``, ``--uses``, or ``--requires-php-extension`` is used, or when the :ref:`\<groups\> <appendixes.xml-configuration-file.groups>` element is configured. The groups of a test do not depend on its data sets, so this can be decided for every test file. The groups that the tests of a test file are added to using the ``groups`` attribute of a ``<directory>`` or ``<file>`` element of a :ref:`\<testsuite\> <appendixes.xml-configuration-file.testsuites.testsuite>` element are taken into account.
+
+- Tests are selected by name when ``--filter`` is used. The name of a data set is part of the name of a test, and it is only known after the data provider was called. A test file that has a test method with data sets is therefore always loaded when tests are selected by name. ``--exclude-filter`` does not keep a test file from being loaded.
+
+A test run that does not select tests by group or by name loads every test file. It still records what it learns, so the first test run with this attribute set to ``true`` is the one that fills the test index.
+
+What is recorded for a test file is only used while the files it was derived from have the contents they had when it was recorded: the test file, the files that declare the parent classes of the test class, and the files that declare the traits that these classes use. A test file for which this is not the case is loaded, and what is recorded for it is replaced. The test index as a whole is discarded when it was written by another version of PHPUnit or by another version of PHP.
+
+The test index does not change which tests are run or what PHPUnit reports about them. The following is always loaded for this reason:
+
+- a test file that PHPUnit triggered a warning for, or had anything else to say about, when it loaded the file, so that this is said again
+- a test file that does not declare a test class, or whose test class has no test methods
+- a PHPT test
+
+What does change is what happens before the first test is run, and this is visible to a test runner extension, in the output of ``--debug``, and in the event logfiles: the data providers of a test file that is not loaded are not called, so the events for them are not emitted, and the number of tests that the ``PHPUnit\Event\TestSuite\Loaded`` event reports is the number of tests in the test files that were loaded.
+
+``--list-suites`` does not use the test index, because it reports the number of tests of each test suite regardless of how tests are selected.
+
+The test index requires a cache directory. PHPUnit emits the test runner warning ``Cannot cache the test index because no cache directory is configured`` and loads every test file when this attribute is set to ``true`` and no cache directory is configured.
+
+Use ``--cache-test-index`` on the command line to enable, and ``--do-not-cache-test-index`` to disable, the caching of the test index for a single invocation.
 
 .. _appendixes.xml-configuration-file.phpunit.recordTestRunHistory:
 
