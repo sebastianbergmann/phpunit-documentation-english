@@ -1259,7 +1259,7 @@ Both parts of the receipt are printed as the last record of the compact output (
     Issues triggered by tests: 2 deprecations
     Issues triggered by the test runner: 1 PHPUnit warning
 
-The versions of PHPUnit and PHP are not lines of the record: they are what the compact output begins with, and the record is only printed when they are printed as well. The ``PHAR`` line is only printed when PHPUnit is run from a PHAR.
+The versions of PHPUnit and PHP are not lines of the record: they are what the compact output begins with, and the record is only printed when they are printed as well. This is also the case for a test run that is not started and for a test run that ends before tests are executed: the versions are then printed right before the records that say so. The ``PHAR`` line is only printed when PHPUnit is run from a PHAR.
 
 Each line of the record has a label and a value:
 
@@ -1301,6 +1301,8 @@ A test run that PHPUnit does not start prints the record as well. The reason for
 
     PHPUnit |version|.0 by Sebastian Bergmann and contributors.
 
+    Runtime: PHP 8.5.5
+
     --- NOT STARTED
       Cache directory ".phpunit.cache" cannot be written to
 
@@ -1314,7 +1316,7 @@ A test run that PHPUnit does not start prints the record as well. The reason for
     Shell exit code: 2
     Tests: 0 run, 0 assertions
 
-This is all that is printed for such a test run: there is no line for the version of PHP, and no summary line. ``--details-limit`` limits the reason as it limits every other message (see :ref:`textui.output.alternative-formats.details-limit`).
+This is all that is printed for such a test run: there is no summary line. ``--details-limit`` limits the reason as it limits every other message (see :ref:`textui.output.alternative-formats.details-limit`).
 
 A test run that does not reach its end for another reason does not print the record (see :ref:`textui.receipt.limitations`).
 
