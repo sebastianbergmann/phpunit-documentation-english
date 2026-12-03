@@ -449,7 +449,7 @@ This section contains a summary of the test suite execution.
 
 The summary does not say ``OK`` when no test errored or failed but the test run was cut short, because the tests that were run until then say nothing about the tests that were not run:
 
-- When a ``--stop-on-*`` option, or its counterpart in the XML configuration file, ended the test run then the summary will be ``STOPPED!`` (see :ref:`textui.stopping-early`)
+- When a ``--stop-on-*`` option, or its counterpart in the XML configuration file, ended the test run then the summary will be ``STOPPED!``. A line before the result names the option, also when a test errored or failed (see :ref:`textui.stopping-early`)
 - When a signal interrupted the test run then the summary will be ``INTERRUPTED!``
 - When the time limit for the test run was exceeded then the summary will be ``TIME LIMIT EXCEEDED!`` (see :ref:`textui.time-limit`)
 
@@ -881,7 +881,34 @@ When used without a value, these options stop execution after the first occurren
 ``n`` is specified (for example, ``--stop-on-failure=3``), execution continues until ``n`` occurrences
 have been encountered.
 
-A test run that one of these options stopped did not run every test that was selected. When no test errored or failed until then, the summary of the default output is ``STOPPED!`` and the summary line of the compact output begins with ``STOPPED``, not with ``OK`` (see :ref:`textui.output.summary` and :ref:`textui.output.alternative-formats.compact`). The shell exit code is not affected by this.
+A test run that one of these options stopped did not run every test that was selected. The default output says so in a line of its own, which names the option and is printed before the result:
+
+.. parsed-literal::
+
+    $ ./tools/phpunit --stop-on-failure tests
+    PHPUnit |version|.0 by Sebastian Bergmann and contributors.
+
+    Runtime: PHP 8.5.5
+
+    ..F
+
+    The test run was stopped by --stop-on-failure.
+
+    Time: 00:00.012, Memory: 12.00 MB
+
+    There was 1 failure:
+
+    1) ExampleTest::testSomething
+    Failed asserting that false is true.
+
+    /path/to/tests/ExampleTest.php:47
+
+    FAILURES!
+    Tests: 3, Assertions: 3, Failures: 1.
+
+Without this line, a test run that was stopped after a test failed or errored cannot be told from one that ran every selected test: the summary is ``FAILURES!`` or ``ERRORS!`` either way. The line names the option also when its counterpart in the XML configuration file stopped the test run. It is not printed when a test runner extension replaces the result output, and it is not part of the output of ``--debug``, which has the ``Test Runner Execution Aborted`` event instead. The compact output names the option in the receipt of the test run (see :ref:`textui.receipt.compact`).
+
+When no test errored or failed until the test run was stopped, the summary of the default output is ``STOPPED!`` and the summary line of the compact output begins with ``STOPPED``, not with ``OK`` (see :ref:`textui.output.summary` and :ref:`textui.output.alternative-formats.compact`). The shell exit code is not affected by this.
 
 See :ref:`appendixes.cli-options.execution` for the complete reference.
 
