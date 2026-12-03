@@ -1213,6 +1213,21 @@ PHPUnit completes the logfile of a test run that does not reach its end, when th
 
 A node that is finished this way has no ``phpunit:resourceUsage`` element, because its resource usage was not measured.
 
+The logfile of a test run that PHPUnit does not start, for instance because a bootstrap script cannot be loaded, is a complete document as well. The node for the test run is its only node, and the ``phpunit:outcome`` element has the status ``not-started``:
+
+.. code-block:: xml
+
+    <e:started id="0" name="PHPUnit" time="2026-12-04T10:00:00.000000Z"/>
+    <e:finished id="0" time="2026-12-04T10:00:00.010000Z">
+     <attachments>
+      <phpunit:outcome status="not-started" shellExitCode="2" time="2026-12-04T10:00:00.010000Z" duration="0.000">
+       ...
+      </phpunit:outcome>
+     </attachments>
+    </e:finished>
+
+The logfile does not say why the test run was not started. The reason is printed, and it is an observation in the result of the test run in JSON format (see :ref:`textui.json`).
+
 Only a logfile that PHPUnit did not get to complete, for instance because the process was killed with ``SIGKILL``, ends after its last event, without the ``phpunit:outcome`` element. Such a logfile is not a well-formed XML document, because its root element is not closed.
 
 The elements of the receipt are in the namespace ``https://schema.phpunit.de/otr/phpunit/0.5.0``. A logfile with a receipt validates against the schemas of the Open Test Reporting format.
