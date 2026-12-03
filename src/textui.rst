@@ -1189,7 +1189,7 @@ The ``phpunit:outcome`` element of a test run that was stopped has a ``stoppedBy
 
 The first part of the receipt is written to the logfile, together with the start of the node for the test run, before the bootstrap script is loaded. The logfile of a test run that a bootstrap script, an extension, or a test ends therefore says what was run.
 
-PHPUnit completes the logfile of a test run that does not reach its end, when the PHP process ends although PHPUnit did not end it, when an error occurs inside PHPUnit, and when a second interrupt signal ends the test run at once. The test that was running, when there was one, and the test suites that are not finished are finished with the status ``ABORTED`` and a reason, unless something more severe is known about them, for instance that a method that is called before the first test of a test class errored. The ``phpunit:outcome`` element is then written with the status ``ended-prematurely``, ``crashed``, or ``interrupted``:
+PHPUnit completes the logfile of a test run that does not reach its end, when the PHP process ends although PHPUnit did not end it, when an error occurs inside PHPUnit, and when a second interrupt signal ends the test run at once. The test that was running, when there was one, and the test suites that are not finished are finished with the status ``ABORTED`` and a reason, unless something more severe is known about them, for instance that a method that is called before the first test of a test class errored. The ``phpunit:outcome`` element is then written with the status ``ended-prematurely``, ``crashed``, or ``interrupted``, and its first child element is a ``phpunit:reason`` element that says why the test run did not reach its end:
 
 .. code-block:: xml
 
@@ -1206,12 +1206,15 @@ PHPUnit completes the logfile of a test run that does not reach its end, when th
     <e:finished id="0" time="2026-12-04T10:00:01.793801Z">
      <attachments>
       <phpunit:outcome status="ended-prematurely" shellExitCode="2" time="2026-12-04T10:00:01.793801Z" duration="0.800">
+       <phpunit:reason>Fatal error: Premature end of PHP process when running ExampleTest::testSomething.</phpunit:reason>
        ...
       </phpunit:outcome>
      </attachments>
     </e:finished>
 
 A node that is finished this way has no ``phpunit:resourceUsage`` element, because its resource usage was not measured.
+
+No node is reported as aborted when the test run ended while no test suite was running, for instance because a bootstrap script called ``exit()`` or because PHP raised an error that ends the process while a code coverage report was written. The ``phpunit:reason`` element of the ``phpunit:outcome`` element is then the only place in the logfile that says why the test run did not reach its end.
 
 The logfile of a test run that PHPUnit does not start, for instance because a bootstrap script cannot be loaded, is a complete document as well. The node for the test run is its only node. The ``phpunit:outcome`` element has the status ``not-started``, and its first child element is a ``phpunit:reason`` element that says why the test run was not started:
 
@@ -1228,7 +1231,7 @@ The logfile of a test run that PHPUnit does not start, for instance because a bo
      </attachments>
     </e:finished>
 
-The ``phpunit:reason`` element is only present when the status is ``not-started``. The reason is the message that is printed, and that is an observation in the result of the test run in JSON format (see :ref:`textui.json`).
+The ``phpunit:reason`` element is only present for a test run that was not started or that did not reach its end. A test run that was interrupted by a single signal reached its end and has no ``phpunit:reason`` element. The reason is the message that is printed, and that is an observation in the result of the test run in JSON format (see :ref:`textui.json`).
 
 Only a logfile that PHPUnit did not get to complete, for instance because the process was killed with ``SIGKILL``, ends after its last event, without the ``phpunit:outcome`` element. Such a logfile is not a well-formed XML document, because its root element is not closed.
 
