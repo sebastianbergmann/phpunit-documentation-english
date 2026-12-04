@@ -1489,7 +1489,7 @@ What was run and how the test run ended
 
 ``tests``
 
-    ``selected`` is the number of tests that were selected to be run, after filters were applied. ``run``, ``failed``, ``errored``, ``skipped``, ``incomplete``, ``risky``, and ``assertions`` are the numbers of the receipt. ``passed`` is the number of tests that passed; a test that passed can have triggered an issue or be considered risky.
+    ``selected`` is the number of tests that were selected to be run, after filters were applied. It is known when the execution of the tests starts and is therefore ``0`` for a test run that was not started and for a test run that did not get that far. ``run``, ``failed``, ``errored``, ``skipped``, ``incomplete``, ``risky``, and ``assertions`` are the numbers of the receipt. ``passed`` is the number of tests that passed; a test that passed can have triggered an issue or be considered risky.
 
 A shell exit code of ``0`` does not show that the selected tests were run and passed: it is also the shell exit code of a test run in which every test was skipped. This does:
 
