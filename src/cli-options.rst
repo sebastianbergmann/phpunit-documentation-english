@@ -144,7 +144,7 @@ Execution
    Suppresses reporting of useless tests. A test is considered useless if it does not perform any assertions.
 
 ``--stop-on-defect``
-   Stops test execution after the first error, failure, warning, or risky test. This is a shorthand for enabling all specific stop-on options.
+   Stops test execution after the first error, failure, warning, or risky test. This is a shorthand for ``--stop-on-error``, ``--stop-on-failure``, ``--stop-on-warning``, and ``--stop-on-risky``. It does not stop test execution after a deprecation, a notice, an incomplete test, or a skipped test.
 
 ``--stop-on-error``
    Stops test execution after the first test that results in an error.
