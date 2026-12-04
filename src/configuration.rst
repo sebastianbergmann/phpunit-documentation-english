@@ -235,7 +235,7 @@ Execution
       - ``false``
     * - ``--default-time-limit <sec>``
       - :ref:`defaultTimeLimit <appendixes.xml-configuration-file.phpunit.defaultTimeLimit>` attribute on ``<phpunit>``
-      - ``0``
+      - ``1``
     * - ``--order-by <order>``
       - :ref:`executionOrder <appendixes.xml-configuration-file.phpunit.executionOrder>` attribute on ``<phpunit>``
       - ``default``
@@ -632,7 +632,7 @@ Code coverage:
 - :ref:`includeUncoveredFiles <appendixes.xml-configuration-file.coverage>` attribute on ``<coverage>`` (default: ``true``)
 - :ref:`ignoreDeprecatedCodeUnits <appendixes.xml-configuration-file.coverage>` attribute on ``<coverage>`` (default: ``false``)
 - :ref:`\<html\> <appendixes.xml-configuration-file.coverage.report.html>` color and bound attributes (``lowUpperBound``, ``highLowerBound``, ``colorSuccessLow``, ``colorSuccessMedium``, ``colorSuccessHigh``, ``colorSuccessBar``, ``colorWarning``, ``colorWarningBar``, ``colorDanger``, ``colorDangerBar``, ``colorBreadcrumbs``, their ``*Dark`` variants, and ``customCssFile``)
-- ``threshold`` attribute on ``<coverage><report><crap4j>`` (default: ``50``)
+- ``threshold`` attribute on ``<coverage><report><crap4j>`` (default: ``30``)
 
 PHP environment:
 

@@ -170,7 +170,7 @@ Execution
    Suppresses reporting of useless tests. A test is considered useless if it does not perform any assertions.
 
 ``--stop-on-defect[=<n>]``
-   Stops test execution after the first (or n-th) error, failure, warning, or risky test. This is a shorthand for enabling all specific stop-on options. When used without a value, execution stops after the first defect. When a threshold ``n`` is specified, execution stops after ``n`` defects have been encountered.
+   Stops test execution after the first (or n-th) error, failure, warning, or risky test. Deprecations, notices, incomplete tests, and skipped tests do not count as defects for this option. When used without a value, execution stops after the first defect. When a threshold ``n`` is specified, execution stops after ``n`` defects have been encountered.
 
 ``--stop-on-error[=<n>]``
    Stops test execution after the first (or n-th) test that results in an error.

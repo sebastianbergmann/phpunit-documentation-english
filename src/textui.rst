@@ -443,11 +443,12 @@ Summary
 
 This section contains a summary of the test suite execution.
 
-- When no test errored or failed then the summary will be ``OK``
+- When no test was run then the summary will be ``No tests executed!``
+- When no test errored or failed, no test was skipped, and there were no issues then the summary will be ``OK``
 - When a test errored then the summary will be ``ERRORS!``
 - When a test failed and no test errored then the summary will be ``FAILURES!``
-- When there were no errors or failures, but a test was skipped, then the summary will be ``OK, but some tests were skipped!``
-- When there were no errors, failures, or skipped tests, but there were issues, then the summary will be ``OK, but there were issues!``
+- When no test errored or failed, but there were issues, then the summary will be ``OK, but there were issues!``
+- When no test errored or failed and there were no issues, but a test was skipped, then the summary will be ``OK, but some tests were skipped!``
 
 The summary does not say ``OK`` when no test errored or failed but the test run was cut short, because the tests that were run until then say nothing about the tests that were not run:
 
@@ -802,11 +803,11 @@ The PHPUnit command-line test runner exits with an exit code that indicates the 
 
 ``0``
 
-    All tests passed (no errors, no failures)
+    All tests passed (no errors, no failures) and the test run is not considered unsuccessful for another reason
 
 ``1``
 
-    At least one test failed
+    At least one test failed, or the test run is considered unsuccessful for another reason (see below)
 
 ``2``
 
@@ -845,7 +846,15 @@ By default, issues such as deprecations, notices, warnings, and risky tests do n
 - ``--fail-on-skipped`` causes a failure exit code when any test is skipped
 - ``--fail-on-incomplete`` causes a failure exit code when any test is marked incomplete
 - ``--fail-on-empty-test-suite`` causes a failure exit code when no tests were executed
+- ``--fail-on-phpunit-deprecation`` causes a failure exit code when PHPUnit triggers a deprecation
+- ``--fail-on-phpunit-notice`` causes a failure exit code when PHPUnit triggers a notice
+- ``--fail-on-phpunit-warning`` causes a failure exit code when PHPUnit triggers a warning
 - ``--fail-on-all-issues`` enables all of the above
+
+Two of these cause a failure exit code by default:
+
+- A warning that is triggered by PHPUnit, for instance about its configuration. Use ``--do-not-fail-on-phpunit-warning`` to change this.
+- A test run in which no tests were executed although tests were selected using ``--filter``, ``--exclude-filter``, ``--group``, ``--exclude-group``, ``--testsuite``, or ``--exclude-testsuite``. Use ``--do-not-fail-on-empty-test-suite`` to change this.
 
 These options are commonly used in CI pipelines to enforce strict quality standards:
 
