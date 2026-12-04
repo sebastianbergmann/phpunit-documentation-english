@@ -602,11 +602,11 @@ This attribute configures whether details on tests that triggered warnings shoul
 The ``shortenArraysForExportThreshold`` Attribute
 -------------------------------------------------
 
-Possible values: integer (default: ``0``)
+Possible values: integer (default: ``10``)
 
 This attribute configures whether the export of arrays should be limited to a specified number of elements.
 
-When set to ``0`` (default) then the export of arrays is not limited.
+When set to ``0`` then the export of arrays is not limited.
 
 .. _appendixes.xml-configuration-file.testsuites:
 
