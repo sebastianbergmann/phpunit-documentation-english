@@ -357,7 +357,7 @@ This attribute configures whether time limits should be enforced.
 The ``defaultTimeLimit`` Attribute
 ----------------------------------
 
-Possible values: integer (default: ``0``)
+Possible values: integer (default: ``1``)
 
 This attribute configures the default time limit (in seconds).
 
