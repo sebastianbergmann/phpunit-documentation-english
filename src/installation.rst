@@ -6,15 +6,30 @@
 Installation
 ************
 
-PHP is a general-purpose programming language. While it originally only supported the paradigm of procedural programming,
-most PHP code that is written today leverages the language's capabilities for object-oriented programming. As it is
-especially suited for web development, you probably made your first contact with PHP in an environment where PHP code
-is executed on a web server.
-
 PHPUnit provides a framework for writing tests as well as a command-line tool for running these tests. Before we discuss
 obtaining and using PHPUnit, let us have a look at installing and configuring the PHP command-line interpreter.
 
-PHPUnit 13 requires PHP 8.4; using the latest version of PHP is highly recommended.
+.. _installation.requirements:
+
+PHPUnit 13 requires PHP 8.4.1; using the latest version of PHP is highly recommended.
+
+The following PHP extensions are required by PHPUnit:
+
+- ``ctype``
+- ``dom``
+- ``filter``
+- ``json``
+- ``libxml``
+- ``mbstring``
+- ``tokenizer``
+- ``xmlwriter``
+
+The ``phar`` extension is additionally required if you want to use PHPUnit from a PHP Archive (PHAR).
+
+If you want to collect code coverage information, you need to additionally install and enable one of the following extensions:
+
+- ``pcov``
+- ``xdebug``
 
 
 .. _installation.php-on-the-command-line:
@@ -106,19 +121,10 @@ The following command will install PHP 8.4:
 
     brew install shivammathur/php/php@8.4
 
-The following extensions required by PHPUnit are already installed and enabled by default:
+The PHP extensions that are :ref:`required by PHPUnit <installation.requirements>` are already installed and enabled by default.
 
-- ``dom``
-- ``json``
-- ``libxml``
-- ``mbstring``
-- ``xml``
-- ``xmlwriter``
-
-If you want to collect code coverage information, you need to additionally install and enable one of the following extensions:
-
-- ``pcov``
-- ``xdebug``
+If you want to collect code coverage information, you need to additionally install and enable the ``pcov`` extension
+or the ``xdebug`` extension.
 
 The following command will install and enable the ``pcov`` extension:
 
@@ -165,6 +171,11 @@ Now we have the PHP command-line interpreter set up, and it is time to learn how
 
 With ``php --version`` we can verify that the PHP command-line interpreter, ``php``, is on the path, works, and check which version it is.
 
+With ``php -m`` we can list the PHP extensions that are loaded and check that the extensions
+:ref:`required by PHPUnit <installation.requirements>` are among them.
+
+With ``php --ini`` we can ask the PHP command-line interpreter for the configuration file, or files, that is (are) being used.
+
 
 .. _installation.configuring-php-for-development:
 
@@ -173,8 +184,8 @@ Configuring PHP for Development
 
 In this section we ensure that the PHP command-line interpreter is configured in such a way that we can properly use PHPUnit.
 
-The configuration directives shown below should be added to your PHP configuration file. Using ``php --ini`` we can ask the PHP
-command-line interpreter for the configuration file, or files, that is (are) being used.
+The configuration directives shown below should be added to the PHP configuration file that is used by the PHP
+command-line interpreter.
 
 We want to see all PHP errors, warnings, notices, etc. when we run our tests.
 
@@ -239,9 +250,37 @@ When it comes to collecting code coverage data and when you are interested only 
 
 Do not worry if terms such as "code coverage" or "line coverage" do not mean anything to you just yet. We will cover them in great detail later.
 
+Once PHPUnit is installed, which is explained in the next section, its ``--check-php-configuration`` CLI option
+(see :ref:`appendixes.cli-options.miscellaneous`) can be used to check whether PHP is configured as described above:
+
+.. code::
+
+    php tools/phpunit.phar --check-php-configuration
+    PHPUnit 13.5.1 by Sebastian Bergmann and contributors.
+
+    Checking whether PHP is configured according to https://docs.phpunit.de/en/13.5/installation.html#configuring-php-for-development
+
+    display_errors = On             ... ok
+    display_startup_errors = On     ... ok
+    error_reporting = -1            ... ok
+    xdebug.show_exception_trace = 0 ... ok
+    zend.assertions = 1             ... ok
+    assert.exception = 1            ... ok
+    memory_limit = -1               ... ok
+
+A configuration directive that does not have the expected value is reported as ``not ok``, together with its actual
+value, and PHPUnit exits with the shell exit code ``1``. The ``xdebug.show_exception_trace`` configuration directive
+is only checked when Xdebug is loaded.
+
 
 Installing PHPUnit
 ==================
+
+PHPUnit can be installed in two ways: as a PHP Archive (PHAR) or using Composer. Both ways are explained below,
+followed by a discussion of :ref:`which one to choose <installation.phar-or-composer>`.
+
+Either way, PHPUnit should be installed separately for each project and not :ref:`globally <installation.global-installation>`.
+
 
 .. _installation.phar:
 
@@ -249,52 +288,17 @@ PHP Archive (PHAR)
 ------------------
 
 The recommended way to install and use PHPUnit is to download a distribution that is packaged as a PHP Archive (PHAR).
-Releases of PHPUnit packaged as PHP archives are available on ``https://phar.phpunit.de/``.
+Such a PHP archive has all required dependencies of PHPUnit bundled in a single file. The PHAR (``ext/phar``) extension is required if you want to use PHPUnit from a PHP archive.
 
-At ``https://phar.phpunit.de/phpunit-13.phar``, for instance, you will always find the latest version of PHPUnit 13.
-At ``https://phar.phpunit.de/phpunit-13.3.2.phar``, for instance, you will always find that specific version of PHPUnit.
-At ``https://phar.phpunit.de/phpunit-snapshot.phar`` you will always find the latest development snapshot of PHPUnit.
+Releases of PHPUnit packaged as PHP archives are available on ``https://phar.phpunit.de/``:
 
-Such a PHP archive has all required (as well as some optional) dependencies of PHPUnit bundled in a single file. The PHAR (``ext/phar``) extension is required if you want to use PHPUnit from a PHP archive.
+- At ``https://phar.phpunit.de/phpunit-13.5.1.phar``, for instance, you will always find that specific version of PHPUnit.
+- At ``https://phar.phpunit.de/phpunit-13.5.phar``, for instance, you will always find the latest version of PHPUnit 13.5.
+- At ``https://phar.phpunit.de/phpunit-13.phar``, for instance, you will always find the latest version of PHPUnit 13.
 
-Manual Download of PHAR
-^^^^^^^^^^^^^^^^^^^^^^^
 
-You can simply download a release of PHPUnit packaged as a PHP archive and immediately use it:
-
-.. code::
-
-    wget -O phpunit.phar https://phar.phpunit.de/phpunit-13.phar
-
-.. code::
-
-    php phpunit.phar --version
-    PHPUnit 13.3.2 by Sebastian Bergmann and contributors.
-
-It is a common practice to make the PHAR executable:
-
-.. code::
-
-    chmod +x phpunit.phar
-
-Now you can directly run the PHAR:
-
-.. code::
-
-    ./phpunit.phar --version
-    PHPUnit 13.3.2 by Sebastian Bergmann and contributors.
-
-All official releases distributed by the PHPUnit Project are signed by the release manager for the release.
-PGP signatures and SHA256 hashes are available for verification on ``https://phar.phpunit.de/``.
-
-Here is an example of how you can manually verify a PHP archive of a PHPUnit release using its PGP signature:
-
-.. code::
-
-    wget -O phpunit.phar https://phar.phpunit.de/phpunit-13.phar
-    wget -O phpunit.phar.asc https://phar.phpunit.de/phpunit-13.phar.asc
-    gpg --keyserver pgp.uni-mainz.de --recv-keys 0x4AA394086372C20A
-    gpg phpunit.phar.asc
+Downloading the PHAR
+^^^^^^^^^^^^^^^^^^^^
 
 It is a common practice to use different versions of PHPUnit on a per-project basis. This is achieved by putting a PHP archive of PHPUnit into your project directory. A typical directory structure for a PHP project looks like this:
 
@@ -311,187 +315,138 @@ The ``src`` directory contains the application's PHP source code. The ``tests`` 
 
 The ``tools`` directory contains tools such as PHPUnit packaged as PHP archives.
 
-You can download PHPUnit's PHP archive to that ``tools`` directory manually, of course:
+This is how you download PHPUnit's PHP archive to that ``tools`` directory:
 
 .. code::
 
-    wget -O phpunit.phar https://phar.phpunit.de/phpunit-13.phar
-    chmod +x phpunit.phar
-    mv phpunit.phar tools
+    wget -O tools/phpunit.phar https://phar.phpunit.de/phpunit-13.5.1.phar
 
-Installing PHPUnit with Phive
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-You can use `Phive <https://phar.io/>`_, the *PHAR Installation and Verification Environment*,
-to manage the PHAR-based tools of your PHP project.
+Verifying the PHAR
+^^^^^^^^^^^^^^^^^^
 
-This is how you install Phive:
+You should verify a PHP archive that you downloaded before you use it.
 
-.. code::
-
-    wget https://phar.io/releases/phive.phar
-    wget https://phar.io/releases/phive.phar.asc
-    gpg --keyserver hkps.pool.sks-keyservers.net --recv-keys 0x9B2D5D79
-    gpg --verify phive.phar.asc phive.phar
-    chmod +x phive.phar
-    mv phive.phar /usr/local/bin/phive
-
-Once Phive is installed, PHPUnit can be installed like so:
+For each release, ``https://phar.phpunit.de/`` lists the SHA-256 checksum of the PHP archive. This checksum must be
+identical to the checksum of the file that you downloaded:
 
 .. code::
 
-    phive install phpunit
+    sha256sum tools/phpunit.phar
 
-After executing the command shown above the project's directory will look like this:
+All official releases distributed by the PHPUnit Project are signed by the release manager for the release.
+The signature is a detached OpenPGP signature that is available at the URL of the PHP archive with ``.asc`` appended.
+
+Here is how you verify a PHP archive of a PHPUnit release using its signature:
 
 .. code::
 
-    ├── .phive
-    |   └── phars.xml
+    wget -O tools/phpunit.phar.asc https://phar.phpunit.de/phpunit-13.5.1.phar.asc
+    gpg --keyserver keys.openpgp.org --recv-keys D8406D0D82947747293778314AA394086372C20A
+    gpg --verify tools/phpunit.phar.asc tools/phpunit.phar
+
+The second command shown above imports the key that is used to sign the releases. It only needs to be executed once.
+
+The output of ``gpg --verify`` must contain a line that starts with ``gpg: Good signature from`` as well as this
+line, which names the key that was used to make the signature:
+
+.. code::
+
+    gpg:                using RSA key D8406D0D82947747293778314AA394086372C20A
+
+Unless you have certified the key yourself, ``gpg`` also prints a warning that the key is not certified with a trusted
+signature. This is expected, and it is the reason why you need to compare the fingerprint.
+
+The ``tools/phpunit.phar.asc`` file is not needed anymore after the verification and can be deleted.
+
+
+Using the PHAR
+^^^^^^^^^^^^^^
+
+You can now invoke the project-local installation of PHPUnit using the PHP command-line interpreter:
+
+.. code::
+
+    php tools/phpunit.phar --version
+    PHPUnit 13.5.1 by Sebastian Bergmann and contributors.
+
+It is a common practice to make the PHAR executable:
+
+.. code::
+
+    chmod +x tools/phpunit.phar
+
+Now you can directly run the PHAR:
+
+.. code::
+
+    ./tools/phpunit.phar --version
+    PHPUnit 13.5.1 by Sebastian Bergmann and contributors.
+
+On Windows, where a file cannot be made executable this way, the PHAR is always invoked using the PHP command-line
+interpreter as shown in the first example.
+
+
+Keeping the PHAR under Version Control
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+The PHP archive in the ``tools`` directory should be put under version control, together with the rest of your project:
+
+.. code::
+
     ├── public
     ├── src
     ├── tests
     └── tools
-        └── phpunit -> ~/.phive/phars/phpunit-13.3.2.phar
+        └── phpunit.phar
 
-Phive has downloaded the PHP archive for PHPUnit 13.3.2, placed it in a cache located in your home directory,
-and created a symbolic link from there to ``tools/phpunit``.
+This ensures that everybody who works on the project, as well as the project's continuous integration pipeline, uses
+exactly the same version of PHPUnit. That version only changes when somebody deliberately replaces the PHP archive.
 
-You can now invoke the project-local installation of PHPUnit by running ``./tools/phpunit``:
 
-.. code::
-
-    ./tools/phpunit --version
-    PHPUnit 13.3.2 by Sebastian Bergmann and contributors.
-
-The ``.phive/phars.xml`` file that was generated in your project's root directory contains metadata about your project's tool dependencies:
-
-.. code-block:: xml
-
-    <?xml version="1.0" encoding="UTF-8"?>
-    <phive xmlns="https://phar.io/phive">
-      <phar name="phpunit"
-            version="^13.3" installed="13.3.2"
-            location="./tools/phpunit" copy="true"/>
-    </phive>
-
-``.phive/phars.xml`` should be put under version control.
-
-The ``^13.3`` is a semantic version constraint: Phive will always install the latest version of PHPUnit
-that is compatible with PHPUnit 13.3.
-
-Phive does not only provide a convenient way for installing, managing, and updating tools that are distributed as a PHP archive.
-Phive also keeps you safe by automatically verifying the PGP signatures while downloading the PHAR files.
-
-If you want to keep PHPUnit's PHP archive under version control, then you should use Phive's ``--copy`` option to copy the PHP
-archive from its cache located in your home directory into your project's tools directory:
-
-.. code::
-
-    phive install --copy phpunit
-
-After executing the command shown above the project's directory will look like this:
-
-.. code::
-
-    ├── .phive
-    |   └── phars.xml
-    ├── public
-    ├── src
-    ├── tests
-    └── tools
-        └── phpunit
-
-.. admonition:: Note
-
-    Unfortunately, PhpStorm only recognizes a file as a PHP archive when it has the ``.phar`` suffix.
-    This is remedied by creating a symbolic link: ``ln -s phpunit tools/phpunit.phar``.
-
-Updating PHPUnit with Phive
-^^^^^^^^^^^^^^^^^^^^^^^^^^^
-
-``phive install phpunit`` adds a dependency on PHPUnit with a version constraint that uses the caret operator (``^``) for semantic versioning: ``version="^13.3"``.
-
-With this configuration, Phive will always install the latest version of PHPUnit that is compatible with PHPUnit 13.3.
-
-This ensures you "stay fresh" as long as PHPUnit 13 is the current stable version of PHPUnit and includes new minor versions such as PHPUnit 13.4. And when the time comes and PHPUnit 14 is released then Phive will not automatically and unexpectedly install it.
-
+Updating the PHAR
+^^^^^^^^^^^^^^^^^
 
 Updating to a new minor or patch version
 """"""""""""""""""""""""""""""""""""""""
 
-Consider the following situation: you use the semantic version constraint ``^12.5`` for PHPUnit in your
-``.phive/phars.xml`` file and have PHPUnit 12.5.0 installed. Here is what your ``.phive/phars.xml`` file
-currently looks like:
-
-.. code-block:: xml
-
-    <?xml version="1.0" encoding="UTF-8"?>
-    <phive xmlns="https://phar.io/phive">
-      <phar name="phpunit"
-            version="^12.5" installed="12.5.0"
-            location="./tools/phpunit" copy="true"/>
-    </phive>
-
-Since you used ``phive update`` last, PHPUnit 12.5.34 became available. You can use the ``phive outdated``
-command to check whether an update is available for any of your project's PHP archives that are managed
-by Phive:
+The ``--check-version`` CLI option can be used to check whether a newer version of PHPUnit is available:
 
 .. code::
 
-    phive outdated
-    Phive 0.15.2 - Copyright (C) 2015-2023 by Arne Blankerts, Sebastian Heuer and Contributors
-    Found 1 outdated PHARs in phive.xml:
+    php tools/phpunit.phar --check-version
+    PHPUnit 13.5.0 by Sebastian Bergmann and contributors.
 
-    Name       Version Constraint    Installed    Available
+    You are not using the latest version of PHPUnit.
+    The latest version compatible with PHPUnit 13.5.0 is PHPUnit 13.5.1.
+    The latest version is PHPUnit 13.5.1.
 
-    phpunit    ^12.5                 12.5.0       12.5.34
+In the example shown above, we have PHPUnit 13.5.0 in our project and a new patch version, PHPUnit 13.5.1, is available.
 
-Because PHPUnit 12.5.34 is a new patch version (and not a new major version), ``phive update``
-will update from PHPUnit 12.5.0 to PHPUnit 12.5.34.
+To update, download the new version to the ``tools`` directory, replacing the PHP archive that is already there:
+
+.. code::
+
+    wget -O tools/phpunit.phar https://phar.phpunit.de/phpunit-13.5.1.phar
+
+Then verify the PHP archive as described above and put the change under version control.
 
 
 Updating to a new major version
 """""""""""""""""""""""""""""""
 
-Consider the following situation:
+A URL such as ``https://phar.phpunit.de/phpunit-12.phar`` always leads to the latest version of PHPUnit 12 and never to
+PHPUnit 13. Updates to a new major version should be an explicit operation following a conscious decision: a new major
+version of PHPUnit removes functionality that was deprecated in the previous major version and may require a newer
+version of PHP.
 
-.. code-block:: xml
-
-    <?xml version="1.0" encoding="UTF-8"?>
-    <phive xmlns="https://phar.io/phive">
-      <phar name="phpunit"
-            version="^12.5" installed="12.5.34"
-            location="./tools/phpunit" copy="true"/>
-    </phive>
-
-Now PHPUnit 13, a new major version, became available. However, running ``phive outdated`` does
-not offer us the update to PHPUnit 13:
+When you want to update from PHPUnit 12 to PHPUnit 13, you explicitly download a PHP archive of PHPUnit 13:
 
 .. code::
 
-    phive outdated
-    Phive 0.15.2 - Copyright (C) 2015-2023 by Arne Blankerts, Sebastian Heuer and Contributors
-    Congrats, no outdated phars found
+    wget -O tools/phpunit.phar https://phar.phpunit.de/phpunit-13.phar
 
-.. admonition:: Note
-
-    Unfortunately, the output of ``phive outdated`` is confusing when no new minor or patch
-    versions are available, but a new major version is available.
-
-This is because PHPUnit 13 is a new major version and updates to a new major version should be
-an explicit operation following a conscious decision.
-
-If you use semantic version constraints in your ``.phive/phars.xml`` file
-(`and you should! <https://thephp.cc/articles/the-death-star-version-constraint?ref=phpunit>`_)
-then you have to use the ``install`` command and explicitly request the new major version to
-be installed:
-
-.. code::
-
-    phive install phpunit@^13.3
-    Phive 0.15.2 - Copyright (C) 2015-2024 by Arne Blankerts, Sebastian Heuer and Contributors
-    Linking /home/sb/.phive/phars/phpunit-13.3.2.phar to /path/to/tools/phpunit
+Then verify the PHP archive as described above and put the change under version control.
 
 
 What is inside the PHAR?
@@ -521,73 +476,71 @@ information about the versions of PHPUnit's dependencies that are bundled in the
 
 .. code::
 
-    php phpunit-13.3.2.phar --manifest
-    phpunit/phpunit: 13.3.2
+    php tools/phpunit.phar --manifest
+    phpunit/phpunit: 13.5.1
     myclabs/deep-copy: 1.14.0
-    nikic/php-parser: v5.8.0
+    nikic/php-parser: v5.10.0
     phar-io/manifest: 2.0.4
     phar-io/version: 3.2.1
-    phpunit/php-code-coverage: 14.3.1
+    phpunit/php-code-coverage: 14.6.0
     phpunit/php-file-iterator: 7.0.2
     phpunit/php-invoker: 7.0.0
-    phpunit/php-text-template: 6.0.0
+    phpunit/php-text-template: 6.0.1
     phpunit/php-timer: 9.0.0
     sebastian/cli-parser: 5.0.1
     sebastian/comparator: 8.4.0
     sebastian/complexity: 6.0.0
-    sebastian/diff: 9.0.0
-    sebastian/environment: 9.3.2
+    sebastian/diff: 9.0.1
+    sebastian/environment: 9.3.3
     sebastian/exporter: 8.2.1
     sebastian/file-filter: 1.0.0
-    sebastian/git-state: 1.0.0
+    sebastian/git-state: 1.1.0
     sebastian/global-state: 9.0.1
     sebastian/lines-of-code: 5.0.2
     sebastian/object-enumerator: 8.1.0
     sebastian/object-reflector: 6.1.0
     sebastian/recursion-context: 8.0.1
     sebastian/type: 7.0.2
-    sebastian/version: 7.0.0
+    sebastian/version: 7.1.0
+    sebastian/version-requirement: 1.0.0
     staabm/side-effects-detector: 1.0.5
-    theseer/tokenizer: 2.0.1
 
 When PHPUnit's PHAR is invoked with the ``--sbom`` CLI option then it will print a Software Bill of Materials (SBOM)
 in XML format with information about the versions of PHPUnit's dependencies that are bundled in the PHAR:
 
 .. code::
 
-    php phpunit-13.3.2.phar --sbom
-    <?xml version="1.0"?>
-    <bom xmlns="http://cyclonedx.org/schema/bom/1.4">
-     <components>
-      <component type="library">
-       <group>phpunit</group>
-       <name>phpunit</name>
-       <version>13.3.2</version>
-       <description>The PHP Unit Testing framework.</description>
-       <licenses>
-        <license>
-         <id>BSD-3-Clause</id>
-        </license>
-       </licenses>
-       <purl>pkg:composer/phpunit/phpunit@13.3.2</purl>
-      </component>
+    php tools/phpunit.phar --sbom
+    <?xml version="1.0" encoding="UTF-8"?>
+    <bom xmlns="http://cyclonedx.org/schema/bom/1.7" version="1">
+     <metadata>
+      <timestamp>2026-12-04T09:37:08Z</timestamp>
+      <lifecycles>
+       <lifecycle>
+        <phase>build</phase>
+       </lifecycle>
+      </lifecycles>
       .
       .
       .
+
+A Software Bill of Materials (SBOM) in CycloneDX format is also published on ``https://phar.phpunit.de/`` for each
+release, for instance at ``https://phar.phpunit.de/phpunit-13.5.1.phar.cdx.xml``. Its detached OpenPGP signature is
+available at the same URL with ``.asc`` appended and is verified in the same way as the signature of the PHP archive.
 
 When PHPUnit's PHAR is invoked with the ``--composer-lock`` CLI option then it will print the ``composer.lock``
 file that was used to install PHPUnit's dependencies during the build of the PHAR:
 
 .. code::
 
-    php phpunit-13.3.2.phar --composer-lock
+    php tools/phpunit.phar --composer-lock
     {
         "_readme": [
             "This file locks the dependencies of your project to a known state",
             "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
             "This file is @generated automatically"
         ],
-        "content-hash": "25e92547cf036ab2e3331e745d14663d",
+        "content-hash": "6f831bfc23c1787003062bd8255d0072",
         .
         .
         .
@@ -632,17 +585,17 @@ The project-local installation of PHPUnit can be invoked like this:
 .. code::
 
     ./vendor/bin/phpunit --version
-    PHPUnit 13.3.2 by Sebastian Bergmann and contributors.
+    PHPUnit 13.5.1 by Sebastian Bergmann and contributors.
 
 
 Updating PHPUnit with Composer
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-``composer require --dev phpunit/phpunit`` adds a development-time dependency on PHPUnit with a version constraint that uses the caret operator (``^``) for semantic versioning: ``"phpunit/phpunit": "^13.3"``.
+``composer require --dev phpunit/phpunit`` adds a development-time dependency on PHPUnit with a version constraint that uses the caret operator (``^``) for semantic versioning: ``"phpunit/phpunit": "^13.5"``.
 
-With this configuration, Composer will always install the latest version of PHPUnit that is compatible with PHPUnit 13.3.
+With this configuration, Composer will always install the latest version of PHPUnit that is compatible with PHPUnit 13.5.
 
-This ensures you "stay fresh" as long as PHPUnit 13 is the current stable version of PHPUnit and includes new minor versions such as PHPUnit 13.4. And when the time comes and PHPUnit 14 is released then Composer will not automatically and unexpectedly install it.
+This ensures you "stay fresh" as long as PHPUnit 13 is the current stable version of PHPUnit and includes new minor versions such as PHPUnit 13.6. And when the time comes and PHPUnit 14 is released then Composer will not automatically and unexpectedly install it.
 
 Updating to a new minor or patch version
 """"""""""""""""""""""""""""""""""""""""
@@ -706,18 +659,20 @@ then you will have to manually update PHPUnit's version constraint when you want
 a new major version.
 
 Here is what you should do: edit your project's ``composer.json`` file and change ``^12.5``
-to ``^13.3``:
+to ``^13.5``:
 
 .. code-block:: json
 
     {
         "require-dev": {
-            "phpunit/phpunit": "^13.3"
+            "phpunit/phpunit": "^13.5"
         }
     }
 
 Now we can run ``composer update`` and the new major version will be installed.
 
+
+.. _installation.phar-or-composer:
 
 PHAR or Composer?
 -----------------
@@ -731,10 +686,12 @@ The really frustrating thing about this situation is the fact that such a confli
 This is the primary reason why I do not use Composer to install a tool but instead use a PHP Archive (PHAR). The self-contained PHAR of a tool ensures that its dependencies cannot conflict with the actual software's dependencies.
 
 
+.. _installation.global-installation:
+
 Global Installation
 -------------------
 
-So far we have discussed how to install PHPUnit on a per-project basis using a PHP Archive (PHAR), both manually and using Phive, as well as using Composer.
+So far we have discussed how to install PHPUnit on a per-project basis, using either a PHP Archive (PHAR) or Composer.
 
 For the sake of completeness, we shall also discuss the possibility of installing PHPUnit globally. What we mean by that is having one global installation of PHPUnit where the command-line tool, ``phpunit``, is on your ``$PATH`` to make it globally available in all your projects.
 
@@ -746,9 +703,9 @@ A common approach for installing PHPUnit globally is to download a release of PH
     chmod +x phpunit.phar
     sudo mv phpunit.phar /usr/local/bin/phpunit
     phpunit --version
-    PHPUnit 13.3.2 by Sebastian Bergmann and contributors.
+    PHPUnit 13.5.1 by Sebastian Bergmann and contributors.
 
-Both Composer and Phive can be used to perform a global installation of PHPUnit.
+Composer can also be used to perform a global installation of PHPUnit.
 
 Using such a global installation of PHPUnit is almost always a bad idea as the different projects you work on may require
 different versions of PHPUnit, for instance.
