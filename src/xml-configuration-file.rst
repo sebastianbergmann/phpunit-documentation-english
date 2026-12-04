@@ -1637,7 +1637,7 @@ The color used for the "danger" portion of coverage progress bars.
 The ``colorBreadcrumbs`` Attribute
 ++++++++++++++++++++++++++++++++++
 
-Possible values: string (default: ``var(--bs-gray-200)``)
+Possible values: string (default: ``#eef1f5``)
 
 The color used for the breadcrumb navigation in the HTML report.
 
@@ -1686,7 +1686,7 @@ The dark-mode variant of ``colorWarningBar``.
 The ``colorDangerDark`` Attribute
 +++++++++++++++++++++++++++++++++
 
-Possible values: string (default: ``#4a2a10``)
+Possible values: string (default: ``#371e09``)
 
 The dark-mode variant of ``colorDanger``.
 
@@ -1700,7 +1700,7 @@ The dark-mode variant of ``colorDangerBar``.
 The ``colorBreadcrumbsDark`` Attribute
 ++++++++++++++++++++++++++++++++++++++
 
-Possible values: string (default: ``var(--bs-gray-800)``)
+Possible values: string (default: ``#22272e``)
 
 The dark-mode variant of ``colorBreadcrumbs``.
 
