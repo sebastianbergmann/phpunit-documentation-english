@@ -334,6 +334,68 @@ On Windows, where a file cannot be made executable this way, the PHAR is always 
 interpreter as shown in the first example.
 
 
+Keeping the PHAR under Version Control
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+The PHP archive in the ``tools`` directory should be put under version control, together with the rest of your project:
+
+.. code::
+
+    ├── public
+    ├── src
+    ├── tests
+    └── tools
+        └── phpunit.phar
+
+This ensures that everybody who works on the project, as well as the project's continuous integration pipeline, uses
+exactly the same version of PHPUnit. That version only changes when somebody deliberately replaces the PHP archive.
+
+
+Updating the PHAR
+^^^^^^^^^^^^^^^^^
+
+Updating to a new minor or patch version
+""""""""""""""""""""""""""""""""""""""""
+
+The ``--check-version`` CLI option can be used to check whether a newer version of PHPUnit is available:
+
+.. code::
+
+    php tools/phpunit.phar --check-version
+    PHPUnit 10.5.66 by Sebastian Bergmann and contributors.
+
+    You are not using the latest version of PHPUnit.
+    The latest version compatible with PHPUnit 10.5.66 is PHPUnit 10.5.67.
+    The latest version is PHPUnit 13.5.1.
+
+In the example shown above, we have PHPUnit 10.5.66 in our project and a new patch version, PHPUnit 10.5.67, is available.
+
+To update, download the new version to the ``tools`` directory, replacing the PHP archive that is already there:
+
+.. code::
+
+    wget -O tools/phpunit.phar https://phar.phpunit.de/phpunit-10.5.67.phar
+
+Then verify the PHP archive as described above and put the change under version control.
+
+
+Updating to a new major version
+"""""""""""""""""""""""""""""""
+
+A URL such as ``https://phar.phpunit.de/phpunit-9.phar`` always leads to the latest version of PHPUnit 9 and never to
+PHPUnit 10. Updates to a new major version should be an explicit operation following a conscious decision: a new major
+version of PHPUnit removes functionality that was deprecated in the previous major version and may require a newer
+version of PHP.
+
+When you want to update from PHPUnit 9 to PHPUnit 10, you explicitly download a PHP archive of PHPUnit 10:
+
+.. code::
+
+    wget -O tools/phpunit.phar https://phar.phpunit.de/phpunit-10.phar
+
+Then verify the PHP archive as described above and put the change under version control.
+
+
 What is inside the PHAR?
 ^^^^^^^^^^^^^^^^^^^^^^^^
 
