@@ -1142,9 +1142,17 @@ How the test run ended
 
 ``not-started``
 
-    No test was run because the test run could not be started. This is the case when the :ref:`cache directory <appendixes.xml-configuration-file.phpunit.cacheDirectory>` cannot be created or cannot be written to, when a bootstrap script or a test file cannot be loaded, when the time limit configured with ``--timeout`` cannot be enforced, and when a code coverage report is requested and code coverage cannot be collected, for instance because no code coverage driver is available.
+    No test was run because the test run could not be started. This is the case when
 
-    The shell exit code of such a test run is the one of the reason for which it was not started (see :ref:`textui.exit-codes`).
+    - the :ref:`cache directory <appendixes.xml-configuration-file.phpunit.cacheDirectory>` cannot be created or cannot be written to
+    - a bootstrap script cannot be loaded
+    - the test suite cannot be built, for instance because a test file cannot be loaded or does not exist
+    - the file configured with ``--test-id-filter-file`` does not exist
+    - the time limit configured with ``--timeout`` cannot be enforced
+    - the test run had to be stopped before its first test was run, because the bootstrap script or the loading of the tests did not end after the time limit configured with ``--timeout`` was exceeded (see :ref:`textui.time-limit.test-run-that-does-not-end`)
+    - a code coverage report is requested and code coverage cannot be collected, for instance because no code coverage driver is available
+
+    The shell exit code of such a test run depends on the reason for which it was not started (see :ref:`textui.exit-codes`): it is ``2`` when the cache directory cannot be used or a bootstrap script cannot be loaded, for instance, and ``124`` when the test run had to be stopped after its time limit was exceeded. A test run that is not started because code coverage cannot be collected has the shell exit code that follows from the test runner warning that reports this.
 
 Only ``completed`` together with a number of tests run that is greater than zero means that the selected tests were run. A shell exit code of ``0`` does not: it is also the shell exit code of a test run in which every test was skipped and, when ``--do-not-fail-on-empty-test-suite`` is used, of a test run for which no test was selected.
 
