@@ -177,6 +177,8 @@ With ``php -m`` we can list the PHP extensions that are loaded and check that th
 With ``php --ini`` we can ask the PHP command-line interpreter for the configuration file, or files, that is (are) being used.
 
 
+.. _installation.configuring-php-for-development:
+
 Configuring PHP for Development
 -------------------------------
 
@@ -231,6 +233,28 @@ When it comes to collecting code coverage data and when you are interested only 
 `PCOV <https://github.com/krakjoe/pcov>`_ extension is recommended over Xdebug for performance reasons.
 
 Do not worry if terms such as "code coverage" or "line coverage" do not mean anything to you just yet. We will cover them in great detail later.
+
+Once PHPUnit is installed, which is explained in the next section, its ``--check-php-configuration`` CLI option can be
+used to check whether PHP is configured as described above:
+
+.. code::
+
+    php tools/phpunit.phar --check-php-configuration
+    PHPUnit 10.5.67 by Sebastian Bergmann and contributors.
+
+    Checking whether PHP is configured according to https://docs.phpunit.de/en/10.5/installation.html#configuring-php-for-development
+
+    display_errors = On             ... ok
+    display_startup_errors = On     ... ok
+    error_reporting = -1            ... ok
+    xdebug.show_exception_trace = 0 ... ok
+    zend.assertions = 1             ... ok
+    assert.exception = 1            ... ok
+    memory_limit = -1               ... ok
+
+A configuration directive that does not have the expected value is reported as ``not ok``, together with its actual
+value, and PHPUnit exits with the shell exit code ``1``. The ``xdebug.show_exception_trace`` configuration directive
+is only checked when Xdebug is loaded.
 
 
 Installing PHPUnit
