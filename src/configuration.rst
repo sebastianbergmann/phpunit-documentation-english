@@ -375,7 +375,7 @@ This attribute configures whether time limits should be enforced.
 The ``defaultTimeLimit`` Attribute
 ----------------------------------
 
-Possible values: integer (default: ``0``)
+Possible values: integer (default: ``1``)
 
 This attribute configures the default time limit (in seconds).
 
@@ -1081,7 +1081,7 @@ The file to which the Crap4J XML report is written.
 The ``threshold`` Attribute
 +++++++++++++++++++++++++++
 
-Possible values: integer (default: ``50``)
+Possible values: integer (default: ``30``)
 
 
 .. _appendixes.configuration.coverage.report.html:

@@ -103,10 +103,6 @@ TestSuite
 
     The test suite was sorted
 
-``PHPUnit\Event\TestRunner\ExecutionStarted``
-
-    The test runner started executing tests
-
 ``PHPUnit\Event\TestSuite\Skipped``
 
     The execution of a test suite was skipped
