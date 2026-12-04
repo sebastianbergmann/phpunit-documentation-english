@@ -92,9 +92,10 @@ The PHP binary
    :ref:`appendixes.attributes.RunTestsInSeparateProcesses`) and for each section of a
    :ref:`PHPT test <appendixes.phpt>` that is executed. Before the first of these
    processes is started, the PHP binary is started to find out which settings and extensions
-   have to be passed on to them. When code coverage is collected with PHP 8.6 or later, the
-   PHP binary is also started to have OPcache compile, but not execute, the files that are
-   analysed for code coverage.
+   have to be passed on to them. When code coverage is collected and the executable lines of
+   the files that are analysed for code coverage are determined from their bytecode
+   (see :ref:`code-coverage.executable-lines`), the PHP binary is also started to have OPcache
+   compile, but not execute, these files.
 
 ``git``
    Git is invoked to read the remote, branch, commit, and status of the working directory when
