@@ -155,7 +155,8 @@ itself opens a network connection:
    ``--testdox-text``, or of the corresponding element of the
    :ref:`\<logging\> <appendixes.xml-configuration-file.logging>` element, has the form
    ``socket://<host>:<port>``, then PHPUnit opens a TCP connection to that host and port and
-   writes the log to it.
+   writes the log to it. When the connection cannot be opened, a test runner warning is
+   triggered and the log is not written.
 
 The targets of logs and reports are otherwise opened with PHP's functions for files. PHPUnit does
 not verify that such a target is a path in the local file system: a target that names a
