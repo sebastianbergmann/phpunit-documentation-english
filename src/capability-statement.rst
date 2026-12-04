@@ -236,12 +236,6 @@ PHPT tests and code coverage
    by a random string, and only the current user can access it. PHPUnit writes two files to
    this directory and deletes them, and the directory, when the test has finished.
 
-Static analysis for code coverage
-   When the PHP binary is started to compile the files that are analysed for code coverage,
-   the list of these files is passed to it through a file in the operating system's directory
-   for temporary files. The name of this file starts with ``php-code-coverage-bytecode-``.
-   It is deleted when that process has finished.
-
 Anonymous temporary files
    PHPUnit also uses temporary files that have no name it could pass on, for instance to
    capture output that is written with ``error_log()``. Such a file is created in the operating
