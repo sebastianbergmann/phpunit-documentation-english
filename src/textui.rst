@@ -687,8 +687,12 @@ The ``--details-limit <n>`` option limits each of these texts to ``n`` character
       RuntimeException: message message message message message message message message message message me
     [truncated by --details-limit: 317 more characters]
 
-      /path/to/src/Example.php:48
-    [truncated by --details-limit: 11 more frames]
+      src/Example.php:48
+      src/Example.php:54
+      src/Example.php:57
+      src/Example.php:57
+      src/Example.php:57
+    [truncated by --details-limit: 7 more frames]
 
     ERRORS (2 tests, 1 assertion, 1 error, 1 failure)
 
@@ -722,7 +726,13 @@ In the result of the test run in JSON format that is the output of ``--json``, t
         "message": "message message message message message message message message message message message message mess",
         "file": "src/Example.php",
         "line": 48,
-        "trace": ["src/Example.php:48"],
+        "trace": [
+            "src/Example.php:48",
+            "src/Example.php:54",
+            "src/Example.php:57",
+            "src/Example.php:57",
+            "src/Example.php:57"
+        ],
         "truncated": {
             "message": 400,
             "trace": 12
