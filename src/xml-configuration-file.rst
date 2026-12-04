@@ -866,6 +866,8 @@ Invoking the PHPUnit test runner with ``phpunit --testsuite unit`` loads only ``
 
 Invoking the PHPUnit test runner with ``phpunit --testsuite integration`` loads ``vendor/autoload.php`` and ``tests/integration/bootstrap.php``.
 
+When a default test suite is configured using the :ref:`defaultTestSuite <appendixes.xml-configuration-file.phpunit.defaultTestSuite>` attribute, invoking the PHPUnit test runner with ``phpunit`` loads only the additional bootstrap script of that test suite. Invoking the PHPUnit test runner with ``phpunit --all`` loads the additional bootstrap scripts of all test suites.
+
 The script configured using the ``bootstrap`` attribute on the ``<phpunit>`` element is always loaded.
 Each bootstrap script, even if configured multiple times, is only loaded once.
 
