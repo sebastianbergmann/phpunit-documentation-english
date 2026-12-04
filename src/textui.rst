@@ -1221,7 +1221,9 @@ The first part of the receipt is the ``phpunit:invocation`` element in the ``inf
 
 The node for the test run has the id ``0`` and the name ``PHPUnit``. It is started right after the ``infrastructure`` element and it is the parent of the nodes for the outermost test suites. The ids of the nodes for test suites and tests are positive integers.
 
-The ``phpunit:phar`` and ``phpunit:configurationFile`` elements are only present when PHPUnit is run from a PHAR and when an XML configuration file is used, respectively. There is one ``phpunit:argument`` element for each argument, one ``phpunit:bootstrap`` element for each bootstrap script, and one ``phpunit:extension`` element for each extension: it has a ``className`` attribute for a bootstrap class and a ``phar`` attribute for a PHAR.
+The ``phpunit:phar`` and ``phpunit:configurationFile`` elements are only present when PHPUnit is run from a PHAR and when an XML configuration file is used, respectively. Their ``sha256`` attribute is left out when the checksum of the file cannot be calculated. There is one ``phpunit:argument`` element for each argument, one ``phpunit:bootstrap`` element for each bootstrap script, and one ``phpunit:extension`` element for each extension: it has a ``className`` attribute for a bootstrap class and a ``phar`` attribute for a PHAR.
+
+The ``phpunit:randomSeed`` element is the seed for random numbers and for the random order of tests (see :ref:`textui.random-numbers`). It is always written. Its value only has a meaning when PHPUnit seeds random number generators, which is when the runtime information shows the seed: otherwise it is a value that is derived from the current time and that is not used.
 
 The ``phpunit:outcome`` element of a test run that was stopped has a ``stoppedBy`` attribute, for instance ``stoppedBy="failure"``. The ``duration`` attribute is the time it took to run the tests, in seconds. It does not include the time it took to load the bootstrap script and the test suite or to generate code coverage reports, which is why it is smaller than the difference between the two times of the receipt.
 
