@@ -431,15 +431,6 @@ Possible values: ``true`` or ``false`` (default: ``false``)
 
 This attribute configures whether tests that are not successful should be printed in reverse order.
 
-.. _appendixes.configuration.phpunit.registerMockObjectsFromTestArgumentsRecursively:
-
-The ``registerMockObjectsFromTestArgumentsRecursively`` Attribute
------------------------------------------------------------------
-
-Possible values: ``true`` or ``false`` (default: ``false``)
-
-This attribute configures whether arrays and object graphs that are passed from one test to another using the ``Depends*`` attributes should be recursively scanned for mock objects.
-
 .. _appendixes.configuration.phpunit.extensionsDirectory:
 
 The ``extensionsDirectory`` Attribute
