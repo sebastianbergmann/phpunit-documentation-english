@@ -1007,7 +1007,7 @@ These are the limits of this:
 
 The shell exit code of a run that exceeded its time limit is ``124``, the value that GNU ``timeout(1)`` uses for a command that exceeded its time limit, regardless of whether the tests that did run passed (see :ref:`textui.exit-codes`). Code coverage reports and the baseline are not generated for such a run, as for a run that was interrupted by a signal. The ``PHPUnit\Event\TestRunner\TimeLimitExceeded`` event (see :ref:`appendixes.events`) is emitted when the limit is exceeded.
 
-``--timeout`` limits the test run as a whole, whereas ``--enforce-time-limit`` limits individual tests based on their size (see :ref:`risky-tests.test-execution-timeout`). The two options can be combined.
+``--timeout`` limits the test run as a whole, whereas ``--enforce-time-limit`` limits individual tests based on their size (see :ref:`risky-tests.test-execution-timeout`). The two options can be combined. A test whose own time limit would be exceeded after the time limit for the test run is aborted when the latter is exceeded: it is then reported as an error, as described above, and not as a risky test.
 
 ``--timeout`` is intended for situations in which PHPUnit is invoked without a person watching the run, for instance by a CI pipeline or by an LLM-based coding assistant. Such a caller cannot tell a hung test run from a long one. Without a time limit, its only option is to kill the process, which leaves it without a summary, an exit code, a log file, or any record of which test was running. With ``--timeout``, the run ends on its own with all of these.
 
