@@ -1525,7 +1525,7 @@ These keys are present when they apply:
 
 ``hookMethod``
 
-    The hook method, such as ``setUp()`` or a method with the ``#[Before]`` attribute, that raised the throwable, in the form ``Class::method``. The class is the one that declares the method. This is not the test class when the test class inherits the method.
+    The hook method, such as ``setUp()`` or a method with the ``#[Before]`` attribute, that raised the throwable, in the form ``Class::method``. The class is the one that declares the method. This is not the test class when the test class inherits the method. It is only present for an error or a failure of a hook method: a test that is skipped or marked incomplete in a hook method has the ``phase`` of that hook method, but no ``hookMethod``.
 
 ``test``
 
