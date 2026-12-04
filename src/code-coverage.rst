@@ -374,8 +374,10 @@ compiled is analysed based on its syntax.
 
 The executable lines that are determined from the bytecode are cached separately from those that
 are determined from the syntax, and separately for each version of PHP. The
-``--warm-coverage-cache`` CLI option caches the latter. The former are cached by the first test
-run that needs them.
+``--warm-coverage-cache`` CLI option caches the executable lines the way a test run with the same
+configuration determines them. This depends on the version of PHP and on how OPcache is
+configured: the cache has to be warmed with the PHP configuration that the test run uses.
+Otherwise, the executable lines are determined and cached by the first test run that needs them.
 
 A line of a statement that is not executable according to the bytecode is not counted as an
 executable line. The code coverage reports in HTML format and in JSONL format treat it as a line
