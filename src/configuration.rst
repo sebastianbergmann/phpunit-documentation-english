@@ -572,6 +572,7 @@ Alternative output and event streaming:
 - ``--debug``
 - ``--with-telemetry``
 - ``--json``
+- ``--details-limit <n>``
 - ``--teamcity``
 - ``--log-events-text <file>``
 - ``--log-events-verbose-text <file>``
