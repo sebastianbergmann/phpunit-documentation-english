@@ -1831,6 +1831,35 @@ executed by the respective test. A :ref:`custom code coverage driver
 <appendixes.xml-configuration-file.coverage.driver>` that counts executions can report exact
 hit counts.
 
+The report includes branch and path coverage when this data was collected
+(see :ref:`code-coverage.metrics`):
+
+.. code-block:: xml
+
+    <totals>
+      <lines total="33" comments="0" code="33" executable="11" executed="8" percent="72.72"/>
+      <branches count="8" tested="6" percent="75.00"/>
+      <paths count="6" tested="2" percent="33.33"/>
+      <!-- ... -->
+    </totals>
+    <class name="Example\Calculator" start="4" executable="11" executed="8" crap="16.67" executableBranches="8" executedBranches="6" executablePaths="6" executedPaths="2">
+      <!-- ... -->
+    </class>
+
+- The ``branchCoverage`` attribute of the ``<build>`` element in ``index.xml`` tells whether
+  branch coverage data was collected.
+
+- The ``<totals>`` element of a file or directory has ``<branches>`` and ``<paths>`` elements
+  with ``count``, ``tested``, and ``percent`` attributes. These elements are left out for a file
+  or directory for which no branch coverage data is available. For a directory, their
+  ``filesWithoutData`` attribute tells for how many of its files no such data is available.
+
+- The ``<class>``, ``<trait>``, ``<method>``, and ``<function>`` elements have
+  ``executableBranches``, ``executedBranches``, ``executablePaths``, and ``executedPaths``
+  attributes when branch coverage data is available for them.
+
+The numbers of paths are ``0`` when branch coverage was collected without path coverage.
+
 The ``outputDirectory`` Attribute
 +++++++++++++++++++++++++++++++++
 
