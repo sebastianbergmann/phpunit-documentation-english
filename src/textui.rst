@@ -1407,7 +1407,7 @@ PHPUnit can write the result of a test run as such a document in JSON format:
 
 The document has these properties:
 
-- It is a single line. A consumer that reads it from a stream that also carries other output, for instance text that a bootstrap script prints, finds it as the last line.
+- It is a single line. A consumer that reads it from a stream that also carries other output, for instance text that a bootstrap script prints, finds it as the last line, provided that the other output ends with a line break: PHPUnit does not print a line break in front of the document.
 - It is the last thing that PHPUnit writes, after the shell exit code is known. Its presence does not by itself show that the test run reached its end: the document is also written for a test run that was not started and, where PHPUnit gets to write it, for a test run that did not reach its end. ``outcome.status`` tells these apart.
 - Tests that passed are counted and not listed. The size of the document therefore does not depend on the size of the test suite when nothing went wrong.
 - Everything that is not a test that simply passed is listed as an observation of its own. Nothing is reduced to the most severe outcome: a test that was skipped and whose ``tearDown()`` method then raised an exception has two observations.
@@ -1820,7 +1820,7 @@ Invalid options and an invalid XML configuration file are reported as text
     When the CLI options or the XML configuration file are invalid, PHPUnit exits before it knows that the document was requested. It then prints a message and does not write the document, also when ``--json`` is used. The same is true for commands that do not run tests, for instance ``--list-tests``.
 
 Standard output is shared
-    ``--json`` replaces the output of PHPUnit. It cannot keep a bootstrap script, an extension, or code that runs after the test run from writing to standard output. Because the document is a single line that is written last, such output is in front of the document and does not damage it; output of a shutdown function is after it. A consumer that needs to be sure uses ``--log-json`` with a file.
+    ``--json`` replaces the output of PHPUnit. It cannot keep a bootstrap script, an extension, or code that runs after the test run from writing to standard output. Because the document is a single line that is written last, such output is in front of the document and does not damage it, although it shares a line with the document when it does not end with a line break; output of a shutdown function is after it. A consumer that needs to be sure uses ``--log-json`` with a file.
 
 The document is not a signature
     The document is written by the process that runs the test code, into a file or a stream that the test code can write to as well. It makes a result checkable; it does not make it tamper-proof.
