@@ -1122,9 +1122,11 @@ How the test run ended
 
 ``interrupted``
 
-    An interrupt signal (``SIGINT``) ended the test run before every selected test was run. The shell exit code of such a test run is ``130`` (see :ref:`textui.exit-codes`).
+    An interrupt signal (``SIGINT``) ended the test run. The tests that had not been started by then were not run. The shell exit code of such a test run is ``130`` (see :ref:`textui.exit-codes`).
 
-    After the first signal, PHPUnit lets the test that is running finish and then ends the test run the way it ends every test run. A second signal ends the test run at once: the test that is running is not finished and not counted, and the result is not printed. The receipt is written in both cases.
+    After the first signal, PHPUnit lets the test that is running finish and then ends the test run the way it ends every test run, except that code coverage reports and the baseline are not generated. A second signal ends the test run at once: the test that is running is not finished and not counted, and the result is not printed. The receipt is written in both cases.
+
+    PHPUnit handles the signal from the moment at which it is about to execute the tests, and only when the ``pcntl`` extension is available. A signal that is received earlier, for instance while a bootstrap script or the test suite is loaded, or without this extension, ends the PHP process at once. Nothing more is printed or written then, so there is no second part of the receipt, although a shell reports ``130`` for such a process as well.
 
 ``crashed``
 
@@ -1375,7 +1377,7 @@ The receipt is not a signature
 A test run that does not reach its end does not always have a complete receipt
     When the PHP process ends while a bootstrap script, an extension, or the test suite is loaded, while tests are executed, or while the result of the test run is reported, because of ``exit()`` or of an error that ends the process, the compact output and the result of the test run in JSON format have a complete receipt with the status ``ended-prematurely``. This includes an error that ends the process after the tests have been executed, for instance because writing a code coverage report exhausts the memory limit: the numbers of tests of such a receipt are complete, but the reports that were asked for may be missing. PHPUnit sets memory aside when a test run starts, so that it can write the receipt after the memory limit was exhausted. An error that occurs inside PHPUnit and a second interrupt signal do not keep the compact output and the result of the test run in JSON format from having a complete receipt either: its status is then ``crashed`` or ``interrupted``. The Open Test Reporting XML logfile is completed in all of these cases as well (see :ref:`textui.receipt.otr`).
 
-    What remains are the cases in which PHPUnit does not get to write anything. ``SIGKILL`` ends the process before the second part is written, as does an error that occurs inside PHPUnit before it knows what is run or while it writes the receipt. The Open Test Reporting XML logfile then ends after its last event. When the CLI options or the XML configuration file are invalid, PHPUnit exits before the logfile is opened. A tool therefore has to make sure that it does not read the logfile of an earlier test run, for instance by deleting it before it runs PHPUnit.
+    What remains are the cases in which PHPUnit does not get to write anything. ``SIGKILL`` ends the process before the second part is written, as does an interrupt signal (``SIGINT``) that PHPUnit does not handle (see :ref:`textui.receipt.status`) and an error that occurs inside PHPUnit before it knows what is run or while it writes the receipt. The Open Test Reporting XML logfile then ends after its last event. When the CLI options or the XML configuration file are invalid, PHPUnit exits before the logfile is opened. A tool therefore has to make sure that it does not read the logfile of an earlier test run, for instance by deleting it before it runs PHPUnit.
 
 Commands that do not run tests leave a logfile without the second part
     When ``--log-otr`` is combined with an option that makes PHPUnit do something other than running tests, for instance ``--list-tests``, the logfile has the first part of the receipt only.
