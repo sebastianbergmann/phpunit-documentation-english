@@ -6,15 +6,30 @@
 Installation
 ************
 
-PHP is a general-purpose programming language. While it originally only supported the paradigm of procedural programming,
-most PHP code that is written today leverages the language's capabilities for object-oriented programming. As it is
-especially suited for web development, you probably made your first contact with PHP in an environment where PHP code
-is executed on a web server.
-
 PHPUnit provides a framework for writing tests as well as a command-line tool for running these tests. Before we discuss
 obtaining and using PHPUnit, let us have a look at installing and configuring the PHP command-line interpreter.
 
+.. _installation.requirements:
+
 PHPUnit 10 requires PHP 8.1; using the latest version of PHP is highly recommended.
+
+The following PHP extensions are required by PHPUnit:
+
+- ``ctype``
+- ``dom``
+- ``filter``
+- ``json``
+- ``libxml``
+- ``mbstring``
+- ``tokenizer``
+- ``xmlwriter``
+
+The ``phar`` extension is additionally required if you want to use PHPUnit from a PHP Archive (PHAR).
+
+If you want to collect code coverage information, you need to additionally install and enable one of the following extensions:
+
+- ``pcov``
+- ``xdebug``
 
 
 .. _installation.php-on-the-command-line:
@@ -106,19 +121,10 @@ The following command will install PHP 8.1:
 
     brew install shivammathur/php/php@8.1
 
-The following extensions required by PHPUnit are already installed and enabled by default:
+The PHP extensions that are :ref:`required by PHPUnit <installation.requirements>` are already installed and enabled by default.
 
-- ``dom``
-- ``json``
-- ``libxml``
-- ``mbstring``
-- ``xml``
-- ``xmlwriter``
-
-If you want to collect code coverage information, you need to additionally install and enable one of the following extensions:
-
-- ``pcov``
-- ``xdebug``
+If you want to collect code coverage information, you need to additionally install and enable the ``pcov`` extension
+or the ``xdebug`` extension.
 
 The following command will install and enable the ``pcov`` extension:
 
