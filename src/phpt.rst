@@ -267,7 +267,8 @@ The example shown below feeds a name to the tool through standard input instead 
 
 ``--ENV--``
     Environment variables for the PHP process, one ``name=value`` pair per line.
-    These variables are added to the environment variables that PHPUnit itself was started with.
+    These variables are added to the environment variables of the test runner's process.
+    These include the environment variables that are configured using the :ref:`\<env\> <appendixes.xml-configuration-file.php.env>` element of the XML configuration file.
 
 .. code-block:: none
    :caption: Using ``--INI--``

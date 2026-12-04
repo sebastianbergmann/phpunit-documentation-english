@@ -15,7 +15,7 @@ Application
 
 ``PHPUnit\Event\Application\Finished``
 
-    The PHPUnit CLI application has finished. The ``outcome()`` method of the event returns how the test run ended, as the receipt of the test run records it (see :ref:`textui.receipt`).
+    The PHPUnit CLI application has finished. The ``outcome()`` method of the event returns how the test run ended, as the receipt of the test run records it (see :ref:`textui.receipt`). It returns a ``PHPUnit\Runner\Receipt\Outcome`` object that has methods for the status of the test run (``status()``), the option that stopped it (``hasStopCondition()`` and ``stopCondition()``), the shell exit code (``shellExitCode()``), the time at which the test run ended and the time it took to run the tests (``endTime()`` and ``duration()``), the numbers of tests and assertions (``numberOfTestsRun()``, ``numberOfAssertions()``, ``numberOfErroredTests()``, ``numberOfFailedTests()``, ``numberOfSkippedTests()``, ``numberOfIncompleteTests()``, and ``numberOfRiskyTests()``), and the numbers of issues (``issuesTriggeredByTests()`` and ``issuesTriggeredByTestRunner()``).
 
     The event is emitted for a test run that reaches its end and for a test run that PHPUnit does not start. The outcome of the latter has the status ``not-started``. The subscriber of an extension is only notified of such a test run when the extensions were loaded before PHPUnit knew that it does not start the test run, for instance because a test file cannot be loaded. It is not notified when this is known earlier, for instance because the cache directory cannot be written to or because a bootstrap script cannot be loaded.
 
@@ -83,6 +83,16 @@ the ``PHPUnit\Event\TestRunner\ChildProcessReason`` enumeration:
 ``ChildProcessReason::ParallelWorker``
 
     The child process is a worker process of a parallel test run (see :ref:`parallel-test-execution`)
+
+The ``ChildProcessErrored`` and ``ChildProcessFinished`` events also tell how the child process ended:
+
+``exitCode()``
+
+    The exit code of the child process, or ``null`` when the child process was terminated by a signal or when it is not known how it ended
+
+``signal()``
+
+    The number of the signal that terminated the child process, or ``null`` when the child process was not terminated by a signal
 
 ``PHPUnit\Event\TestRunner\PhpunitDeprecationTriggered``
 
@@ -176,10 +186,6 @@ TestSuite
 
     The test suite was sorted; ``pipeline()`` returns the names of the reordering stages
     that were applied, in the order in which they were applied
-
-``PHPUnit\Event\TestRunner\ExecutionStarted``
-
-    The test runner started executing tests
 
 ``PHPUnit\Event\TestSuite\Skipped``
 

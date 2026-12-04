@@ -649,7 +649,7 @@ It reads the test identifier from ``$event->test()->id()`` (which returns a stri
 Outcome Subscribers
 """""""""""""""""""
 
-Four outcome events can fire after a test completes, one for each possible result.
+Five outcome events can fire for a test, one for each possible result.
 Each is handled by a dedicated subscriber that calls ``Printer::testOutcome()`` with the corresponding label.
 
 **TestPassedSubscriber** fires when all assertions pass:
@@ -788,13 +788,15 @@ It passes the current high-resolution time to ``Printer::testFinished()``, which
 
 .. note::
 
-    The sequence of events for a single test is always:
+    The sequence of events for a single test that is run is:
 
     1. ``Test\PreparationStarted``
     2. Exactly one outcome event: ``Test\Passed``, ``Test\Failed``, ``Test\Errored``, ``Test\Skipped``, or ``Test\MarkedIncomplete``
     3. ``Test\Finished``
 
-    Because outcome events fire before ``Test\Finished``, the ``Printer`` always knows the outcome when it writes the completed line.
+    Because outcome events fire before ``Test\Finished``, the ``Printer`` knows the outcome when it writes the completed line.
+
+    ``Test\Finished`` is only emitted for a test that was prepared. It is not emitted when a method that is called before the test, such as ``setUp()``, errors or fails, or when the test is skipped because a requirement is not met. A test that is skipped because a test it depends on did not pass is only reported with ``Test\Skipped``: ``Test\PreparationStarted`` is not emitted for it either. To keep the example short, its ``Printer`` does not handle these cases.
 
     PHPUnit guarantees that ``Test\Finished`` is emitted for every test for which ``Test\PreparationStarted`` was emitted, also when the test is skipped or errors before its test method is called (see :ref:`appendixes.events.guarantees`).
 

@@ -451,11 +451,12 @@ Summary
 
 This section contains a summary of the test suite execution.
 
-- When no test errored or failed then the summary will be ``OK``
+- When no test was run then the summary will be ``No tests executed!``
+- When no test errored or failed, no test was skipped, and there were no issues then the summary will be ``OK``
 - When a test errored then the summary will be ``ERRORS!``
 - When a test failed and no test errored then the summary will be ``FAILURES!``
-- When there were no errors or failures, but a test was skipped, then the summary will be ``OK, but some tests were skipped!``
-- When there were no errors, failures, or skipped tests, but there were issues, then the summary will be ``OK, but there were issues!``
+- When no test errored or failed, but there were issues, then the summary will be ``OK, but there were issues!``
+- When no test errored or failed and there were no issues, but a test was skipped, then the summary will be ``OK, but some tests were skipped!``
 
 The summary does not say ``OK`` when no test errored or failed but the test run was cut short, because the tests that were run until then say nothing about the tests that were not run:
 
@@ -576,7 +577,7 @@ The path of a file inside the working directory is printed relative to the worki
 
 A path that is part of a message or of the output of a test is not changed, and neither is the name of a PHPT test, which is the path of its file, in the header of a record.
 
-A record begins with a header line, ``---`` followed by the type of the record and, for most types, what the record is about. The lines of a record below its header are indented by two spaces; empty lines are left empty. These lines are, for the most part, text that the tests and the code under test produce: a message, the diff of a failed comparison, a stack trace, the output of a test. The only line below a header that is not indented is the notice that ``--details-limit`` prints where it left something out (see :ref:`textui.output.alternative-formats.details-limit`). Because they are indented, such text cannot be mistaken for something that PHPUnit prints in the first column: the header of a record, the summary line, or a line of the receipt of the test run. This is how a test that prints something that looks like a summary line and a receipt, and a failed comparison, whose diff has a line that begins with ``---``, are printed:
+A record begins with a header line, ``---`` followed by the type of the record and, for most types, what the record is about. The lines of a record below its header are indented by two spaces; empty lines are left empty. These lines are, for the most part, text that the tests and the code under test produce: a message, the diff of a failed comparison, a stack trace, the output of a test. Apart from the lines of the receipt of the test run, the only line below a header that is not indented is the notice that ``--details-limit`` prints where it left something out (see :ref:`textui.output.alternative-formats.details-limit`). Because they are indented, such text cannot be mistaken for something that PHPUnit prints in the first column: the header of a record, the summary line, or a line of the receipt of the test run. This is how a test that prints something that looks like a summary line and a receipt, and a failed comparison, whose diff has a line that begins with ``---``, are printed:
 
 .. parsed-literal::
 
@@ -602,7 +603,11 @@ A program that reads the compact output can therefore find the records by lookin
 
 This only holds for what PHPUnit prints. Code that writes to the standard output stream without PHPUnit noticing, for instance a test that uses ``fwrite(STDOUT, ...)`` or a shutdown function, can still write a line that begins in the first column.
 
-The summary line begins with ``OK`` when all tests pass, ``FAILURES`` when at least one test failed, and ``ERRORS`` when at least one test errored. When no test failed or errored but the test run was cut short, it does not begin with ``OK``, because the tests that were run until then say nothing about the tests that were not run. It then begins with ``STOPPED`` when a ``--stop-on-*`` option ended the test run (see :ref:`textui.stopping-early`), with ``INTERRUPTED`` when a signal did, and with ``TIME LIMIT EXCEEDED`` when the time limit for the test run was exceeded. The receipt of the test run names the option that stopped a test run (see :ref:`textui.receipt.compact`). The counts that follow include the number of tests run and assertions made as well as, when non-zero, the number of errors, failures, deprecations, PHPUnit deprecations, warnings, PHPUnit warnings, notices, PHPUnit notices, skipped tests, incomplete tests, and risky tests.
+What PHPUnit prints after the tests were run and that is not part of a record begins in the first column as well: the message that a code coverage report was generated, a code coverage report in text format that is printed to the standard output stream, and the message that a baseline was written. These are printed before the receipt of the test run.
+
+The summary line begins with ``ERRORS`` when at least one test errored or triggered a PHPUnit error, for instance because of an invalid data provider, with ``FAILURES`` when no test did but at least one test failed, and with ``OK`` otherwise. ``OK`` does not mean that the shell exit code is ``0``: the summary line also begins with ``OK`` when the test run is considered unsuccessful for another reason, for instance because of a risky test or a warning. The counts of the summary line and the shell exit code that the receipt of the test run records tell these cases apart. When no test failed or errored but the test run was cut short, it does not begin with ``OK``, because the tests that were run until then say nothing about the tests that were not run. It then begins with ``STOPPED`` when a ``--stop-on-*`` option ended the test run (see :ref:`textui.stopping-early`), with ``INTERRUPTED`` when a signal did, and with ``TIME LIMIT EXCEEDED`` when the time limit for the test run was exceeded. The receipt of the test run names the option that stopped a test run (see :ref:`textui.receipt.compact`). The counts that follow include the number of tests run and assertions made as well as, when non-zero, the number of errors, failures, deprecations, PHPUnit deprecations, warnings, PHPUnit warnings, notices, PHPUnit notices, skipped tests, incomplete tests, and risky tests.
+
+When no test was run, ``No tests executed!`` is printed instead of the summary line.
 
 Errors and failures are printed as soon as they occur, before the summary line. All other defects are listed after the summary line, in this order: errors, warnings, deprecations, and notices reported by PHPUnit itself, deprecations, warnings, notices, errors triggered by tests, risky tests, incomplete tests, skipped tests.
 
@@ -632,7 +637,9 @@ Compact output can also be activated by setting the ``PHPUNIT_COMPACT_OUTPUT`` e
 
 .. admonition:: Note
 
-   When both the ``PHPUNIT_COMPACT_OUTPUT`` environment variable and the ``--compact`` CLI option are set, compact output is used. The CLI option ``--compact`` cannot be combined with ``--json``, ``--teamcity``, ``--testdox``, ``--testdox-summary``, ``--debug``, or ``--no-output``.
+   When both the ``PHPUNIT_COMPACT_OUTPUT`` environment variable and the ``--compact`` CLI option are set, compact output is used. The CLI option ``--compact`` cannot be combined with ``--json``, ``--teamcity``, ``--testdox``, ``--testdox-summary``, ``--debug``, or ``--no-output``. PHPUnit warns when it is.
+
+   PHPUnit does not warn when the ``PHPUNIT_COMPACT_OUTPUT`` environment variable is set and one of these options is used. Compact output is then used instead of what ``--teamcity``, ``--testdox``, or ``--no-output`` ask for, whereas ``--json`` and ``--debug`` are used instead of compact output.
 
 
 .. _textui.output.alternative-formats.json:
@@ -689,8 +696,12 @@ The ``--details-limit <n>`` option limits each of these texts to ``n`` character
       RuntimeException: message message message message message message message message message message me
     [truncated by --details-limit: 317 more characters]
 
-      /path/to/src/Example.php:48
-    [truncated by --details-limit: 11 more frames]
+      src/Example.php:48
+      src/Example.php:54
+      src/Example.php:57
+      src/Example.php:57
+      src/Example.php:57
+    [truncated by --details-limit: 7 more frames]
 
     ERRORS (2 tests, 1 assertion, 1 error, 1 failure)
 
@@ -724,7 +735,13 @@ In the result of the test run in JSON format that is the output of ``--json``, t
         "message": "message message message message message message message message message message message message mess",
         "file": "src/Example.php",
         "line": 48,
-        "trace": ["src/Example.php:48"],
+        "trace": [
+            "src/Example.php:48",
+            "src/Example.php:54",
+            "src/Example.php:57",
+            "src/Example.php:57",
+            "src/Example.php:57"
+        ],
         "truncated": {
             "message": 400,
             "trace": 12
@@ -737,7 +754,7 @@ What the option does not do:
 - It does not limit the number of records or observations: a thousand tests that fail in different ways are reported a thousand times. Use ``--stop-on-defect`` or one of the other ``--stop-on-*`` options for that (see :ref:`textui.stopping-early`). Only the result of the test run in JSON format lists what is observed in the same way for more than one test once (see :ref:`textui.json.observations.more-than-one-test`); the compact output prints a record for each test as soon as the test has ended.
 - It does not affect the default output or any other output format.
 
-The limit is a number of characters of the text and not a number of bytes of the output. A control character that is made visible in the compact output, or that is escaped in the JSON document, takes up more than one character there.
+The limit is a number of characters of the text and not a number of bytes of the output. A control character that is made visible in the compact output, or a character that is escaped in the JSON document, which is every control character and every character that is not an ASCII character, takes up more than one character there.
 
 
 .. _textui.output.controlling:
@@ -794,11 +811,11 @@ The PHPUnit command-line test runner exits with an exit code that indicates the 
 
 ``0``
 
-    All tests passed (no errors, no failures)
+    All tests passed (no errors, no failures) and the test run is not considered unsuccessful for another reason
 
 ``1``
 
-    At least one test failed
+    At least one test failed, or the test run is considered unsuccessful for another reason (see below)
 
 ``2``
 
@@ -816,6 +833,14 @@ The PHPUnit command-line test runner exits with an exit code that indicates the 
 
     An error occurred inside PHPUnit
 
+When the PHP process ends before the test run did, PHPUnit prints a message that says so and, when this is known, what was going on at that time:
+
+.. code-block:: text
+
+    Fatal error: Premature end of PHP process while the bootstrap script was loaded.
+
+The message ends with ``while extensions were loaded``, ``while the test suite was loaded``, which is when data providers are called, ``while the result of the test run was reported``, or ``when running`` followed by the test that was running. The message is ``Fatal error: Premature end of PHP process.``, without such an ending, when the process ended while tests were executed and no test was running, for instance in a before-first-test method such as ``setUpBeforeClass()``.
+
 ``124`` and ``130`` are the exit codes of a test run that was cut short. They do not depend on whether the tests that were run until then passed: these tests say nothing about the tests that were not run. ``130`` is the value that a shell reports for a command that was ended by ``SIGINT``.
 
 The exit code is a single number. It does not say whether the selected tests were run: a run in which no test matched the selection, in which every test was skipped, or which was stopped before its first test can exit with ``0``. The receipt of the test run records what the exit code cannot (see :ref:`textui.receipt`).
@@ -829,7 +854,15 @@ By default, issues such as deprecations, notices, warnings, and risky tests do n
 - ``--fail-on-skipped`` causes a failure exit code when any test is skipped
 - ``--fail-on-incomplete`` causes a failure exit code when any test is marked incomplete
 - ``--fail-on-empty-test-suite`` causes a failure exit code when no tests were executed
+- ``--fail-on-phpunit-deprecation`` causes a failure exit code when PHPUnit triggers a deprecation
+- ``--fail-on-phpunit-notice`` causes a failure exit code when PHPUnit triggers a notice
+- ``--fail-on-phpunit-warning`` causes a failure exit code when PHPUnit triggers a warning
 - ``--fail-on-all-issues`` enables all of the above
+
+Two of these cause a failure exit code by default:
+
+- A warning that is triggered by PHPUnit, for instance about its configuration. Use ``--do-not-fail-on-phpunit-warning`` to change this.
+- A test run in which no tests were executed although tests were selected using ``--filter``, ``--exclude-filter``, ``--group``, ``--exclude-group``, ``--testsuite``, or ``--exclude-testsuite``. Use ``--do-not-fail-on-empty-test-suite`` to change this.
 
 These options are commonly used in CI pipelines to enforce strict quality standards:
 
@@ -944,7 +977,7 @@ What is running when the limit is exceeded is not left to finish:
 
 - The process of a test that runs in a separate process (see :ref:`appendixes.attributes.RunInSeparateProcess`) and the process of a PHPT test are terminated. The test is reported as an error.
 
-- A test, a before-first-test method such as ``setUpBeforeClass()``, an after-last-test method such as ``tearDownAfterClass()``, or a data provider that is running in the test runner's process is aborted with an exception.
+- A test, a before-first-test method such as ``setUpBeforeClass()``, an after-last-test method such as ``tearDownAfterClass()``, a data provider, or a ``SKIPIF`` section of a PHPT test that is running in the test runner's process is aborted with an exception.
 
 A test that was aborted is reported as an error whose stack trace shows where the test was stuck:
 
@@ -1019,7 +1052,7 @@ When tests are run in parallel (see :ref:`parallel-test-execution`), the tests t
 
 The shell exit code of a run that exceeded its time limit is ``124``, the value that GNU ``timeout(1)`` uses for a command that exceeded its time limit, regardless of whether the tests that did run passed (see :ref:`textui.exit-codes`). Code coverage reports and the baseline are not generated for such a run, as for a run that was interrupted by a signal. The ``PHPUnit\Event\TestRunner\TimeLimitExceeded`` event (see :ref:`appendixes.events`) is emitted when the limit is exceeded.
 
-``--timeout`` limits the test run as a whole, whereas ``--enforce-time-limit`` limits individual tests based on their size (see :ref:`risky-tests.test-execution-timeout`). The two options can be combined.
+``--timeout`` limits the test run as a whole, whereas ``--enforce-time-limit`` limits individual tests based on their size (see :ref:`risky-tests.test-execution-timeout`). The two options can be combined. A test whose own time limit would be exceeded after the time limit for the test run is aborted when the latter is exceeded: it is then reported as an error, as described above, and not as a risky test.
 
 ``--timeout`` is intended for situations in which PHPUnit is invoked without a person watching the run, for instance by a CI pipeline or by an LLM-based coding assistant. Such a caller cannot tell a hung test run from a long one. Without a time limit, its only option is to kill the process, which leaves it without a summary, an exit code, a log file, or any record of which test was running. With ``--timeout``, the run ends on its own with all of these.
 
@@ -1087,7 +1120,7 @@ The second part records how the test run ended. It is the last thing that PHPUni
 - the number of assertions
 - the number of issues, separately for the issues that were triggered by tests and for the issues that were triggered by the test runner (see :ref:`textui.receipt.issues`)
 
-Because the second part is written last, its presence shows that the test run reached its end.
+Because the second part is written last, a receipt that has it is complete. It does not by itself show that the test run reached its end: the second part is also written for a test run that was not started and, where PHPUnit gets to write it, for a test run that did not reach its end. How the test run ended is what tells these apart (see :ref:`textui.receipt.status`).
 
 
 .. _textui.receipt.status:
@@ -1109,9 +1142,11 @@ How the test run ended
 
 ``interrupted``
 
-    An interrupt signal (``SIGINT``) ended the test run before every selected test was run. The shell exit code of such a test run is ``130`` (see :ref:`textui.exit-codes`).
+    An interrupt signal (``SIGINT``) ended the test run. The tests that had not been started by then were not run. The shell exit code of such a test run is ``130`` (see :ref:`textui.exit-codes`).
 
-    After the first signal, PHPUnit lets the test that is running finish and then ends the test run the way it ends every test run. A second signal ends the test run at once: the test that is running is not finished and not counted, and the result is not printed. The receipt is written in both cases.
+    After the first signal, PHPUnit lets the test that is running finish and then ends the test run the way it ends every test run, except that code coverage reports and the baseline are not generated. A second signal ends the test run at once: the test that is running is not finished and not counted, and the result is not printed. The receipt is written in both cases.
+
+    PHPUnit handles the signal from the moment at which it is about to execute the tests, and only when the ``pcntl`` extension is available. A signal that is received earlier, for instance while a bootstrap script or the test suite is loaded, or without this extension, ends the PHP process at once. Nothing more is printed or written then, so there is no second part of the receipt, although a shell reports ``130`` for such a process as well.
 
 ``crashed``
 
@@ -1127,11 +1162,19 @@ How the test run ended
 
 ``not-started``
 
-    No test was run because the test run could not be started. This is the case when the :ref:`cache directory <appendixes.xml-configuration-file.phpunit.cacheDirectory>` cannot be created or cannot be written to, when a bootstrap script or a test file cannot be loaded, when the time limit configured with ``--timeout`` cannot be enforced, and when a code coverage report is requested and code coverage cannot be collected, for instance because no code coverage driver is available.
+    No test was run because the test run could not be started. This is the case when
 
-    The shell exit code of such a test run is the one of the reason for which it was not started (see :ref:`textui.exit-codes`).
+    - the :ref:`cache directory <appendixes.xml-configuration-file.phpunit.cacheDirectory>` cannot be created or cannot be written to
+    - a bootstrap script cannot be loaded
+    - the test suite cannot be built, for instance because a test file cannot be loaded or does not exist
+    - the file configured with ``--test-id-filter-file`` does not exist
+    - the time limit configured with ``--timeout`` cannot be enforced
+    - the test run had to be stopped before its first test was run, because the bootstrap script or the loading of the tests did not end after the time limit configured with ``--timeout`` was exceeded (see :ref:`textui.time-limit.test-run-that-does-not-end`)
+    - a code coverage report is requested and code coverage cannot be collected, for instance because no code coverage driver is available
 
-Only ``completed`` together with a number of tests run that is greater than zero means that the selected tests were run. A shell exit code of ``0`` does not: it is also the shell exit code of a test run in which every test was skipped and, when ``--do-not-fail-on-empty-test-suite`` is used, of a test run for which no test was selected.
+    The shell exit code of such a test run depends on the reason for which it was not started (see :ref:`textui.exit-codes`): it is ``2`` when the cache directory cannot be used or a bootstrap script cannot be loaded, for instance, and ``124`` when the test run had to be stopped after its time limit was exceeded. A test run that is not started because code coverage cannot be collected has the shell exit code that follows from the test runner warning that reports this.
+
+Only ``completed`` together with a number of tests run that is greater than zero means that the selected tests were run. A test that was skipped is counted as a test that was run. A shell exit code of ``0`` does not: it is also the shell exit code of a test run in which every test was skipped and, when ``--do-not-fail-on-empty-test-suite`` is used, of a test run for which no test was selected.
 
 
 .. _textui.receipt.issues:
@@ -1139,7 +1182,7 @@ Only ``completed`` together with a number of tests run that is greater than zero
 Numbers of issues
 -----------------
 
-The numbers of issues are recorded twice: once for the issues that were triggered by tests and once for the issues that were triggered by the test runner. The latter are the issues that PHPUnit reports about the test run itself, for instance a warning about the configuration, as well as the issues that were triggered while no test was running, for instance in a bootstrap script or in a data provider.
+The numbers of issues are recorded twice: once for the issues that were triggered by tests and once for the issues that were triggered by the test runner. The latter are the issues that PHPUnit reports about the test run itself, for instance a warning about the configuration, as well as the issues that were triggered while the tests were loaded and no test was running, for instance by code of a test file that is not part of a test class. An issue that is triggered in a data provider is counted as an issue that was triggered by the tests that use the data provider. An issue that is triggered in a bootstrap script is not counted: it is triggered before PHPUnit starts to collect issues.
 
 This distinction is not available from the shell exit code. When ``--fail-on-warning`` and ``--fail-on-phpunit-warning`` are in effect, for instance, the shell exit code is ``1`` both when a test triggered a warning and when PHPUnit warned about the configuration.
 
@@ -1147,6 +1190,8 @@ For each origin, these issues are counted:
 
 - errors, deprecations, notices, and warnings; the deprecations, notices, and warnings that are triggered by PHP itself are included
 - the errors, deprecations, notices, and warnings that are reported by PHPUnit
+
+The numbers are those of the summary that the default output prints. An error, a deprecation, a notice, or a warning that is triggered in the same place more than once is counted once. For the errors, deprecations, notices, and warnings that are reported by PHPUnit and that were triggered by tests, the tests that triggered at least one of them are counted.
 
 The numbers are taken from the result that the shell exit code is calculated from, so the receipt and the shell exit code cannot disagree about what happened.
 
@@ -1195,7 +1240,9 @@ The first part of the receipt is the ``phpunit:invocation`` element in the ``inf
 
 The node for the test run has the id ``0`` and the name ``PHPUnit``. It is started right after the ``infrastructure`` element and it is the parent of the nodes for the outermost test suites. The ids of the nodes for test suites and tests are positive integers.
 
-The ``phpunit:phar`` and ``phpunit:configurationFile`` elements are only present when PHPUnit is run from a PHAR and when an XML configuration file is used, respectively. There is one ``phpunit:argument`` element for each argument, one ``phpunit:bootstrap`` element for each bootstrap script, and one ``phpunit:extension`` element for the bootstrap class of each extension.
+The ``phpunit:phar`` and ``phpunit:configurationFile`` elements are only present when PHPUnit is run from a PHAR and when an XML configuration file is used, respectively. Their ``sha256`` attribute is left out when the checksum of the file cannot be calculated. There is one ``phpunit:argument`` element for each argument, one ``phpunit:bootstrap`` element for each bootstrap script, and one ``phpunit:extension`` element for the bootstrap class of each extension.
+
+The ``phpunit:randomSeed`` element is the random seed of the test run (see :ref:`textui.random-numbers`). It is always written. When no seed is configured, it is derived from the current time. PHPUnit only seeds random number generators with it when the runtime information shows the seed. The examples of :ref:`properties <property-based-testing>` are generated from it either way.
 
 The ``phpunit:outcome`` element of a test run that was stopped has a ``stoppedBy`` attribute, for instance ``stoppedBy="failure"``. The ``duration`` attribute is the time it took to run the tests, in seconds. It does not include the time it took to load the bootstrap script and the test suite or to generate code coverage reports, which is why it is smaller than the difference between the two times of the receipt.
 
@@ -1243,7 +1290,7 @@ The logfile of a test run that PHPUnit does not start, for instance because a bo
      </attachments>
     </e:finished>
 
-The ``phpunit:reason`` element is only present for a test run that was not started or that did not reach its end. A test run that was interrupted by a single signal reached its end and has no ``phpunit:reason`` element. The reason is the message that is printed, and that is an observation in the result of the test run in JSON format (see :ref:`textui.json`).
+The ``phpunit:reason`` element is only present for a test run that was not started or that did not reach its end. A test run that was interrupted by a single signal reached its end and has no ``phpunit:reason`` element. The reason is the message that is printed, and that is an observation in the result of the test run in JSON format (see :ref:`textui.json`). For a test run during which an error occurred inside PHPUnit, the reason is ``An error occurred inside PHPUnit:`` followed by the message of that error, without the location and the stack trace that are printed.
 
 Only a logfile that PHPUnit did not get to complete, for instance because the process was killed with ``SIGKILL``, ends after its last event, without the ``phpunit:outcome`` element. Such a logfile is not a well-formed XML document, because its root element is not closed.
 
@@ -1259,7 +1306,7 @@ Both parts of the receipt are printed as the last record of the compact output (
 
 .. parsed-literal::
 
-    FAILURES (12 tests, 30 assertions, 2 deprecations, 1 PHPUnit warning, 1 skipped, 1 risky)
+    OK (12 tests, 30 assertions, 2 deprecations, 1 PHPUnit warning, 1 skipped, 1 risky)
 
     --- RECEIPT
     PHAR: tools/phpunit (SHA-256: ...)
@@ -1321,7 +1368,7 @@ A test run that PHPUnit does not start prints the record as well. The reason for
     Runtime:       PHP 8.5.5
 
     --- NOT STARTED
-      Cache directory ".phpunit.cache" cannot be written to
+      Cache directory "/path/to/project/.phpunit.cache" cannot be written to
 
     --- RECEIPT
     Arguments: --compact
@@ -1333,7 +1380,9 @@ A test run that PHPUnit does not start prints the record as well. The reason for
     Shell exit code: 2
     Tests: 0 run, 0 assertions
 
-This is all that is printed for such a test run: there is no summary line. ``--details-limit`` limits the reason as it limits every other message (see :ref:`textui.output.alternative-formats.details-limit`).
+This is all that is printed for such a test run: there is no summary line. ``--details-limit`` limits the reason as it limits every other message (see :ref:`textui.output.alternative-formats.details-limit`). A path that is part of the reason is printed as it was configured: a path from the XML configuration file is absolute, a path that was passed on the command-line is printed as it was passed.
+
+There is one exception. A test run that is not started because a code coverage report is requested and code coverage cannot be collected has no ``NOT STARTED`` record. PHPUnit reports the reason as a test runner warning in this case, so the output is that of a test run for which no test was run: ``No tests executed!`` is followed by a ``PHPUNIT TEST RUNNER WARNING`` record with the reason and by the receipt of the test run, which has the status ``not-started``.
 
 A test run that does not reach its end for another reason does not print the record (see :ref:`textui.receipt.limitations`).
 
@@ -1361,7 +1410,7 @@ The receipt is not a signature
 A test run that does not reach its end does not always have a complete receipt
     When the PHP process ends while a bootstrap script, an extension, or the test suite is loaded, while tests are executed, or while the result of the test run is reported, because of ``exit()`` or of an error that ends the process, the compact output and the result of the test run in JSON format have a complete receipt with the status ``ended-prematurely``. This includes an error that ends the process after the tests have been executed, for instance because writing a code coverage report exhausts the memory limit: the numbers of tests of such a receipt are complete, but the reports that were asked for may be missing. PHPUnit sets memory aside when a test run starts, so that it can write the receipt after the memory limit was exhausted. An error that occurs inside PHPUnit and a second interrupt signal do not keep the compact output and the result of the test run in JSON format from having a complete receipt either: its status is then ``crashed`` or ``interrupted``. The Open Test Reporting XML logfile is completed in all of these cases as well (see :ref:`textui.receipt.otr`).
 
-    What remains are the cases in which PHPUnit does not get to write anything. ``SIGKILL`` ends the process before the second part is written, as does an error that occurs inside PHPUnit before it knows what is run or while it writes the receipt. The Open Test Reporting XML logfile then ends after its last event. When the CLI options or the XML configuration file are invalid, PHPUnit exits before the logfile is opened. A tool therefore has to make sure that it does not read the logfile of an earlier test run, for instance by deleting it before it runs PHPUnit.
+    What remains are the cases in which PHPUnit does not get to write anything. ``SIGKILL`` ends the process before the second part is written, as does an interrupt signal (``SIGINT``) that PHPUnit does not handle (see :ref:`textui.receipt.status`) and an error that occurs inside PHPUnit before it knows what is run or while it writes the receipt. The Open Test Reporting XML logfile then ends after its last event. When the CLI options or the XML configuration file are invalid, PHPUnit exits before the logfile is opened. A tool therefore has to make sure that it does not read the logfile of an earlier test run, for instance by deleting it before it runs PHPUnit.
 
 Commands that do not run tests leave a logfile without the second part
     When ``--log-otr`` is combined with an option that makes PHPUnit do something other than running tests, for instance ``--list-tests``, the logfile has the first part of the receipt only.
@@ -1393,8 +1442,8 @@ PHPUnit can write the result of a test run as such a document in JSON format:
 
 The document has these properties:
 
-- It is a single line. A consumer that reads it from a stream that also carries other output, for instance text that a bootstrap script prints, finds it as the last line.
-- It is the last thing that PHPUnit writes, after the shell exit code is known. Its presence shows that the test run reached its end.
+- It is a single line. A consumer that reads it from a stream that also carries other output, for instance text that a bootstrap script prints, finds it as the last line, provided that the other output ends with a line break: PHPUnit does not print a line break in front of the document.
+- It is the last thing that PHPUnit writes, after the shell exit code is known. Its presence does not by itself show that the test run reached its end: the document is also written for a test run that was not started and, where PHPUnit gets to write it, for a test run that did not reach its end. ``outcome.status`` tells these apart.
 - Tests that passed are counted and not listed. The size of the document therefore does not depend on the size of the test suite when nothing went wrong.
 - Everything that is not a test that simply passed is listed as an observation of its own. Nothing is reduced to the most severe outcome: a test that was skipped and whose ``tearDown()`` method then raised an exception has two observations.
 - What is observed in the same way for more than one test, for instance the same failure for each data set of a data provider or the same exception in ``setUp()`` for each test of a test class, is listed once, together with these tests (see :ref:`textui.json.observations.more-than-one-test`). The size of the document therefore does not depend on the number of tests that one problem affects.
@@ -1459,7 +1508,7 @@ What was run and how the test run ended
 
 ``tests``
 
-    ``selected`` is the number of tests that were selected to be run, after filters were applied. ``run``, ``failed``, ``errored``, ``skipped``, ``incomplete``, ``risky``, and ``assertions`` are the numbers of the receipt. ``passed`` is the number of tests that passed; a test that passed can have triggered an issue or be considered risky.
+    ``selected`` is the number of tests that were selected to be run, after filters were applied. It is known when the execution of the tests starts and is therefore ``0`` for a test run that was not started and for a test run that did not get that far. ``run``, ``failed``, ``errored``, ``skipped``, ``incomplete``, ``risky``, and ``assertions`` are the numbers of the receipt. ``passed`` is the number of tests that passed; a test that passed can have triggered an issue or be considered risky.
 
 A shell exit code of ``0`` does not show that the selected tests were run and passed: it is also the shell exit code of a test run in which every test was skipped. This does:
 
@@ -1495,7 +1544,7 @@ These keys are present when they apply:
 
 ``hookMethod``
 
-    The hook method, such as ``setUp()`` or a method with the ``#[Before]`` attribute, that raised the throwable, in the form ``Class::method``. The class is the one that declares the method. This is not the test class when the test class inherits the method.
+    The hook method, such as ``setUp()`` or a method with the ``#[Before]`` attribute, that raised the throwable, in the form ``Class::method``. The class is the one that declares the method. This is not the test class when the test class inherits the method. It is only present for an error or a failure of a hook method: a test that is skipped or marked incomplete in a hook method has the ``phase`` of that hook method, but no ``hookMethod``.
 
 ``test``
 
@@ -1530,7 +1579,9 @@ These keys are present when they apply:
 
 ``count``, ``tests``, ``triggers``
 
-    For an issue that was triggered by tests: how often it was triggered, the identifiers of the tests that triggered it, and for a deprecation by which code it was triggered (``self``, ``direct``, ``indirect``, or ``unknown``; see :ref:`error-handling`). The same issue, that is the same message triggered at the same location, is listed once.
+    For an issue that was triggered by tests: how often it was triggered, the identifiers of the tests that triggered it, and for a deprecation by which code it was triggered (``self``, ``direct``, ``indirect``, or ``unknown``; see :ref:`error-handling`). The same issue, that is the same message triggered at the same location, is listed once. ``triggers`` is a list, for instance ``["self"]``.
+
+    An issue with ``origin`` ``test-runner`` has neither ``count`` nor ``tests``, and it is listed each time it is triggered. A deprecation with this origin has ``triggers``.
 
     For an observation that has ``test``, ``count`` and ``tests`` are present when the observation stands for more than one observation: how many, and the identifiers of the tests they were made for (see :ref:`textui.json.observations.more-than-one-test`).
 
@@ -1643,7 +1694,7 @@ The phase tells a test that rejected the behaviour of the code under test apart 
 
 ``phase`` is left out when it is not known, for instance for a test that is skipped because a test it depends on failed, or for the error that is reported when the child process of a test that is run in isolation did not return a result.
 
-For an observation with ``origin`` ``test-runner`` and ``kind`` ``error``, ``phase`` is ``bootstrap`` when a bootstrap script could not be loaded and ``test-suite-loading`` when a test file does not exist or cannot be loaded. The ``status`` of the test run is then ``not-started``. A test run that is not started for another reason, for instance because the :ref:`cache directory <appendixes.xml-configuration-file.phpunit.cacheDirectory>` cannot be created or cannot be written to, has this ``status`` as well, and its observation does not have a ``phase``.
+For an observation with ``origin`` ``test-runner`` and ``kind`` ``error``, ``phase`` is ``bootstrap`` when a bootstrap script could not be loaded and ``test-suite-loading`` when a test file does not exist or cannot be loaded. The ``status`` of the test run is then ``not-started``. A test run that is not started for another reason, for instance because the :ref:`cache directory <appendixes.xml-configuration-file.phpunit.cacheDirectory>` cannot be created or cannot be written to, has this ``status`` as well, and its observation does not have a ``phase``. There is one exception: a test run that is not started because a code coverage report is requested and code coverage cannot be collected has no observation of the kind ``error``. The reason is then an observation of the kind ``phpunit-warning``.
 
 For an observation with ``origin`` ``test-runner`` and ``kind`` ``premature-end``, ``phase`` is ``bootstrap`` when the PHP process ended while a bootstrap script was loaded and ``test-suite-loading`` when it ended while the test suite was loaded, which is when test files are loaded and data providers are called. ``phase`` is left out when the PHP process ended while extensions were loaded, while tests were executed and no test was running, or while the result of the test run was reported.
 
@@ -1803,10 +1854,10 @@ Code that runs after the document was written can change the shell exit code
     A shutdown function that is registered by a bootstrap script or by a test runs after PHPUnit wrote the document and can end the process with a shell exit code of its own. ``outcome.shellExitCode`` is the shell exit code that PHPUnit calculated. A consumer that compares it with the shell exit code of the process notices that something happened after the test run ended.
 
 Invalid options and an invalid XML configuration file are reported as text
-    When the CLI options or the XML configuration file are invalid, PHPUnit exits before it knows that the document was requested. It then prints a message and does not write the document, also when ``--json`` is used. The same is true for commands that do not run tests, for instance ``--list-tests``.
+    When the CLI options or the XML configuration file are invalid, PHPUnit exits before it knows that the document was requested. It then prints a message and does not write the document, also when ``--json`` is used. The same is true for commands that do not run tests, for instance ``--list-tests``, and when PHPUnit prints its help because neither a test suite is configured nor a test is passed as an argument. A file that is the target of ``--log-json`` is emptied by such a command nevertheless.
 
 Standard output is shared
-    ``--json`` replaces the output of PHPUnit. It cannot keep a bootstrap script, an extension, or code that runs after the test run from writing to standard output. Because the document is a single line that is written last, such output is in front of the document and does not damage it; output of a shutdown function is after it. A consumer that needs to be sure uses ``--log-json`` with a file.
+    ``--json`` replaces the output of PHPUnit. It cannot keep a bootstrap script, an extension, or code that runs after the test run from writing to standard output. Because the document is a single line that is written last, such output is in front of the document and does not damage it, although it shares a line with the document when it does not end with a line break; output of a shutdown function is after it. A consumer that needs to be sure uses ``--log-json`` with a file.
 
 The document is not a signature
     The document is written by the process that runs the test code, into a file or a stream that the test code can write to as well. It makes a result checkable; it does not make it tamper-proof.

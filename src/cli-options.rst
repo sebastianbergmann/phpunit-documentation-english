@@ -53,7 +53,7 @@ Configuration
    Validates the XML configuration file against the XML schema definition for the current PHPUnit version and then exits. Validation errors are reported with the line numbers on which they occur.
 
 ``--show-effective-configuration``
-   Shows the configuration that results from PHPUnit's built-in defaults, the XML configuration file, and the CLI options and arguments, and then exits. No code from the configuration is executed: the bootstrap script is not included, the PHP settings configured using the ``<php>`` element are not applied, and neither extensions nor test files are loaded. The output begins with what a test run with this configuration executes and where it writes to. See :ref:`appendixes.configuration.show-effective-configuration`.
+   Shows the configuration that results from PHPUnit's built-in defaults, the XML configuration file, and the CLI options and arguments, and then exits. No code from the configuration is executed: the bootstrap script is not included, the PHP settings configured using the ``<php>`` element or the ``-d`` option are not applied, and neither extensions nor test files are loaded. The first two sections of the output list what a test run with this configuration executes and where it writes to. See :ref:`appendixes.configuration.show-effective-configuration`.
 
 ``--generate-baseline <file>``
    Generates a baseline file that records currently existing issues such as deprecations and warnings. This baseline can later be used to suppress known issues so that only new issues are reported.
@@ -170,13 +170,13 @@ Execution
    Sets the timeout in seconds for tests that have no declared size. This is used in conjunction with ``--enforce-time-limit``.
 
 ``--timeout <sec>``
-   Stops the test run after the specified number of seconds of wall-clock time for the entire run, including bootstrapping and loading the test suite. When the limit is exceeded, no further tests are started, the logs are written, the result is printed, and PHPUnit exits with exit code ``124``. The process of a test that runs in a separate process, or of a PHPT test, that is running when the limit is exceeded is terminated. The test, before-first-test method, after-last-test method, or data provider that is running in the test runner's process when the limit is exceeded is aborted. This requires the ``pcntl`` extension: when the time limit cannot be enforced because this extension is not available, as is the case on Windows, PHPUnit does not start the test run and exits with an error message and exit code ``2``. An aborted test is reported as an error. A test run that does not end by itself after the limit was exceeded is stopped. See :ref:`textui.time-limit`.
+   Stops the test run after the specified number of seconds of wall-clock time for the entire run, including bootstrapping and loading the test suite. When the limit is exceeded, no further tests are started, the logs are written, the result is printed, and PHPUnit exits with exit code ``124``. The process of a test that runs in a separate process, or of a PHPT test, that is running when the limit is exceeded is terminated. The test, before-first-test method, after-last-test method, data provider, or ``SKIPIF`` section of a PHPT test that is running in the test runner's process when the limit is exceeded is aborted. This requires the ``pcntl`` extension: when the time limit cannot be enforced because this extension is not available, as is the case on Windows, PHPUnit does not start the test run and exits with an error message and exit code ``2``. An aborted test is reported as an error. A test run that does not end by itself after the limit was exceeded is stopped. See :ref:`textui.time-limit`.
 
 ``--do-not-report-useless-tests``
    Suppresses reporting of useless tests. A test is considered useless if it does not perform any assertions.
 
 ``--stop-on-defect[=<n>]``
-   Stops test execution after the first (or n-th) error, failure, warning, or risky test. This is a shorthand for enabling all specific stop-on options. When used without a value, execution stops after the first defect. When a threshold ``n`` is specified, execution stops after ``n`` defects have been encountered.
+   Stops test execution after the first (or n-th) error, failure, warning, or risky test. Deprecations, notices, incomplete tests, and skipped tests do not count as defects for this option. When used without a value, execution stops after the first defect. When a threshold ``n`` is specified, execution stops after ``n`` defects have been encountered.
 
 ``--stop-on-error[=<n>]``
    Stops test execution after the first (or n-th) test that results in an error.
@@ -341,7 +341,7 @@ Execution
    Alias for ``--order-by random``.
 
 ``--random-seed <N>``
-   Seeds PHP's random number generators, for instance the one that ``mt_rand()`` uses, with ``N``, uses ``N`` as the seed when tests are run in random order, and generates the examples of :ref:`properties <property-based-testing>` from ``N``. Using the same seed produces the same random numbers in a test, the same test order, and the same examples, which is useful for reproducing failures. ``N`` has to be a positive integer. See :ref:`textui.random-numbers` and :ref:`property-based-testing.reproducing-failures.random-seed`.
+   Seeds PHP's random number generators, for instance the one that ``mt_rand()`` uses, with ``N``, uses ``N`` as the seed when tests are run in random order, and generates the examples of :ref:`properties <property-based-testing>` from ``N``. Using the same seed produces the same random numbers in a test, the same test order, and the same examples, which is useful for reproducing failures. ``N`` has to be a positive integer: PHPUnit warns about any other value and ignores the option. See :ref:`textui.random-numbers` and :ref:`property-based-testing.reproducing-failures.random-seed`.
 
 ``--random-seed-from-git-commit``
    Uses a seed that is derived from the Git commit that is checked out in the working directory, so that all test runs of the same commit use the same seed. The seed is used like the one of ``--random-seed``, which takes precedence when both options are used. PHPUnit emits a test runner warning and ignores this option when the commit cannot be determined. See :ref:`property-based-testing.reproducing-failures.random-seed`.
@@ -429,7 +429,7 @@ Reporting
    backward compatibility and rather the expected behaviour of this CLI option.
 
 ``--triggering-tests-limit <n>``
-   Groups the tests that triggered an issue and limits the list printed for each issue to ``n`` entries (default: ``0``). This affects the details for deprecations, notices, warnings, and errors triggered by tests that are displayed using the ``--display-*`` options. Data sets of the same test method are listed as a single entry and, when there are still more test methods than ``n``, test methods are grouped by test class. Entries and issues are sorted by how often they were triggered. When ``0`` is used, all tests that triggered an issue are listed individually. See :ref:`error-handling.triggering-tests-limit` for details.
+   Groups the tests that triggered an issue and limits the list printed for each issue to ``n`` entries (default: ``0``). This affects the details for deprecations, notices, warnings, and errors triggered by tests that are displayed using the ``--display-*`` options. Data sets of the same test method are listed as a single entry and, when there are still more test methods than ``n``, test methods are grouped by test class. Entries and issues are sorted by how often they were triggered. When ``0`` is used, all tests that triggered an issue are listed individually. ``n`` has to be a non-negative integer: PHPUnit exits with an error message for any other value. See :ref:`error-handling.triggering-tests-limit` for details.
 
 ``--display-property-statistics``
    Displays statistics of the examples of :ref:`properties <property-based-testing>`: how many examples each property was checked with, how many examples were rejected, how the examples were classified, and which values were observed. This overrides the corresponding XML configuration setting. See :ref:`property-based-testing.knowing-what-was-tested`.
@@ -441,7 +441,7 @@ Reporting
    Replaces the default progress and result output with a compact format that omits the progress section, the ``Time: ..., Memory: ...`` line, and color codes. By default only errors, failures, risky tests, and the errors and warnings reported by PHPUnit itself are shown in detail; the ``--display-*`` options can be used to include additional issues, which are otherwise only counted in the summary line. The last record of the compact output is the receipt of the test run, which records what was run, how the run ended, and how long it took to run the tests (see :ref:`textui.receipt`). Compact output can also be activated by setting the ``PHPUNIT_COMPACT_OUTPUT`` environment variable to ``1``. See :ref:`textui.output.alternative-formats.compact` for details.
 
 ``--json``
-   Replaces all output of PHPUnit, including the runtime information, with the result of the test run as a single JSON document on a single line that is written to standard output (see :ref:`textui.json`). This is intended for programs that run PHPUnit and read the result. Cannot be combined with ``--compact``, ``--teamcity``, ``--testdox``, ``--testdox-summary``, ``--debug``, ``--no-output``, ``--no-progress``, ``--no-results``, or ``--stderr``. To write the document to a file instead, use ``--log-json`` (see :ref:`appendixes.cli-options.logging`).
+   Replaces all output of PHPUnit, including the runtime information, with the result of the test run as a single JSON document on a single line that is written to standard output (see :ref:`textui.json`). This is intended for programs that run PHPUnit and read the result. Cannot be combined with ``--compact``, ``--teamcity``, ``--testdox``, ``--testdox-summary``, ``--debug``, ``--no-output``, ``--no-progress``, ``--no-results``, or ``--stderr``: PHPUnit warns when it is, and the warning is listed in the document. To write the document to a file instead, use ``--log-json`` (see :ref:`appendixes.cli-options.logging`).
 
 ``--details-limit <n>``
    Limits each message, each stack trace, and the output of each test that the compact output (``--compact``) prints, and each message, diff, and stack trace of the result of the test run in JSON format that is the output of ``--json``, to ``n`` characters. What was cut is marked: by a line that reads ``[truncated by --details-limit: ...]`` in the compact output and by the ``truncated`` key of an observation in the JSON document. A logfile that is written using ``--log-json`` is not limited, and neither is the default output. ``n`` has to be a positive integer: PHPUnit warns about any other value and ignores the option. See :ref:`textui.output.alternative-formats.details-limit` for details.
@@ -542,7 +542,7 @@ Code Coverage
    When generating a text coverage report, includes files that have no coverage at all. By default, completely uncovered files are omitted from the text report.
 
 ``--coverage-xml <dir>``
-   Writes the code coverage report in XML format to the specified directory. This generates one XML file per source file along with an index file. For each line of code that was executed, this report records the tests that executed it as well as how often each of them executed it (see :ref:`appendixes.xml-configuration-file.coverage.report.xml`).
+   Writes the code coverage report in XML format to the specified directory. This generates one XML file per source file along with an index file. For each line of code that was executed, this report records the tests that executed it as well as how often each of them executed it. Branch and path coverage are included when this data was collected (see :ref:`appendixes.xml-configuration-file.coverage.report.xml`).
 
 ``--exclude-source-from-xml-coverage``
    Excludes the ``<source>`` element from the XML coverage report. This reduces the size of the generated XML files by omitting source code.

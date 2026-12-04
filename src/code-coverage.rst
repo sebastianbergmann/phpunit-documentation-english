@@ -325,6 +325,77 @@ all code of the ``Foo`` class, all code of the ``Bar::foo()`` method, and the si
 line of code with the ``exit;`` statement. The line with the ``print '*';`` statement
 is ignored using ``// @codeCoverageIgnoreStart`` and ``// @codeCoverageIgnoreEnd``.
 
+.. _code-coverage.executable-lines:
+
+Executable Lines
+================
+
+Line coverage relates the lines that were executed to the lines that are executable. Which lines
+of a file are executable is determined in one of two ways:
+
+- From the syntax of the file. The syntax only allows for an approximation of the lines that PHP
+  attributes code to when it compiles the file. All lines of a statement that spans multiple lines
+  are counted as executable, and they share their status: all of them are reported as covered
+  when one of them was executed.
+
+- From the bytecode that PHP compiles the file to. The bytecode states the lines that PHP
+  attributes code to. Lines that PHP attributes no code to, such as the continuation lines of a
+  function call that spans multiple lines, are not counted as executable.
+
+Consider this statement, for instance:
+
+.. code-block:: php
+
+    return sprintf(
+        '%d',
+        $value,
+    );
+
+All four lines are counted as executable when the executable lines are determined from the
+syntax. When they are determined from the bytecode, a line such as the one with the closing
+parenthesis, which PHP attributes no code to, is not counted as executable.
+
+The executable lines are determined from the bytecode when all of the following conditions are
+met, and from the syntax otherwise:
+
+- PHP 8.6 or later is used
+- OPcache is enabled for the process that collects code coverage (``opcache.enable=1`` and ``opcache.enable_cli=1``)
+- OPcache compiles the code without optimizations (``opcache.optimization_level=0``)
+- OPcache does not skip recently modified files (``opcache.file_update_protection=0``)
+
+Only then is the code that is executed compiled the same way as the code that is analysed:
+
+.. parsed-literal::
+
+    $ php -d opcache.enable_cli=1 -d opcache.optimization_level=0 -d opcache.file_update_protection=0 ./tools/phpunit --coverage-html build/coverage
+
+The bytecode is compiled, but not executed, by a separate PHP process that is started without a
+configuration file. The result therefore does not depend on how the process that collects code
+coverage is configured, or on which classes it has already loaded. A file that cannot be
+compiled is analysed based on its syntax.
+
+The executable lines that are determined from the bytecode are cached separately from those that
+are determined from the syntax, and separately for each version of PHP. The
+``--warm-coverage-cache`` CLI option caches the latter. The former are cached by the first test
+run that needs them.
+
+A line of a statement that is not executable according to the bytecode is not counted as an
+executable line. The code coverage reports in HTML format and in JSONL format treat it as a line
+of its statement nevertheless, when all executable lines of that statement were executed by the
+same tests or when none of them was executed: the report in HTML format shows such a line in the
+color of the executable lines of its statement, and the report in JSONL format does not
+interrupt the ranges of lines that it reports at such a line.
+
+When the executable lines are determined from the syntax, PHP does not always execute the code on
+every line of a statement that spans multiple lines. The following lines are therefore, with few
+exceptions, not reported as covered when they were not executed, even when another line of their
+statement was:
+
+- The line of the right operand of a ``&&`` (or ``and``) and of a ``||`` (or ``or``) that spans
+  multiple lines: this operand is not evaluated when the left operand already determines the result
+- The lines of a method call or property fetch after ``?->`` that starts on a line of its own:
+  the method is not called, and the property is not fetched, when the object is ``null``
+
 .. _code-coverage.html-report:
 
 The Code Coverage Report in HTML Format
@@ -349,6 +420,40 @@ Both views are rendered by default. The ``--without-class-view`` and ``--without
 CLI options, as well as the ``classView`` and ``fileView`` attributes of the ``<html>`` element
 in the XML configuration file, can be used to render only one of them. The two views cannot both
 be disabled.
+
+A directory that contains nothing but another directory, or nothing but a single file, is listed
+together with what it contains, for instance as ``Report/Html/Renderer``, so that not every level
+has to be opened on its own. The same applies to a namespace that contains nothing but another
+namespace.
+
+
+.. _code-coverage.html-report.source-code:
+
+The Source Code of a File
+-------------------------
+
+The page for a file shows, next to each line that is covered, how many tests cover it. When the
+code coverage driver collects hit counts, which neither Xdebug nor PCOV does (see
+:ref:`appendixes.xml-configuration-file.coverage.driver`), the page shows how often the line was
+executed instead. Numbers of 1000 and more are abbreviated, for instance as ``1.23k``. The exact
+number is shown in the popover that lists the tests that cover the line.
+
+When branch coverage data was collected, the page for a file has a view for branch coverage. Next
+to a line that a branch with more than one successor ends on, for instance the line of the
+condition of an ``if`` statement, this view shows which of the edges out of that branch were
+taken. Where these edges lead to is listed in the popover of the line, together with the tests
+that cover the line, and in the ``Leads to`` column of the ``Branches`` section of the page.
+
+The page for a file has two means of navigation in the source code:
+
+- The ``n`` and ``p`` keys, and two buttons, jump to the next and to the previous piece of code
+  that is not covered. Consecutive lines that are not covered are one such piece of code. In the
+  views for branch coverage and path coverage, lines that are only partially covered are included.
+
+- The ``l`` key, and the ``Go to line`` button, open a dialog that asks for the number of a line.
+  That line is scrolled into view and highlighted, and the URL of the page then links to it.
+
+This navigation happens in the browser and therefore requires JavaScript.
 
 
 .. _code-coverage.html-report.test-size-filter:

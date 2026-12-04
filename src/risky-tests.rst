@@ -138,6 +138,9 @@ longer than 1 second to run. This timeout is configurable via the
 
 These time limits apply to individual tests. To limit the wall-clock time of the
 entire test run, use the ``--timeout`` option (see :ref:`textui.time-limit`).
+When both are used and the time limit for the test run is exceeded before the time
+limit of the test that is running, that test is aborted and reported as an error,
+not as a risky test.
 
 
 .. _risky-tests.global-state-manipulation:

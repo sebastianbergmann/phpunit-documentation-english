@@ -80,8 +80,8 @@ when PHPUnit is invoked with ``--help``, ``--version``, ``--atleast-version``,
 The ``--show-effective-configuration`` option
 (see :ref:`appendixes.configuration.show-effective-configuration`) can therefore be used to
 inspect which bootstrap scripts, extensions, test files, and targets for output a configuration
-names before any of it is used. Its output begins with two sections, ``Executes`` and ``Writes``,
-that list these and that mark each path that is not inside the working directory.
+names before any of it is used. The first two sections of its output, ``Executes`` and
+``Writes``, list these and mark each path that is not inside the working directory.
 
 
 .. _appendixes.capability-statement.processes:
@@ -100,9 +100,20 @@ The PHP binary
    :ref:`worker process <parallel-test-execution.workers>` of a test run that is requested
    with ``--parallel``, including the workers that replace others. Before the first of these
    processes is started, the PHP binary is started to find out which settings and extensions
-   have to be passed on to them. When code coverage is collected with PHP 8.6 or later, the
-   PHP binary is also started to have OPcache compile, but not execute, the files that are
-   analysed for code coverage.
+   have to be passed on to them. When code coverage is collected and the executable lines of
+   the files that are analysed for code coverage are determined from their bytecode
+   (see :ref:`code-coverage.executable-lines`), the PHP binary is also started to have OPcache
+   compile, but not execute, these files. When a time limit for the test run is configured
+   using ``--timeout``, the PHP binary is also started, on systems other than Windows, to watch
+   over the test runner (see :ref:`textui.time-limit.test-run-that-does-not-end`). This
+   process does not execute code from the sources listed above. When the time limit was
+   exceeded and the test runner does not react, it terminates the processes that the test
+   runner started, the processes started by those, and, as a last resort, the test runner.
+
+``ps``
+   The process that watches over the test runner when ``--timeout`` is used invokes ``ps`` to
+   find the processes that the test runner started, on systems that do not have the ``/proc``
+   file system, when the time limit was exceeded and the test runner did not react.
 
 ``git``
    Git is invoked to read the remote, branch, commit, and status of the working directory when
@@ -260,12 +271,6 @@ PHPT tests and code coverage
    for the time that this test is run. The name of this directory is ``phpunit-phpt-`` followed
    by a random string, and only the current user can access it. PHPUnit writes two files to
    this directory and deletes them, and the directory, when the test has finished.
-
-Static analysis for code coverage
-   When the PHP binary is started to compile the files that are analysed for code coverage,
-   the list of these files is passed to it through a file in the operating system's directory
-   for temporary files. The name of this file starts with ``php-code-coverage-bytecode-``.
-   It is deleted when that process has finished.
 
 Anonymous temporary files
    PHPUnit also uses temporary files that have no name it could pass on, for instance to

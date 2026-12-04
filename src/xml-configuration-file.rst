@@ -59,6 +59,10 @@ A cache directory that is configured has to be usable. When the directory cannot
 
 .. code-block:: text
 
+    Cache directory "/path/to/project/.phpunit.cache" cannot be created
+
+.. code-block:: text
+
     Cache directory "/path/to/project/.phpunit.cache" cannot be written to
 
 The shell exit code is then ``2``. This is checked before the bootstrap script, the test runner extensions, and the tests are loaded, and it does not depend on whether the test run would write something to the directory. Whether PHPUnit can write to the directory is found out by creating a file in it, which is deleted again right away.
@@ -578,7 +582,7 @@ This attribute configures whether time limits should be enforced.
 The ``defaultTimeLimit`` Attribute
 ----------------------------------
 
-Possible values: integer (default: ``0``)
+Possible values: integer (default: ``1``)
 
 This attribute configures the default time limit (in seconds).
 
@@ -642,15 +646,6 @@ The ``reverseDefectList`` Attribute
 Possible values: ``true`` or ``false`` (default: ``false``)
 
 This attribute configures whether tests that are not successful should be printed in reverse order.
-
-.. _appendixes.xml-configuration-file.phpunit.registerMockObjectsFromTestArgumentsRecursively:
-
-The ``registerMockObjectsFromTestArgumentsRecursively`` Attribute
------------------------------------------------------------------
-
-Possible values: ``true`` or ``false`` (default: ``false``)
-
-This attribute configures whether arrays and object graphs that are passed from one test to another using the ``Depends*`` attributes should be recursively scanned for mock objects.
 
 .. _appendixes.xml-configuration-file.phpunit.executionOrder:
 
@@ -808,7 +803,7 @@ Possible values: integer (default: ``0``)
 
 This attribute configures the maximum number of entries that are listed for the tests that triggered an issue when details on deprecations, notices, warnings, or errors triggered by tests are printed. The tests are grouped by test method and, if needed, by test class before the limit is applied (see :ref:`error-handling.triggering-tests-limit`).
 
-When set to ``0`` (default) then all tests that triggered an issue are listed individually.
+When set to ``0`` (default) then all tests that triggered an issue are listed individually. A value that is not a non-negative integer has the same effect.
 
 .. _appendixes.xml-configuration-file.phpunit.displayPropertyStatistics:
 
@@ -826,11 +821,11 @@ This configuration can be enabled for a single run using the ``--display-propert
 The ``shortenArraysForExportThreshold`` Attribute
 -------------------------------------------------
 
-Possible values: integer (default: ``0``)
+Possible values: integer (default: ``10``)
 
 This attribute configures whether the export of arrays should be limited to a specified number of elements.
 
-When set to ``0`` (default) then the export of arrays is not limited.
+When set to ``0`` then the export of arrays is not limited.
 
 .. _appendixes.xml-configuration-file.phpunit.warnWhenPhpIsNotConfiguredForDevelopment:
 
@@ -1702,7 +1697,7 @@ The file to which the Crap4J XML report is written.
 The ``threshold`` Attribute
 +++++++++++++++++++++++++++
 
-Possible values: integer (default: ``50``)
+Possible values: integer (default: ``30``)
 
 
 .. _appendixes.xml-configuration-file.coverage.report.html:
@@ -1812,7 +1807,7 @@ The color used for the "danger" portion of coverage progress bars.
 The ``colorBreadcrumbs`` Attribute
 ++++++++++++++++++++++++++++++++++
 
-Possible values: string (default: ``var(--bs-gray-200)``)
+Possible values: string (default: ``#eef1f5``)
 
 The color used for the breadcrumb navigation in the HTML report.
 
@@ -1861,7 +1856,7 @@ The dark-mode variant of ``colorWarningBar``.
 The ``colorDangerDark`` Attribute
 +++++++++++++++++++++++++++++++++
 
-Possible values: string (default: ``#4a2a10``)
+Possible values: string (default: ``#371e09``)
 
 The dark-mode variant of ``colorDanger``.
 
@@ -1875,7 +1870,7 @@ The dark-mode variant of ``colorDangerBar``.
 The ``colorBreadcrumbsDark`` Attribute
 ++++++++++++++++++++++++++++++++++++++
 
-Possible values: string (default: ``var(--bs-gray-800)``)
+Possible values: string (default: ``#22272e``)
 
 The dark-mode variant of ``colorBreadcrumbs``.
 
@@ -2000,6 +1995,35 @@ nor PCOV does, and for a driver that does not, ``count`` is ``1`` for every line
 executed by the respective test. A :ref:`custom code coverage driver
 <appendixes.xml-configuration-file.coverage.driver>` that counts executions can report exact
 hit counts.
+
+The report includes branch and path coverage when this data was collected
+(see :ref:`code-coverage.metrics`):
+
+.. code-block:: xml
+
+    <totals>
+      <lines total="33" comments="0" code="33" executable="11" executed="8" percent="72.72"/>
+      <branches count="8" tested="6" percent="75.00"/>
+      <paths count="6" tested="2" percent="33.33"/>
+      <!-- ... -->
+    </totals>
+    <class name="Example\Calculator" start="4" executable="11" executed="8" crap="16.67" executableBranches="8" executedBranches="6" executablePaths="6" executedPaths="2">
+      <!-- ... -->
+    </class>
+
+- The ``branchCoverage`` attribute of the ``<build>`` element in ``index.xml`` tells whether
+  branch coverage data was collected.
+
+- The ``<totals>`` element of a file or directory has ``<branches>`` and ``<paths>`` elements
+  with ``count``, ``tested``, and ``percent`` attributes. These elements are left out for a file
+  or directory for which no branch coverage data is available. For a directory, their
+  ``filesWithoutData`` attribute tells for how many of its files no such data is available.
+
+- The ``<class>``, ``<trait>``, ``<method>``, and ``<function>`` elements have
+  ``executableBranches``, ``executedBranches``, ``executablePaths``, and ``executedPaths``
+  attributes when branch coverage data is available for them.
+
+The numbers of paths are ``0`` when branch coverage was collected without path coverage.
 
 The ``outputDirectory`` Attribute
 +++++++++++++++++++++++++++++++++
