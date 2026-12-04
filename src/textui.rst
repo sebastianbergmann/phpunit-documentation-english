@@ -568,7 +568,7 @@ The path of a file inside the working directory is printed relative to the worki
 
 A path that is part of a message or of the output of a test is not changed, and neither is the name of a PHPT test, which is the path of its file, in the header of a record.
 
-A record begins with a header line, ``---`` followed by the type of the record and, for most types, what the record is about. The lines of a record below its header are indented by two spaces; empty lines are left empty. These lines are, for the most part, text that the tests and the code under test produce: a message, the diff of a failed comparison, a stack trace, the output of a test. The only line below a header that is not indented is the notice that ``--details-limit`` prints where it left something out (see :ref:`textui.output.alternative-formats.details-limit`). Because they are indented, such text cannot be mistaken for something that PHPUnit prints in the first column: the header of a record, the summary line, or a line of the receipt of the test run. This is how a test that prints something that looks like a summary line and a receipt, and a failed comparison, whose diff has a line that begins with ``---``, are printed:
+A record begins with a header line, ``---`` followed by the type of the record and, for most types, what the record is about. The lines of a record below its header are indented by two spaces; empty lines are left empty. These lines are, for the most part, text that the tests and the code under test produce: a message, the diff of a failed comparison, a stack trace, the output of a test. Apart from the lines of the receipt of the test run, the only line below a header that is not indented is the notice that ``--details-limit`` prints where it left something out (see :ref:`textui.output.alternative-formats.details-limit`). Because they are indented, such text cannot be mistaken for something that PHPUnit prints in the first column: the header of a record, the summary line, or a line of the receipt of the test run. This is how a test that prints something that looks like a summary line and a receipt, and a failed comparison, whose diff has a line that begins with ``---``, are printed:
 
 .. parsed-literal::
 
@@ -594,7 +594,11 @@ A program that reads the compact output can therefore find the records by lookin
 
 This only holds for what PHPUnit prints. Code that writes to the standard output stream without PHPUnit noticing, for instance a test that uses ``fwrite(STDOUT, ...)`` or a shutdown function, can still write a line that begins in the first column.
 
-The summary line begins with ``OK`` when all tests pass, ``FAILURES`` when at least one test failed, and ``ERRORS`` when at least one test errored. When no test failed or errored but the test run was cut short, it does not begin with ``OK``, because the tests that were run until then say nothing about the tests that were not run. It then begins with ``STOPPED`` when a ``--stop-on-*`` option ended the test run (see :ref:`textui.stopping-early`), with ``INTERRUPTED`` when a signal did, and with ``TIME LIMIT EXCEEDED`` when the time limit for the test run was exceeded. The receipt of the test run names the option that stopped a test run (see :ref:`textui.receipt.compact`). The counts that follow include the number of tests run and assertions made as well as, when non-zero, the number of errors, failures, deprecations, PHPUnit deprecations, warnings, PHPUnit warnings, notices, PHPUnit notices, skipped tests, incomplete tests, and risky tests.
+What PHPUnit prints after the tests were run and that is not part of a record begins in the first column as well: the message that a code coverage report was generated, a code coverage report in text format that is printed to the standard output stream, and the message that a baseline was written. These are printed before the receipt of the test run.
+
+The summary line begins with ``ERRORS`` when at least one test errored or triggered a PHPUnit error, for instance because of an invalid data provider, with ``FAILURES`` when no test did but at least one test failed, and with ``OK`` otherwise. ``OK`` does not mean that the shell exit code is ``0``: the summary line also begins with ``OK`` when the test run is considered unsuccessful for another reason, for instance because of a risky test or a warning. The counts of the summary line and the shell exit code that the receipt of the test run records tell these cases apart. When no test failed or errored but the test run was cut short, it does not begin with ``OK``, because the tests that were run until then say nothing about the tests that were not run. It then begins with ``STOPPED`` when a ``--stop-on-*`` option ended the test run (see :ref:`textui.stopping-early`), with ``INTERRUPTED`` when a signal did, and with ``TIME LIMIT EXCEEDED`` when the time limit for the test run was exceeded. The receipt of the test run names the option that stopped a test run (see :ref:`textui.receipt.compact`). The counts that follow include the number of tests run and assertions made as well as, when non-zero, the number of errors, failures, deprecations, PHPUnit deprecations, warnings, PHPUnit warnings, notices, PHPUnit notices, skipped tests, incomplete tests, and risky tests.
+
+When no test was run, ``No tests executed!`` is printed instead of the summary line.
 
 Errors and failures are printed as soon as they occur, before the summary line. All other defects are listed after the summary line, in this order: errors, warnings, deprecations, and notices reported by PHPUnit itself, deprecations, warnings, notices, errors triggered by tests, risky tests, incomplete tests, skipped tests.
 
@@ -1251,7 +1255,7 @@ Both parts of the receipt are printed as the last record of the compact output (
 
 .. parsed-literal::
 
-    FAILURES (12 tests, 30 assertions, 2 deprecations, 1 PHPUnit warning, 1 skipped, 1 risky)
+    OK (12 tests, 30 assertions, 2 deprecations, 1 PHPUnit warning, 1 skipped, 1 risky)
 
     --- RECEIPT
     PHAR: tools/phpunit (SHA-256: ...)
