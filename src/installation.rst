@@ -460,55 +460,49 @@ information about the versions of PHPUnit's dependencies that are bundled in the
 
 .. code::
 
-    php phpunit-10.5.1.phar --manifest
-    phpunit/phpunit: 10.5.1
-    myclabs/deep-copy: 1.11.1
-    nikic/php-parser: v4.17.1
-    phar-io/manifest: 2.0.3
+    php tools/phpunit.phar --manifest
+    phpunit/phpunit: 10.5.67
+    myclabs/deep-copy: 1.14.0
+    nikic/php-parser: v5.9.0
+    phar-io/manifest: 2.0.4
     phar-io/version: 3.2.1
-    phpunit/php-code-coverage: 10.1.9
+    phpunit/php-code-coverage: 10.1.16
     phpunit/php-file-iterator: 4.1.0
     phpunit/php-invoker: 4.0.0
     phpunit/php-text-template: 3.0.1
     phpunit/php-timer: 6.0.0
-    sebastian/cli-parser: 2.0.0
+    sebastian/cli-parser: 2.0.1
     sebastian/code-unit: 2.0.0
     sebastian/code-unit-reverse-lookup: 3.0.0
-    sebastian/comparator: 5.0.1
-    sebastian/complexity: 3.1.0
-    sebastian/diff: 5.0.3
-    sebastian/environment: 6.0.1
-    sebastian/exporter: 5.1.1
-    sebastian/global-state: 6.0.1
-    sebastian/lines-of-code: 2.0.1
+    sebastian/comparator: 5.0.5
+    sebastian/complexity: 3.2.0
+    sebastian/diff: 5.1.1
+    sebastian/environment: 6.1.0
+    sebastian/exporter: 5.1.4
+    sebastian/global-state: 6.0.2
+    sebastian/lines-of-code: 2.0.2
     sebastian/object-enumerator: 5.0.0
     sebastian/object-reflector: 3.0.0
-    sebastian/recursion-context: 5.0.0
+    sebastian/recursion-context: 5.0.2
     sebastian/type: 4.0.0
     sebastian/version: 4.0.1
-    theseer/tokenizer: 1.2.2
+    theseer/tokenizer: 1.3.1
 
 When PHPUnit's PHAR is invoked with the ``--sbom`` CLI option then it will print a Software Bill of Materials (SBOM)
 in XML format with information about the versions of PHPUnit's dependencies that are bundled in the PHAR:
 
 .. code::
 
-    php phpunit-10.5.1.phar --sbom
-    <?xml version="1.0"?>
-    <bom xmlns="http://cyclonedx.org/schema/bom/1.4">
-     <components>
-      <component type="library">
-       <group>phpunit</group>
-       <name>phpunit</name>
-       <version>10.5.1</version>
-       <description>The PHP Unit Testing framework.</description>
-       <licenses>
-        <license>
-         <id>BSD-3-Clause</id>
-        </license>
-       </licenses>
-       <purl>pkg:composer/phpunit/phpunit@10.5.1</purl>
-      </component>
+    php tools/phpunit.phar --sbom
+    <?xml version="1.0" encoding="UTF-8"?>
+    <bom xmlns="http://cyclonedx.org/schema/bom/1.7" version="1">
+     <metadata>
+      <timestamp>2026-11-13T11:07:03Z</timestamp>
+      <lifecycles>
+       <lifecycle>
+        <phase>build</phase>
+       </lifecycle>
+      </lifecycles>
       .
       .
       .
@@ -522,14 +516,14 @@ file that was used to install PHPUnit's dependencies during the build of the PHA
 
 .. code::
 
-    php phpunit-10.5.1.phar --composer-lock
+    php tools/phpunit.phar --composer-lock
     {
         "_readme": [
             "This file locks the dependencies of your project to a known state",
             "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
             "This file is @generated automatically"
         ],
-        "content-hash": "e06728e5442edec84af96f94a889b4a7",
+        "content-hash": "4a28f6ac31c87acc425e51fd447aef43",
         .
         .
         .
