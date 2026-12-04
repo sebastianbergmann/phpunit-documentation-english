@@ -419,6 +419,40 @@ CLI options, as well as the ``classView`` and ``fileView`` attributes of the ``<
 in the XML configuration file, can be used to render only one of them. The two views cannot both
 be disabled.
 
+A directory that contains nothing but another directory, or nothing but a single file, is listed
+together with what it contains, for instance as ``Report/Html/Renderer``, so that not every level
+has to be opened on its own. The same applies to a namespace that contains nothing but another
+namespace.
+
+
+.. _code-coverage.html-report.source-code:
+
+The Source Code of a File
+-------------------------
+
+The page for a file shows, next to each line that is covered, how many tests cover it. When the
+code coverage driver collects hit counts, which neither Xdebug nor PCOV does (see
+:ref:`appendixes.xml-configuration-file.coverage.driver`), the page shows how often the line was
+executed instead. Numbers of 1000 and more are abbreviated, for instance as ``1.23k``. The exact
+number is shown in the popover that lists the tests that cover the line.
+
+When branch coverage data was collected, the page for a file has a view for branch coverage. Next
+to a line that a branch with more than one successor ends on, for instance the line of the
+condition of an ``if`` statement, this view shows which of the edges out of that branch were
+taken. Where these edges lead to is listed in the popover of the line, together with the tests
+that cover the line, and in the ``Leads to`` column of the ``Branches`` section of the page.
+
+The page for a file has two means of navigation in the source code:
+
+- The ``n`` and ``p`` keys, and two buttons, jump to the next and to the previous piece of code
+  that is not covered. Consecutive lines that are not covered are one such piece of code. In the
+  views for branch coverage and path coverage, lines that are only partially covered are included.
+
+- The ``l`` key, and the ``Go to line`` button, open a dialog that asks for the number of a line.
+  That line is scrolled into view and highlighted, and the URL of the page then links to it.
+
+This navigation happens in the browser and therefore requires JavaScript.
+
 
 .. _code-coverage.html-report.test-size-filter:
 
