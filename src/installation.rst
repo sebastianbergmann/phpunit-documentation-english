@@ -171,14 +171,19 @@ Now we have the PHP command-line interpreter set up, and it is time to learn how
 
 With ``php --version`` we can verify that the PHP command-line interpreter, ``php``, is on the path, works, and check which version it is.
 
+With ``php -m`` we can list the PHP extensions that are loaded and check that the extensions
+:ref:`required by PHPUnit <installation.requirements>` are among them.
+
+With ``php --ini`` we can ask the PHP command-line interpreter for the configuration file, or files, that is (are) being used.
+
 
 Configuring PHP for Development
 -------------------------------
 
 In this section we ensure that the PHP command-line interpreter is configured in such a way that we can properly use PHPUnit.
 
-The configuration directives shown below should be added to your PHP configuration file. Using ``php --ini`` we can ask the PHP
-command-line interpreter for the configuration file, or files, that is (are) being used.
+The configuration directives shown below should be added to the PHP configuration file that is used by the PHP
+command-line interpreter.
 
 We want to see all PHP errors, warnings, notices, etc. when we run our tests.
 
