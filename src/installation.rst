@@ -476,6 +476,10 @@ in XML format with information about the versions of PHPUnit's dependencies that
       .
       .
 
+A Software Bill of Materials (SBOM) in CycloneDX format is also published on ``https://phar.phpunit.de/`` for each
+release, for instance at ``https://phar.phpunit.de/phpunit-10.5.67.phar.cdx.xml``. Its detached OpenPGP signature is
+available at the same URL with ``.asc`` appended and is verified in the same way as the signature of the PHP archive.
+
 When PHPUnit's PHAR is invoked with the ``--composer-lock`` CLI option then it will print the ``composer.lock``
 file that was used to install PHPUnit's dependencies during the build of the PHAR:
 
