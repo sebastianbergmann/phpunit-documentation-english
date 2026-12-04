@@ -1100,7 +1100,7 @@ The second part records how the test run ended. It is the last thing that PHPUni
 - the number of assertions
 - the number of issues, separately for the issues that were triggered by tests and for the issues that were triggered by the test runner (see :ref:`textui.receipt.issues`)
 
-Because the second part is written last, its presence shows that the test run reached its end.
+Because the second part is written last, a receipt that has it is complete. It does not by itself show that the test run reached its end: the second part is also written for a test run that was not started and, where PHPUnit gets to write it, for a test run that did not reach its end. How the test run ended is what tells these apart (see :ref:`textui.receipt.status`).
 
 
 .. _textui.receipt.status:
@@ -1408,7 +1408,7 @@ PHPUnit can write the result of a test run as such a document in JSON format:
 The document has these properties:
 
 - It is a single line. A consumer that reads it from a stream that also carries other output, for instance text that a bootstrap script prints, finds it as the last line.
-- It is the last thing that PHPUnit writes, after the shell exit code is known. Its presence shows that the test run reached its end.
+- It is the last thing that PHPUnit writes, after the shell exit code is known. Its presence does not by itself show that the test run reached its end: the document is also written for a test run that was not started and, where PHPUnit gets to write it, for a test run that did not reach its end. ``outcome.status`` tells these apart.
 - Tests that passed are counted and not listed. The size of the document therefore does not depend on the size of the test suite when nothing went wrong.
 - Everything that is not a test that simply passed is listed as an observation of its own. Nothing is reduced to the most severe outcome: a test that was skipped and whose ``tearDown()`` method then raised an exception has two observations.
 - What is observed in the same way for more than one test, for instance the same failure for each data set of a data provider or the same exception in ``setUp()`` for each test of a test class, is listed once, together with these tests (see :ref:`textui.json.observations.more-than-one-test`). The size of the document therefore does not depend on the number of tests that one problem affects.
