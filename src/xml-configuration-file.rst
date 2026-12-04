@@ -791,7 +791,7 @@ Possible values: integer (default: ``0``)
 
 This attribute configures the maximum number of entries that are listed for the tests that triggered an issue when details on deprecations, notices, warnings, or errors triggered by tests are printed. The tests are grouped by test method and, if needed, by test class before the limit is applied (see :ref:`error-handling.triggering-tests-limit`).
 
-When set to ``0`` (default) then all tests that triggered an issue are listed individually.
+When set to ``0`` (default) then all tests that triggered an issue are listed individually. A value that is not a non-negative integer has the same effect.
 
 .. _appendixes.xml-configuration-file.phpunit.shortenArraysForExportThreshold:
 
