@@ -229,52 +229,17 @@ PHP Archive (PHAR)
 ------------------
 
 The recommended way to install and use PHPUnit is to download a distribution that is packaged as a PHP Archive (PHAR).
-Releases of PHPUnit packaged as PHP archives are available on ``https://phar.phpunit.de/``.
-
-At ``https://phar.phpunit.de/phpunit-10.phar``, for instance, you will always find the latest version of PHPUnit 10.
-At ``https://phar.phpunit.de/phpunit-10.0.0.phar``, for instance, you will always find that specific version of PHPUnit.
-At ``https://phar.phpunit.de/phpunit-snapshot.phar`` you will always find the latest development snapshot of PHPUnit.
-
 Such a PHP archive has all required (as well as some optional) dependencies of PHPUnit bundled in a single file. The PHAR (``ext/phar``) extension is required if you want to use PHPUnit from a PHP archive.
 
-Manual Download of PHAR
-^^^^^^^^^^^^^^^^^^^^^^^
+Releases of PHPUnit packaged as PHP archives are available on ``https://phar.phpunit.de/``:
 
-You can simply download a release of PHPUnit packaged as a PHP archive and immediately use it:
+- At ``https://phar.phpunit.de/phpunit-10.5.67.phar``, for instance, you will always find that specific version of PHPUnit.
+- At ``https://phar.phpunit.de/phpunit-10.5.phar``, for instance, you will always find the latest version of PHPUnit 10.5.
+- At ``https://phar.phpunit.de/phpunit-10.phar``, for instance, you will always find the latest version of PHPUnit 10.
 
-.. code::
 
-    wget -O phpunit.phar https://phar.phpunit.de/phpunit-10.phar
-
-.. code::
-
-    php phpunit.phar --version
-    PHPUnit 10.0.0 by Sebastian Bergmann and contributors.
-
-It is a common practice to make the PHAR executable:
-
-.. code::
-
-    chmod +x phpunit.phar
-
-Now you can directly run the PHAR:
-
-.. code::
-
-    ./phpunit.phar --version
-    PHPUnit 10.0.0 by Sebastian Bergmann and contributors.
-
-All official releases distributed by the PHPUnit Project are signed by the release manager for the release.
-PGP signatures and SHA256 hashes are available for verification on ``https://phar.phpunit.de/``.
-
-Here is an example of how you can manually verify a PHP archive of a PHPUnit release using its PGP signature:
-
-.. code::
-
-    wget -O phpunit.phar https://phar.phpunit.de/phpunit-10.phar
-    wget -O phpunit.phar.asc https://phar.phpunit.de/phpunit-10.phar.asc
-    gpg --keyserver pgp.uni-mainz.de --recv-keys 0x4AA394086372C20A
-    gpg phpunit.phar.asc
+Downloading the PHAR
+^^^^^^^^^^^^^^^^^^^^
 
 It is a common practice to use different versions of PHPUnit on a per-project basis. This is achieved by putting a PHP archive of PHPUnit into your project directory. A typical directory structure for a PHP project looks like this:
 
@@ -291,13 +256,83 @@ The ``src`` directory contains the application's PHP source code. The ``tests`` 
 
 The ``tools`` directory contains tools such as PHPUnit packaged as PHP archives.
 
-You can download PHPUnit's PHP archive to that ``tools`` directory manually, of course:
+This is how you download PHPUnit's PHP archive to that ``tools`` directory:
 
 .. code::
 
-    wget -O phpunit.phar https://phar.phpunit.de/phpunit-10.phar
-    chmod +x phpunit.phar
-    mv phpunit.phar tools
+    wget -O tools/phpunit.phar https://phar.phpunit.de/phpunit-10.5.67.phar
+
+
+Verifying the PHAR
+^^^^^^^^^^^^^^^^^^
+
+You should verify a PHP archive that you downloaded before you use it.
+
+For each release, ``https://phar.phpunit.de/`` lists the SHA-256 checksum of the PHP archive. Compare this checksum
+with the checksum of the file that you downloaded:
+
+.. code::
+
+    sha256sum tools/phpunit.phar
+    0635a0a340df88ea3a2c4e726a0df14160fbb542550a36cbda70921dbd756f95  tools/phpunit.phar
+
+All official releases distributed by the PHPUnit Project are signed by the release manager for the release.
+The signature is a detached OpenPGP signature that is available at the URL of the PHP archive with ``.asc`` appended.
+
+Here is how you verify a PHP archive of a PHPUnit release using its signature:
+
+.. code::
+
+    wget -O tools/phpunit.phar.asc https://phar.phpunit.de/phpunit-10.5.67.phar.asc
+    gpg --keyserver keys.openpgp.org --recv-keys D8406D0D82947747293778314AA394086372C20A
+    gpg --verify tools/phpunit.phar.asc tools/phpunit.phar
+
+The second command shown above imports the key that is used to sign the releases. It only needs to be executed once.
+
+The output of ``gpg --verify`` must contain a line that starts with ``gpg: Good signature from`` and must name the key
+with the fingerprint ``D8406D0D82947747293778314AA394086372C20A``:
+
+.. code::
+
+    gpg: Signature made Fri 13 Nov 2026 12:07:20 PM CET
+    gpg:                using RSA key D8406D0D82947747293778314AA394086372C20A
+    .
+    .
+    .
+    Primary key fingerprint: D840 6D0D 8294 7747 2937  7831 4AA3 9408 6372 C20A
+
+Unless you have certified the key yourself, ``gpg`` also prints a warning that the key is not certified with a trusted
+signature. This is expected, and it is the reason why you need to compare the fingerprint.
+
+The ``tools/phpunit.phar.asc`` file is not needed anymore after the verification and can be deleted.
+
+
+Using the PHAR
+^^^^^^^^^^^^^^
+
+You can now invoke the project-local installation of PHPUnit using the PHP command-line interpreter:
+
+.. code::
+
+    php tools/phpunit.phar --version
+    PHPUnit 10.5.67 by Sebastian Bergmann and contributors.
+
+It is a common practice to make the PHAR executable:
+
+.. code::
+
+    chmod +x tools/phpunit.phar
+
+Now you can directly run the PHAR:
+
+.. code::
+
+    ./tools/phpunit.phar --version
+    PHPUnit 10.5.67 by Sebastian Bergmann and contributors.
+
+On Windows, where a file cannot be made executable this way, the PHAR is always invoked using the PHP command-line
+interpreter as shown in the first example.
+
 
 What is inside the PHAR?
 ^^^^^^^^^^^^^^^^^^^^^^^^
