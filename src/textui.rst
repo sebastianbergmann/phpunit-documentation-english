@@ -692,3 +692,7 @@ Miscellaneous
 ``--check-version``
 
     Check whether PHPUnit is the latest version and exits.
+
+``--check-php-configuration``
+
+    Checks whether PHP is :ref:`configured for development <installation.configuring-php-for-development>` and exits.
