@@ -84,6 +84,16 @@ the ``PHPUnit\Event\TestRunner\ChildProcessReason`` enumeration:
 
     The child process runs the ``CLEAN`` section of a PHPT test
 
+The ``ChildProcessErrored`` and ``ChildProcessFinished`` events also tell how the child process ended:
+
+``exitCode()``
+
+    The exit code of the child process, or ``null`` when the child process was terminated by a signal or when it is not known how it ended
+
+``signal()``
+
+    The number of the signal that terminated the child process, or ``null`` when the child process was not terminated by a signal
+
 ``PHPUnit\Event\TestRunner\DeprecationTriggered``
 
     PHPUnit itself reports a deprecation about the test runner. This event will be renamed to ``PHPUnit\Event\TestRunner\PhpunitDeprecationTriggered`` in PHPUnit 14.
