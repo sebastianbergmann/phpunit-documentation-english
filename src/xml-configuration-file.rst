@@ -389,7 +389,7 @@ This attribute configures whether time limits should be enforced.
 The ``defaultTimeLimit`` Attribute
 ----------------------------------
 
-Possible values: integer (default: ``0``)
+Possible values: integer (default: ``1``)
 
 This attribute configures the default time limit (in seconds).
 
@@ -444,15 +444,6 @@ The ``reverseDefectList`` Attribute
 Possible values: ``true`` or ``false`` (default: ``false``)
 
 This attribute configures whether tests that are not successful should be printed in reverse order.
-
-.. _appendixes.xml-configuration-file.phpunit.registerMockObjectsFromTestArgumentsRecursively:
-
-The ``registerMockObjectsFromTestArgumentsRecursively`` Attribute
------------------------------------------------------------------
-
-Possible values: ``true`` or ``false`` (default: ``false``)
-
-This attribute configures whether arrays and object graphs that are passed from one test to another using the ``Depends*`` attributes should be recursively scanned for mock objects.
 
 .. _appendixes.xml-configuration-file.phpunit.extensionsDirectory:
 
@@ -1118,7 +1109,7 @@ The file to which the Crap4J XML report is written.
 The ``threshold`` Attribute
 +++++++++++++++++++++++++++
 
-Possible values: integer (default: ``50``)
+Possible values: integer (default: ``30``)
 
 
 .. _appendixes.xml-configuration-file.coverage.report.html:
