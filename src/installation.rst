@@ -260,6 +260,14 @@ is only checked when Xdebug is loaded.
 Installing PHPUnit
 ==================
 
+PHPUnit can be installed in two ways: as a PHP Archive (PHAR) or using Composer. Both ways are explained below,
+followed by a discussion of :ref:`which one to choose <installation.phar-or-composer>`.
+
+Either way, PHPUnit should be installed separately for each project and not :ref:`globally <installation.global-installation>`.
+
+
+.. _installation.phar:
+
 PHP Archive (PHAR)
 ------------------
 
@@ -659,6 +667,8 @@ to ``^10.0``:
 Now we can run ``composer update`` and the new major version will be installed.
 
 
+.. _installation.phar-or-composer:
+
 PHAR or Composer?
 -----------------
 
@@ -670,6 +680,8 @@ The really frustrating thing about this situation is the fact that such a confli
 
 This is the primary reason why I do not use Composer to install a tool but instead use a PHP Archive (PHAR). The self-contained PHAR of a tool ensures that its dependencies cannot conflict with the actual software's dependencies.
 
+
+.. _installation.global-installation:
 
 Global Installation
 -------------------
