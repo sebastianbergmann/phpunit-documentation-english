@@ -745,7 +745,7 @@ What the option does not do:
 - It does not limit the number of records or observations: a thousand tests that fail in different ways are reported a thousand times. Use ``--stop-on-defect`` or one of the other ``--stop-on-*`` options for that (see :ref:`textui.stopping-early`). Only the result of the test run in JSON format lists what is observed in the same way for more than one test once (see :ref:`textui.json.observations.more-than-one-test`); the compact output prints a record for each test as soon as the test has ended.
 - It does not affect the default output or any other output format.
 
-The limit is a number of characters of the text and not a number of bytes of the output. A control character that is made visible in the compact output, or that is escaped in the JSON document, takes up more than one character there.
+The limit is a number of characters of the text and not a number of bytes of the output. A control character that is made visible in the compact output, or a character that is escaped in the JSON document, which is every control character and every character that is not an ASCII character, takes up more than one character there.
 
 
 .. _textui.output.controlling:
