@@ -232,7 +232,7 @@ Test
 
 ``PHPUnit\Event\Test\BeforeFirstTestMethodCalled``
 
-    A "before first test" method was called for a test case class
+    A "before first test" method is about to be called for a test case class
 
 ``PHPUnit\Event\Test\BeforeFirstTestMethodErrored``
 
@@ -248,7 +248,7 @@ Test
 
 ``PHPUnit\Event\Test\BeforeTestMethodCalled``
 
-    A "before test" method was called for a test method
+    A "before test" method is about to be called for a test method
 
 ``PHPUnit\Event\Test\BeforeTestMethodErrored``
 
@@ -264,7 +264,7 @@ Test
 
 ``PHPUnit\Event\Test\PreConditionCalled``
 
-    A "precondition" method was called for a test method
+    A "precondition" method is about to be called for a test method
 
 ``PHPUnit\Event\Test\PreConditionErrored``
 
@@ -393,7 +393,7 @@ Test
 
 ``PHPUnit\Event\Test\PostConditionCalled``
 
-    A "postcondition" method was called for a test method
+    A "postcondition" method is about to be called for a test method
 
 ``PHPUnit\Event\Test\PostConditionErrored``
 
@@ -409,7 +409,7 @@ Test
 
 ``PHPUnit\Event\Test\AfterTestMethodCalled``
 
-    An "after test" method was called for a test method
+    An "after test" method is about to be called for a test method
 
 ``PHPUnit\Event\Test\AfterTestMethodErrored``
 
@@ -425,7 +425,7 @@ Test
 
 ``PHPUnit\Event\Test\AfterLastTestMethodCalled``
 
-    An "after last test" method was called for a test case class
+    An "after last test" method is about to be called for a test case class
 
 ``PHPUnit\Event\Test\AfterLastTestMethodErrored``
 
