@@ -1363,6 +1363,8 @@ A test run that PHPUnit does not start prints the record as well. The reason for
 
 This is all that is printed for such a test run: there is no summary line. ``--details-limit`` limits the reason as it limits every other message (see :ref:`textui.output.alternative-formats.details-limit`). A path that is part of the reason is printed as it was configured: a path from the XML configuration file is absolute, a path that was passed on the command-line is printed as it was passed.
 
+There is one exception. A test run that is not started because a code coverage report is requested and code coverage cannot be collected has no ``NOT STARTED`` record. PHPUnit reports the reason as a test runner warning in this case, so the output is that of a test run for which no test was run: ``No tests executed!`` is followed by a ``PHPUNIT TEST RUNNER WARNING`` record with the reason and by the receipt of the test run, which has the status ``not-started``.
+
 A test run that does not reach its end for another reason does not print the record (see :ref:`textui.receipt.limitations`).
 
 The record is not printed when an extension replaces the output of the test results.
@@ -1671,7 +1673,7 @@ The phase tells a test that rejected the behaviour of the code under test apart 
 
 ``phase`` is left out when it is not known, for instance for a test that is skipped because a test it depends on failed, or for the error that is reported when the child process of a test that is run in isolation did not return a result.
 
-For an observation with ``origin`` ``test-runner`` and ``kind`` ``error``, ``phase`` is ``bootstrap`` when a bootstrap script could not be loaded and ``test-suite-loading`` when a test file does not exist or cannot be loaded. The ``status`` of the test run is then ``not-started``. A test run that is not started for another reason, for instance because the :ref:`cache directory <appendixes.xml-configuration-file.phpunit.cacheDirectory>` cannot be created or cannot be written to, has this ``status`` as well, and its observation does not have a ``phase``.
+For an observation with ``origin`` ``test-runner`` and ``kind`` ``error``, ``phase`` is ``bootstrap`` when a bootstrap script could not be loaded and ``test-suite-loading`` when a test file does not exist or cannot be loaded. The ``status`` of the test run is then ``not-started``. A test run that is not started for another reason, for instance because the :ref:`cache directory <appendixes.xml-configuration-file.phpunit.cacheDirectory>` cannot be created or cannot be written to, has this ``status`` as well, and its observation does not have a ``phase``. There is one exception: a test run that is not started because a code coverage report is requested and code coverage cannot be collected has no observation of the kind ``error``. The reason is then an observation of the kind ``phpunit-warning``.
 
 For an observation with ``origin`` ``test-runner`` and ``kind`` ``premature-end``, ``phase`` is ``bootstrap`` when the PHP process ended while a bootstrap script was loaded and ``test-suite-loading`` when it ended while the test suite was loaded, which is when test files are loaded and data providers are called. ``phase`` is left out when the PHP process ended while extensions were loaded, while tests were executed and no test was running, or while the result of the test run was reported.
 
