@@ -1162,7 +1162,7 @@ Only ``completed`` together with a number of tests run that is greater than zero
 Numbers of issues
 -----------------
 
-The numbers of issues are recorded twice: once for the issues that were triggered by tests and once for the issues that were triggered by the test runner. The latter are the issues that PHPUnit reports about the test run itself, for instance a warning about the configuration, as well as the issues that were triggered while no test was running, for instance in a bootstrap script or in a data provider.
+The numbers of issues are recorded twice: once for the issues that were triggered by tests and once for the issues that were triggered by the test runner. The latter are the issues that PHPUnit reports about the test run itself, for instance a warning about the configuration, as well as the issues that were triggered while the tests were loaded and no test was running, for instance by code of a test file that is not part of a test class. An issue that is triggered in a data provider is counted as an issue that was triggered by the tests that use the data provider. An issue that is triggered in a bootstrap script is not counted: it is triggered before PHPUnit starts to collect issues.
 
 This distinction is not available from the shell exit code. When ``--fail-on-warning`` and ``--fail-on-phpunit-warning`` are in effect, for instance, the shell exit code is ``1`` both when a test triggered a warning and when PHPUnit warned about the configuration.
 
@@ -1170,6 +1170,8 @@ For each origin, these issues are counted:
 
 - errors, deprecations, notices, and warnings; the deprecations, notices, and warnings that are triggered by PHP itself are included
 - the errors, deprecations, notices, and warnings that are reported by PHPUnit
+
+The numbers are those of the summary that the default output prints. An error, a deprecation, a notice, or a warning that is triggered in the same place more than once is counted once. For the errors, deprecations, notices, and warnings that are reported by PHPUnit and that were triggered by tests, the tests that triggered at least one of them are counted.
 
 The numbers are taken from the result that the shell exit code is calculated from, so the receipt and the shell exit code cannot disagree about what happened.
 
