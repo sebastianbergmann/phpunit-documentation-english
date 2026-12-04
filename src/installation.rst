@@ -311,13 +311,12 @@ Verifying the PHAR
 
 You should verify a PHP archive that you downloaded before you use it.
 
-For each release, ``https://phar.phpunit.de/`` lists the SHA-256 checksum of the PHP archive. Compare this checksum
-with the checksum of the file that you downloaded:
+For each release, ``https://phar.phpunit.de/`` lists the SHA-256 checksum of the PHP archive. This checksum must be
+identical to the checksum of the file that you downloaded:
 
 .. code::
 
     sha256sum tools/phpunit.phar
-    0635a0a340df88ea3a2c4e726a0df14160fbb542550a36cbda70921dbd756f95  tools/phpunit.phar
 
 All official releases distributed by the PHPUnit Project are signed by the release manager for the release.
 The signature is a detached OpenPGP signature that is available at the URL of the PHP archive with ``.asc`` appended.
@@ -332,17 +331,12 @@ Here is how you verify a PHP archive of a PHPUnit release using its signature:
 
 The second command shown above imports the key that is used to sign the releases. It only needs to be executed once.
 
-The output of ``gpg --verify`` must contain a line that starts with ``gpg: Good signature from`` and must name the key
-with the fingerprint ``D8406D0D82947747293778314AA394086372C20A``:
+The output of ``gpg --verify`` must contain a line that starts with ``gpg: Good signature from`` as well as this
+line, which names the key that was used to make the signature:
 
 .. code::
 
-    gpg: Signature made Fri 13 Nov 2026 12:07:20 PM CET
     gpg:                using RSA key D8406D0D82947747293778314AA394086372C20A
-    .
-    .
-    .
-    Primary key fingerprint: D840 6D0D 8294 7747 2937  7831 4AA3 9408 6372 C20A
 
 Unless you have certified the key yourself, ``gpg`` also prints a warning that the key is not certified with a trusted
 signature. This is expected, and it is the reason why you need to compare the fingerprint.
