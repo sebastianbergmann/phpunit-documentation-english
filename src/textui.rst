@@ -624,7 +624,9 @@ Compact output can also be activated by setting the ``PHPUNIT_COMPACT_OUTPUT`` e
 
 .. admonition:: Note
 
-   When both the ``PHPUNIT_COMPACT_OUTPUT`` environment variable and the ``--compact`` CLI option are set, compact output is used. The CLI option ``--compact`` cannot be combined with ``--json``, ``--teamcity``, ``--testdox``, ``--testdox-summary``, ``--debug``, or ``--no-output``.
+   When both the ``PHPUNIT_COMPACT_OUTPUT`` environment variable and the ``--compact`` CLI option are set, compact output is used. The CLI option ``--compact`` cannot be combined with ``--json``, ``--teamcity``, ``--testdox``, ``--testdox-summary``, ``--debug``, or ``--no-output``. PHPUnit warns when it is.
+
+   PHPUnit does not warn when the ``PHPUNIT_COMPACT_OUTPUT`` environment variable is set and one of these options is used. Compact output is then used instead of what ``--teamcity``, ``--testdox``, or ``--no-output`` ask for, whereas ``--json`` and ``--debug`` are used instead of compact output.
 
 
 .. _textui.output.alternative-formats.json:
