@@ -116,11 +116,12 @@ Summary
 
 This section contains a summary of the test suite execution.
 
-- When no test errored or failed then the summary will be ``OK``
-- When a test errored then the summary will be ``ERRORED!``
-- When a test failed and no test errored then the summary will be ``FAILED!``
-- When there were no errors, failures, or issues, but a test was skipped, then the summary will be ``OK, but some tests were skipped!``
-- When there were no errors, failures, skipped tests, or issues then the summary will be ``OK, but there were issues!``
+- When no test was run then the summary will be ``No tests executed!``
+- When no test errored or failed, no test was skipped, and there were no issues then the summary will be ``OK``
+- When a test errored then the summary will be ``ERRORS!``
+- When a test failed and no test errored then the summary will be ``FAILURES!``
+- When no test errored or failed, but there were issues, then the summary will be ``OK, but there were issues!``
+- When no test errored or failed and there were no issues, but a test was skipped, then the summary will be ``OK, but some tests were skipped!``
 
 .. admonition:: ``--fail-on-*``
 
