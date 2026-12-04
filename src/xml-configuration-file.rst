@@ -58,6 +58,10 @@ A cache directory that is configured has to be usable. When the directory cannot
 
 .. code-block:: text
 
+    Cache directory "/path/to/project/.phpunit.cache" cannot be created
+
+.. code-block:: text
+
     Cache directory "/path/to/project/.phpunit.cache" cannot be written to
 
 The shell exit code is then ``2``. This is checked before the bootstrap script, the test runner extensions, and the tests are loaded, and it does not depend on whether the test run would write something to the directory. Whether PHPUnit can write to the directory is found out by creating a file in it, which is deleted again right away.

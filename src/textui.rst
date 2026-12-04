@@ -1349,7 +1349,7 @@ A test run that PHPUnit does not start prints the record as well. The reason for
     Runtime:       PHP 8.5.5
 
     --- NOT STARTED
-      Cache directory ".phpunit.cache" cannot be written to
+      Cache directory "/path/to/project/.phpunit.cache" cannot be written to
 
     --- RECEIPT
     Arguments: --compact
@@ -1361,7 +1361,7 @@ A test run that PHPUnit does not start prints the record as well. The reason for
     Shell exit code: 2
     Tests: 0 run, 0 assertions
 
-This is all that is printed for such a test run: there is no summary line. ``--details-limit`` limits the reason as it limits every other message (see :ref:`textui.output.alternative-formats.details-limit`).
+This is all that is printed for such a test run: there is no summary line. ``--details-limit`` limits the reason as it limits every other message (see :ref:`textui.output.alternative-formats.details-limit`). A path that is part of the reason is printed as it was configured: a path from the XML configuration file is absolute, a path that was passed on the command-line is printed as it was passed.
 
 A test run that does not reach its end for another reason does not print the record (see :ref:`textui.receipt.limitations`).
 
