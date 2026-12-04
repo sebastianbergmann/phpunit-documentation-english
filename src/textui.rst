@@ -1154,7 +1154,7 @@ How the test run ended
 
     The shell exit code of such a test run depends on the reason for which it was not started (see :ref:`textui.exit-codes`): it is ``2`` when the cache directory cannot be used or a bootstrap script cannot be loaded, for instance, and ``124`` when the test run had to be stopped after its time limit was exceeded. A test run that is not started because code coverage cannot be collected has the shell exit code that follows from the test runner warning that reports this.
 
-Only ``completed`` together with a number of tests run that is greater than zero means that the selected tests were run. A shell exit code of ``0`` does not: it is also the shell exit code of a test run in which every test was skipped and, when ``--do-not-fail-on-empty-test-suite`` is used, of a test run for which no test was selected.
+Only ``completed`` together with a number of tests run that is greater than zero means that the selected tests were run. A test that was skipped is counted as a test that was run. A shell exit code of ``0`` does not: it is also the shell exit code of a test run in which every test was skipped and, when ``--do-not-fail-on-empty-test-suite`` is used, of a test run for which no test was selected.
 
 
 .. _textui.receipt.issues:
