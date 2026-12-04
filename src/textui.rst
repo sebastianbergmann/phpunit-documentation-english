@@ -1560,7 +1560,9 @@ These keys are present when they apply:
 
 ``count``, ``tests``, ``triggers``
 
-    For an issue that was triggered by tests: how often it was triggered, the identifiers of the tests that triggered it, and for a deprecation by which code it was triggered (``self``, ``direct``, ``indirect``, or ``unknown``; see :ref:`error-handling`). The same issue, that is the same message triggered at the same location, is listed once.
+    For an issue that was triggered by tests: how often it was triggered, the identifiers of the tests that triggered it, and for a deprecation by which code it was triggered (``self``, ``direct``, ``indirect``, or ``unknown``; see :ref:`error-handling`). The same issue, that is the same message triggered at the same location, is listed once. ``triggers`` is a list, for instance ``["self"]``.
+
+    An issue with ``origin`` ``test-runner`` has neither ``count`` nor ``tests``, and it is listed each time it is triggered. A deprecation with this origin has ``triggers``.
 
     For an observation that has ``test``, ``count`` and ``tests`` are present when the observation stands for more than one observation: how many, and the identifiers of the tests they were made for (see :ref:`textui.json.observations.more-than-one-test`).
 
