@@ -95,7 +95,17 @@ The PHP binary
    have to be passed on to them. When code coverage is collected and the executable lines of
    the files that are analysed for code coverage are determined from their bytecode
    (see :ref:`code-coverage.executable-lines`), the PHP binary is also started to have OPcache
-   compile, but not execute, these files.
+   compile, but not execute, these files. When a time limit for the test run is configured
+   using ``--timeout``, the PHP binary is also started, on systems other than Windows, to watch
+   over the test runner (see :ref:`textui.time-limit.test-run-that-does-not-end`). This
+   process does not execute code from the sources listed above. When the time limit was
+   exceeded and the test runner does not react, it terminates the processes that the test
+   runner started, the processes started by those, and, as a last resort, the test runner.
+
+``ps``
+   The process that watches over the test runner when ``--timeout`` is used invokes ``ps`` to
+   find the processes that the test runner started, on systems that do not have the ``/proc``
+   file system, when the time limit was exceeded and the test runner did not react.
 
 ``git``
    Git is invoked to read the remote, branch, commit, and status of the working directory when
