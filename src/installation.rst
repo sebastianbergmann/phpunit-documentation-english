@@ -299,181 +299,6 @@ You can download PHPUnit's PHP archive to that ``tools`` directory manually, of 
     chmod +x phpunit.phar
     mv phpunit.phar tools
 
-Installing PHPUnit with Phive
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-
-You can use `Phive <https://phar.io/>`_, the *PHAR Installation and Verification Environment*,
-to manage the PHAR-based tools of your PHP project.
-
-This is how you install Phive:
-
-.. code::
-
-    wget https://phar.io/releases/phive.phar
-    wget https://phar.io/releases/phive.phar.asc
-    gpg --keyserver hkps.pool.sks-keyservers.net --recv-keys 0x9B2D5D79
-    gpg --verify phive.phar.asc phive.phar
-    chmod +x phive.phar
-    mv phive.phar /usr/local/bin/phive
-
-Once Phive is installed, PHPUnit can be installed like so:
-
-.. code::
-
-    phive install phpunit
-
-After executing the command shown above the project's directory will look like this:
-
-.. code::
-
-    ├── .phive
-    |   └── phars.xml
-    ├── public
-    ├── src
-    ├── tests
-    └── tools
-        └── phpunit -> ~/.phive/phars/phpunit-10.0.0.phar
-
-Phive has downloaded the PHP archive for PHPUnit 10.0.0, placed it in a cache located in your home directory,
-and created a symbolic link from there to ``tools/phpunit``.
-
-You can now invoke the project-local installation of PHPUnit by running ``./tools/phpunit``:
-
-.. code::
-
-    ./tools/phpunit --version
-    PHPUnit 10.0.0 by Sebastian Bergmann and contributors.
-
-The ``.phive/phars.xml`` file that was generated in your project's root directory contains metadata about your project's tool dependencies:
-
-.. code-block:: xml
-
-    <?xml version="1.0" encoding="UTF-8"?>
-    <phive xmlns="https://phar.io/phive">
-      <phar name="phpunit"
-            version="^10.0" installed="10.0.0"
-            location="./tools/phpunit" copy="true"/>
-    </phive>
-
-``.phive/phars.xml`` should be put under version control.
-
-The ``^10.0`` is a semantic version constraint: Phive will always install the latest version of PHPUnit
-that is compatible with PHPUnit 10.0.
-
-Phive does not only provide a convenient way for installing, managing, and updating tools that are distributed as a PHP archive.
-Phive also keeps you safe by automatically verifying the PGP signatures while downloading the PHAR files.
-
-If you want to keep PHPUnit's PHP archive under version control, then you should use Phive's ``--copy`` option to copy the PHP
-archive from its cache located in your home directory into your project's tools directory:
-
-.. code::
-
-    phive install --copy phpunit
-
-After executing the command shown above the project's directory will look like this:
-
-.. code::
-
-    ├── .phive
-    |   └── phars.xml
-    ├── public
-    ├── src
-    ├── tests
-    └── tools
-        └── phpunit
-
-.. admonition:: Note
-
-    Unfortunately, PhpStorm only recognizes a file as a PHP archive when it has the ``.phar`` suffix.
-    This is remedied by creating a symbolic link: ``ln -s phpunit tools/phpunit.phar``.
-
-Updating PHPUnit with Phive
-^^^^^^^^^^^^^^^^^^^^^^^^^^^
-
-``phive install phpunit`` adds a dependency on PHPUnit with a version constraint that uses the caret operator (``^``) for semantic versioning: ``version="^10.0"``.
-
-With this configuration, Phive will always install the latest version of PHPUnit that is compatible with PHPUnit 10.0.
-
-This ensures you "stay fresh" as long as PHPUnit 10 is the current stable version of PHPUnit and includes new minor versions such as PHPUnit 10.1. And when the time comes and PHPUnit 11 is released then Phive will not automatically and unexpectedly install it.
-
-
-Updating to a new minor or patch version
-""""""""""""""""""""""""""""""""""""""""
-
-Consider the following situation: you use the semantic version constraint ``^9.6`` for PHPUnit in your
-``.phive/phars.xml`` file and have PHPUnit 9.6.0 installed. Here is what your ``.phive/phars.xml`` file
-currently looks like:
-
-.. code-block:: xml
-
-    <?xml version="1.0" encoding="UTF-8"?>
-    <phive xmlns="https://phar.io/phive">
-      <phar name="phpunit"
-            version="^9.6" installed="9.6.0"
-            location="./tools/phpunit" copy="true"/>
-    </phive>
-
-Since you used ``phive update`` last, PHPUnit 9.6.3 became available. You can use the ``phive outdated``
-command to check whether an update is available for any of your project's PHP archives that are managed
-by Phive:
-
-.. code::
-
-    phive outdated
-    Phive 0.15.2 - Copyright (C) 2015-2023 by Arne Blankerts, Sebastian Heuer and Contributors
-    Found 1 outdated PHARs in phive.xml:
-
-    Name       Version Constraint    Installed    Available
-
-    phpunit    ^9.6                  9.6.0        9.6.3
-
-Because PHPUnit 9.6.3 is a new patch version (and not a new major version), ``phive update``
-will update from PHPUnit 9.6.0 to PHPUnit 9.6.3.
-
-
-Updating to a new major version
-"""""""""""""""""""""""""""""""
-
-Consider the following situation:
-
-.. code-block:: xml
-
-    <?xml version="1.0" encoding="UTF-8"?>
-    <phive xmlns="https://phar.io/phive">
-      <phar name="phpunit"
-            version="^9.6" installed="9.6.3"
-            location="./tools/phpunit" copy="true"/>
-    </phive>
-
-Now PHPUnit 10, a new major version, became available. However, running ``phive outdated`` does
-not offer us the update to PHPUnit 10:
-
-.. code::
-
-    phive outdated
-    Phive 0.15.2 - Copyright (C) 2015-2023 by Arne Blankerts, Sebastian Heuer and Contributors
-    Congrats, no outdated phars found
-
-.. admonition:: Note
-
-    Unfortunately, the output of ``phive outdated`` is confusing when no new minor or patch
-    versions are available, but a new major version is available.
-
-This is because PHPUnit 10 is a new major version and updates to a new major version should be
-an explicit operation following a conscious decision.
-
-If you use semantic version constraints in your ``.phive/phars.xml`` file
-(`and you should! <https://thephp.cc/articles/the-death-star-version-constraint?ref=phpunit>`_)
-then you have to use the ``install`` command and explicitly request the new major version to
-be installed:
-
-.. code::
-
-    phive install phpunit@^10.0
-    Phive 0.15.2 - Copyright (C) 2015-2024 by Arne Blankerts, Sebastian Heuer and Contributors
-    Linking /home/sb/.phive/phars/phpunit-10.5.15.phar to /path/to/tools/phpunit
-
-
 What is inside the PHAR?
 ^^^^^^^^^^^^^^^^^^^^^^^^
 
@@ -713,7 +538,7 @@ This is the primary reason why I do not use Composer to install a tool but inste
 Global Installation
 -------------------
 
-So far we have discussed how to install PHPUnit on a per-project basis using a PHP Archive (PHAR) -- manually as well as using Phive -- and Composer.
+So far we have discussed how to install PHPUnit on a per-project basis, using either a PHP Archive (PHAR) or Composer.
 
 For the sake of completeness, we shall also discuss the possibility of installing PHPUnit globally. What we mean by that is having one global installation of PHPUnit where the command-line tool, ``phpunit``, is on your ``$PATH`` to make it globally available in all your projects.
 
@@ -727,7 +552,7 @@ A common approach for installing PHPUnit globally is to download a release of PH
     phpunit --version
     PHPUnit 10.0.0 by Sebastian Bergmann and contributors.
 
-Both Composer and Phive can be used to perform a global installation of PHPUnit.
+Composer can also be used to perform a global installation of PHPUnit.
 
 Using such a global installation of PHPUnit is almost always a bad idea as the different projects you work on may require
 different versions of PHPUnit, for instance.
