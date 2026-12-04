@@ -1271,7 +1271,7 @@ The logfile of a test run that PHPUnit does not start, for instance because a bo
      </attachments>
     </e:finished>
 
-The ``phpunit:reason`` element is only present for a test run that was not started or that did not reach its end. A test run that was interrupted by a single signal reached its end and has no ``phpunit:reason`` element. The reason is the message that is printed, and that is an observation in the result of the test run in JSON format (see :ref:`textui.json`).
+The ``phpunit:reason`` element is only present for a test run that was not started or that did not reach its end. A test run that was interrupted by a single signal reached its end and has no ``phpunit:reason`` element. The reason is the message that is printed, and that is an observation in the result of the test run in JSON format (see :ref:`textui.json`). For a test run during which an error occurred inside PHPUnit, the reason is ``An error occurred inside PHPUnit:`` followed by the message of that error, without the location and the stack trace that are printed.
 
 Only a logfile that PHPUnit did not get to complete, for instance because the process was killed with ``SIGKILL``, ends after its last event, without the ``phpunit:outcome`` element. Such a logfile is not a well-formed XML document, because its root element is not closed.
 
