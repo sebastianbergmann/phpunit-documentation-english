@@ -934,7 +934,7 @@ What is running when the limit is exceeded is not left to finish:
 
 - The process of a test that runs in a separate process (see :ref:`appendixes.attributes.RunInSeparateProcess`) and the process of a PHPT test are terminated. The test is reported as an error.
 
-- A test, a before-first-test method such as ``setUpBeforeClass()``, an after-last-test method such as ``tearDownAfterClass()``, or a data provider that is running in the test runner's process is aborted with an exception.
+- A test, a before-first-test method such as ``setUpBeforeClass()``, an after-last-test method such as ``tearDownAfterClass()``, a data provider, or a ``SKIPIF`` section of a PHPT test that is running in the test runner's process is aborted with an exception.
 
 A test that was aborted is reported as an error whose stack trace shows where the test was stuck:
 
