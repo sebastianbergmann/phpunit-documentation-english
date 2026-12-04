@@ -763,6 +763,10 @@ were "triggered outside of tests". The details for these issues are displayed us
 options and ``displayDetailsOn*`` configuration settings that were discussed earlier in this chapter, and they
 are considered by the ``failOn*`` settings.
 
+The suppression operator (``@``) is respected for these issues as it is for issues that are triggered by tests:
+an issue that is suppressed is not counted and not reported, unless the corresponding ``ignoreSuppressionOf*``
+setting that was discussed earlier in this chapter is configured.
+
 The bootstrap script (see :ref:`appendixes.xml-configuration-file.phpunit.bootstrap`) runs before PHPUnit's
 error handler is registered: issues triggered by the bootstrap script are not processed by PHPUnit.
 
