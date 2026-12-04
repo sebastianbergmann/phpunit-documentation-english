@@ -945,7 +945,7 @@ The file to which the Crap4J XML report is written.
 The ``threshold`` Attribute
 +++++++++++++++++++++++++++
 
-Possible values: integer (default: ``50``)
+Possible values: integer (default: ``30``)
 
 
 .. _appendixes.configuration.coverage.report.html:
