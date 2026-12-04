@@ -15,7 +15,7 @@ Application
 
 ``PHPUnit\Event\Application\Finished``
 
-    The PHPUnit CLI application has finished. The ``outcome()`` method of the event returns how the test run ended, as the receipt of the test run records it (see :ref:`textui.receipt`).
+    The PHPUnit CLI application has finished. The ``outcome()`` method of the event returns how the test run ended, as the receipt of the test run records it (see :ref:`textui.receipt`). It returns a ``PHPUnit\Runner\Receipt\Outcome`` object that has methods for the status of the test run (``status()``), the option that stopped it (``hasStopCondition()`` and ``stopCondition()``), the shell exit code (``shellExitCode()``), the time at which the test run ended and the time it took to run the tests (``endTime()`` and ``duration()``), the numbers of tests and assertions (``numberOfTestsRun()``, ``numberOfAssertions()``, ``numberOfErroredTests()``, ``numberOfFailedTests()``, ``numberOfSkippedTests()``, ``numberOfIncompleteTests()``, and ``numberOfRiskyTests()``), and the numbers of issues (``issuesTriggeredByTests()`` and ``issuesTriggeredByTestRunner()``).
 
     The event is emitted for a test run that reaches its end and for a test run that PHPUnit does not start. The outcome of the latter has the status ``not-started``. The subscriber of an extension is only notified of such a test run when the extensions were loaded before PHPUnit knew that it does not start the test run, for instance because a test file cannot be loaded. It is not notified when this is known earlier, for instance because the cache directory cannot be written to or because a bootstrap script cannot be loaded.
 
