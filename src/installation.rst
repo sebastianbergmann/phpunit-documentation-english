@@ -585,7 +585,7 @@ Updating PHPUnit with Composer
 
 With this configuration, Composer will always install the latest version of PHPUnit that is compatible with PHPUnit 14.0.
 
-This ensures you "stay fresh" as long as PHPUnit 14 is the current stable version of PHPUnit and includes new minor versions such as PHPUnit 14.1. And when the time comes and PHPUnit 15 is released then Composer will not automatically and unexpectedly install it.
+This ensures you "stay fresh" as long as PHPUnit 14 is the current stable version of PHPUnit and includes new versions of PHPUnit 14 as they are released. And when the time comes and PHPUnit 15 is released then Composer will not automatically and unexpectedly install it.
 
 Updating to a new minor or patch version
 """"""""""""""""""""""""""""""""""""""""
