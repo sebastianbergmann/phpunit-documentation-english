@@ -572,6 +572,9 @@ on another test that is declared in the same test case class.
 Any value that is passed from a producer (a depended-upon test) to a consumer
 (the depending test) is passed after deep-cloning it.
 
+:ref:`This section <writing-tests-for-phpunit.test-dependencies.cloning>` explains what is and
+what is not cloned, and what happens when the value cannot be cloned.
+
 
 .. _appendixes.attributes.DependsUsingShallowClone:
 
@@ -590,6 +593,10 @@ on another test that is declared in the same test case class.
 
 Any value that is passed from a producer (a depended-upon test) to a consumer
 (the depending test) is passed after shallow-cloning it.
+
+A value that is not an object is passed without cloning it.
+:ref:`This section <writing-tests-for-phpunit.test-dependencies.cloning>` explains what happens
+when the value cannot be cloned.
 
 
 .. _appendixes.attributes.DependsExternal:
@@ -629,6 +636,9 @@ on another test that is declared in another test case class.
 Any value that is passed from a producer (a depended-upon test) to a consumer
 (the depending test) is passed after deep-cloning it.
 
+:ref:`This section <writing-tests-for-phpunit.test-dependencies.cloning>` explains what is and
+what is not cloned, and what happens when the value cannot be cloned.
+
 
 .. _appendixes.attributes.DependsExternalUsingShallowClone:
 
@@ -647,6 +657,10 @@ on another test that is declared in another test case class.
 
 Any value that is passed from a producer (a depended-upon test) to a consumer
 (the depending test) is passed after shallow-cloning it.
+
+A value that is not an object is passed without cloning it.
+:ref:`This section <writing-tests-for-phpunit.test-dependencies.cloning>` explains what happens
+when the value cannot be cloned.
 
 
 .. _appendixes.attributes.DependsOnClass:
