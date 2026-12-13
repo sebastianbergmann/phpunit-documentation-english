@@ -478,7 +478,6 @@ information about the versions of PHPUnit's dependencies that are bundled in the
 
     php tools/phpunit.phar --manifest
     phpunit/phpunit: 12.5.47
-    myclabs/deep-copy: 1.14.0
     nikic/php-parser: v5.10.0
     phar-io/manifest: 2.0.4
     phar-io/version: 3.2.1
