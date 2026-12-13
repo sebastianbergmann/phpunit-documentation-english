@@ -839,6 +839,22 @@ Finally, ``testPop()`` depends upon ``testPush()``.
    This means that when a producer returns an object, a reference to that object is passed to the consumers.
    Instead of a reference either (a) a (deep) copy via ``DependsUsingDeepClone``, or (b) a (normal shallow) clone (based on PHP keyword ``clone``) via ``DependsUsingShallowClone`` are possible, too.
 
+.. _writing-tests-for-phpunit.test-dependencies.cloning:
+
+A deep copy is a copy of the value in which every array and every object that can be reached through array elements and object properties is a copy as well.
+An object that is referenced more than once is copied only once.
+When an object is copied, its ``__clone()`` method is called.
+Enumeration cases and objects that are stored in ``readonly`` properties are not copied.
+An object of a class that is built into PHP or provided by an extension is copied using ``clone``.
+In addition to that, only the elements of ``ArrayObject`` and ``SplDoublyLinkedList`` objects, which includes ``SplQueue`` and ``SplStack`` objects, are copied.
+
+A shallow clone is only made of an object.
+A value that is not an object is passed as-is when ``DependsUsingShallowClone`` is used.
+
+A value cannot be cloned when it is an object of a class that cannot be cloned, a generator for instance, or when a ``__clone()`` method raises an exception.
+A value cannot be deep-copied either when it references such an object.
+A consumer that would be passed such a value is not run and is reported as errored.
+
 
 .. _writing-tests-for-phpunit.test-dependencies.defect-localization:
 

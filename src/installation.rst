@@ -476,7 +476,6 @@ information about the versions of PHPUnit's dependencies that are bundled in the
 
     php tools/phpunit.phar --manifest
     phpunit/phpunit: 14.0.0
-    myclabs/deep-copy: 1.14.0
     nikic/php-parser: v5.9.0
     phpunit/php-code-coverage: 14.6.0
     phpunit/php-file-iterator: 7.0.2
