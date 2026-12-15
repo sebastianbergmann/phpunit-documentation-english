@@ -11,8 +11,8 @@ Time: 00:00.083, Memory: 24.00 MB
 Statistics of 1 property:
 
 1) SortedListByAssumptionTest::testFindsTheFirstValue
-100 examples checked, 255 rejected
+100 examples checked, 292 rejected
 
-    size of the list: count 100, min 1, median 1, mean 1.61, p90 2, max 4
+    size of the list: count 100, min 1, median 1, mean 1.5, p90 2, max 4
 
 OK (1 test, 100 assertions)

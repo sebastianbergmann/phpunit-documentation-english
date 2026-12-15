@@ -41,8 +41,8 @@ $additionalOptions = [
     'property-based-testing/SortedListByAssumptionTest.php'                 => '--random-seed 1234 --display-property-statistics ',
     'property-based-testing/SortedListByConstructionTest.php'               => '--random-seed 1234 --display-property-statistics ',
     'property-based-testing/SorterTest.php'                                 => '--random-seed 1234 ',
-    'property-based-testing/TruckTest.php'                                  => '--random-seed 1234 ',
-    'property-based-testing/TruckWithTargetTest.php'                        => '--random-seed 1234 ',
+    'property-based-testing/TruckTest.php'                                  => '--random-seed 1 ',
+    'property-based-testing/TruckWithTargetTest.php'                        => '--random-seed 1 ',
 ];
 
 // Examples that run all tests in the tests/ directory of an example directory

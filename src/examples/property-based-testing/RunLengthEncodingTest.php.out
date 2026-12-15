@@ -18,11 +18,11 @@ Failed asserting that two strings are identical.
 -'0a'
 +'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'
 
-Property falsified after 7 examples, counterexample shrunk in 5 steps:
+Property falsified after 14 examples, counterexample shrunk in 8 steps:
 
     $string = '0a';
 
 /path/to/tests/RunLengthEncodingTest.php:20
 
 FAILURES!
-Tests: 3, Assertions: 9, Failures: 1.
+Tests: 3, Assertions: 16, Failures: 1.

@@ -13,7 +13,7 @@ There was 1 failure:
 1) MoneySplitTest::testPartsAddUpToTheWhole
 Failed asserting that 0 is identical to 1.
 
-Property falsified after 1 example, counterexample shrunk in 2 steps:
+Property falsified after 3 examples, counterexample shrunk in 2 steps:
 
     $cents = 1;
     $parts = 2;
@@ -21,4 +21,4 @@ Property falsified after 1 example, counterexample shrunk in 2 steps:
 /path/to/tests/MoneySplitTest.php:22
 
 FAILURES!
-Tests: 1, Assertions: 1, Failures: 1.
+Tests: 1, Assertions: 3, Failures: 1.

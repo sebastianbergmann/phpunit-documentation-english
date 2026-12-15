@@ -165,8 +165,8 @@ Arguments for which it is not supposed to hold, such as zero parts, are not gene
 ``Failed asserting that 0 is identical to 1.``
     The message of the assertion that failed for the counterexample that is reported.
 
-``Property falsified after 1 example, counterexample shrunk in 2 steps:``
-    The first example that was generated already falsified the property.
+``Property falsified after 3 examples, counterexample shrunk in 2 steps:``
+    The third example that was generated falsified the property.
     PHPUnit then looked for simpler examples that falsify the property in the same way, and found a simpler one twice.
 
 ``$cents = 1;`` and ``$parts = 2;``
@@ -690,7 +690,7 @@ The examples that are not rejected can be very different from what you have in m
 
 .. literalinclude:: examples/property-based-testing/SortedListByAssumptionTest.php.out
 
-The property was checked with 100 sorted lists, but 255 other lists had to be generated and thrown away for this.
+The property was checked with 100 sorted lists, but 292 other lists had to be generated and thrown away for this.
 More importantly, the lists that happen to be sorted are short: half of them have one element, and the longest has four.
 A binary search in a list of one element does not test much.
 
@@ -698,7 +698,7 @@ Compare this with the statistics of the property shown in :ref:`property-based-t
 
 .. literalinclude:: examples/property-based-testing/SortedListByConstructionTest.php.out
 
-No example is rejected, and the lists have up to 21 elements.
+No example is rejected, and the lists have up to 15 elements.
 
 **Generate the values that a property needs instead of rejecting the others.**
 Use a narrower type, a generator that fits, or ``map()`` to construct the values.
@@ -800,11 +800,11 @@ The ``--display-property-statistics`` option makes PHPUnit print what the proper
 ``100 examples checked, 0 rejected``
     How many examples the property was checked with, and how many examples were :ref:`rejected <property-based-testing.generating-arguments.assume>`.
 
-``92.0% needle is not in the list`` and ``8.0% needle is in the list``
+``99.0% needle is not in the list`` and ``1.0% needle is in the list``
     The percentage of the examples that were classified with each label.
-    Only 8 of the 100 examples test that a value that is in the list is found.
+    Only 1 of the 100 examples tests that a value that is in the list is found.
 
-``size of the list: count 100, min 0, median 3, mean 3.77, p90 8, max 22``
+``size of the list: count 100, min 0, median 3, mean 3.78, p90 9, max 18``
     The number of values that were observed with the label, their minimum, median, mean, 90th percentile, and maximum.
 
 The statistics show a problem of the test, not of the code under test: the more interesting of the two cases is hardly tested.
@@ -1197,7 +1197,7 @@ PHPUnit shows it when a property is among the tests that are run:
 
    Random Seed:   1234
 
-Running the tests again with this seed generates the same examples, as long as the code and its tests did not change:
+Running the tests again with this seed generates the same examples, as long as the code and its tests did not change and the same version of PHPUnit is used:
 
 .. parsed-literal::
 

@@ -13,7 +13,7 @@ There was 1 failure:
 1) ParkingGarageTest::testKeepsTrackOfItsFreeSpaces
 Failed asserting that 4 is identical to 3.
 
-Property falsified after 1 example, counterexample shrunk in 3 steps:
+Property falsified after 2 examples, counterexample shrunk in 6 steps:
 
     $tickets1 = $machine->enter();
     $tickets2 = $machine->enter();
@@ -25,4 +25,4 @@ Property falsified after 1 example, counterexample shrunk in 3 steps:
 /path/to/tests/ParkingGarageTest.php:25
 
 FAILURES!
-Tests: 2, Assertions: 10, Failures: 1.
+Tests: 2, Assertions: 15, Failures: 1.

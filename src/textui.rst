@@ -2101,4 +2101,6 @@ PHPUnit does not seed the random number generators only once. It seeds them agai
 
 Each repetition of a :ref:`repeated test <flaky-tests.repeating-tests>` and each attempt of a :ref:`retried test <flaky-tests.retrying-tests>` gets random numbers of its own, which are also the same for a given seed. The random number generators are not seeded for :ref:`PHPT tests <appendixes.phpt>`, which are run in a separate PHP process.
 
+A seed only reproduces a test run with the same version of PHPUnit. Another version may run the tests in a different order, and may seed the random number generators differently, for the same seed.
+
 When ``N`` is not a positive integer, ``--random-seed`` is ignored and PHPUnit emits a test runner warning.

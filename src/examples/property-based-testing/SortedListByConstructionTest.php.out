@@ -13,6 +13,6 @@ Statistics of 1 property:
 1) SortedListByConstructionTest::testFindsTheFirstValue
 100 examples checked, 0 rejected
 
-    size of the list: count 100, min 1, median 3, mean 4.61, p90 11, max 21
+    size of the list: count 100, min 1, median 3, mean 4.43, p90 9, max 15
 
 OK (1 test, 100 assertions)

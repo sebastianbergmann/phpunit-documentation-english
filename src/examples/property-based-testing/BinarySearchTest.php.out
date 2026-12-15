@@ -13,9 +13,9 @@ Statistics of 1 property:
 1) BinarySearchTest::testFindsExactlyTheValuesThatAreInTheList
 100 examples checked, 0 rejected
 
-     92.0% needle is not in the list
-      8.0% needle is in the list
+     99.0% needle is not in the list
+      1.0% needle is in the list
 
-    size of the list: count 100, min 0, median 3, mean 3.77, p90 8, max 22
+    size of the list: count 100, min 0, median 3, mean 3.78, p90 9, max 18
 
 OK (1 test, 100 assertions)

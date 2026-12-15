@@ -1,8 +1,8 @@
-./tools/phpunit --random-seed 1234 tests/TruckTest.php
+./tools/phpunit --random-seed 1 tests/TruckTest.php
 PHPUnit 14.0-dev by Sebastian Bergmann and contributors.
 
 Runtime:       PHP 8.5.12
-Random Seed:   1234
+Random Seed:   1
 
 .                                                                   1 / 1 (100%)
 

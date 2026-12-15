@@ -13,7 +13,7 @@ Statistics of 1 property:
 1) BinarySearchWithDrawnNeedleTest::testFindsExactlyTheValuesThatAreInTheList
 100 examples checked, 0 rejected
 
-     53.0% needle is in the list
-     47.0% needle is not in the list
+     58.0% needle is in the list
+     42.0% needle is not in the list
 
 OK (1 test, 100 assertions)
