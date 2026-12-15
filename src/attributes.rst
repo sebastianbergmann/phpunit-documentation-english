@@ -2094,8 +2094,8 @@ The attribute documented in this section is used for :ref:`running tests in para
 +-------------+--------------+------------+
 
 The ``DoNotRunInParallel`` attribute can be used to exclude a test class from parallel test execution.
-When tests are run in parallel, using the ``--parallel`` CLI option, the tests of such a test class are not run by a worker process.
-They are run in the main process, and no other test is run while they are run.
+When tests are run in parallel, using the ``--parallel`` CLI option, no other test is run while the tests of such a test class are run.
+To achieve this, PHPUnit runs such a test class before the other tests of its test suite.
 
 The tests of a test class are always run by the same process.
 Using the attribute on a test method therefore has the same effect as using it on the test class of that method.
@@ -2120,7 +2120,7 @@ The attribute has no effect when tests are not run in parallel.
         }
     }
 
-See :ref:`parallel-test-execution.main-process.do-not-run-in-parallel` for details.
+See :ref:`parallel-test-execution.do-not-run-in-parallel` for details.
 
 
 .. _appendixes.attributes.test-impact-analysis:

@@ -98,7 +98,8 @@ The test execution order that is configured, for instance using ``--order-by`` o
 It determines the order of the tests within a test class and the order in which results are reported.
 
 It does not determine when a test class is started.
-PHPUnit starts with the test classes that it expects to take longest, because this keeps all workers busy until the end of the test run.
+Test classes that must not be run in parallel are run first (see :ref:`parallel-test-execution.do-not-run-in-parallel`).
+Of the other test classes, PHPUnit starts with those that it expects to take longest, because this keeps all workers busy until the end of the test run.
 The expectation is based on how long the tests took in a previous test run, which is recorded in the :ref:`test run history <appendixes.xml-configuration-file.phpunit.recordTestRunHistory>`.
 For tests that have no recorded duration, the size that is declared using the :ref:`Small <appendixes.attributes.Small>`, ``Medium``, or ``Large`` attribute is used.
 When nothing is known about any test, the test classes are started in the order of the test suite.
@@ -113,12 +114,43 @@ The same is true for the reports and logs that PHPUnit writes, for instance in J
 The only visible differences are the ``Parallel`` line and the rhythm of the progress output: the progress of the test class whose turn it is to be reported is shown while it runs, the progress of a test class that had to wait is shown at once.
 
 
+.. _parallel-test-execution.do-not-run-in-parallel:
+
+Tests that must not be run in parallel
+======================================
+
+The :ref:`DoNotRunInParallel <appendixes.attributes.DoNotRunInParallel>` attribute excludes a test class from parallel test execution:
+
+.. literalinclude:: examples/parallel-test-execution/do-not-run-in-parallel/tests/SchemaMigrationTest.php
+   :caption: A test class that is excluded from parallel test execution
+   :language: php
+
+A test class with this attribute is run alone: no other test is run while its tests are run.
+
+PHPUnit runs the test classes with this attribute before all other tests, one after another, in a worker.
+When the XML configuration file configures more than one test suite, they are run before all other tests of their test suite.
+Their results are reported when it is their turn, like those of any other test class.
+
+The attribute can be used on a test class and on a test method.
+Used on a test method, it has the same effect as on the test class of that method, because the tests of a test class are not divided.
+The attribute is inherited from parent classes.
+
+Use this attribute for the few tests that cannot share the machine with other tests, for instance because they change something that all other tests rely on.
+All other workers are idle while such a test class is run, so that a test suite in which many test classes have this attribute gains little from being run in parallel.
+For tests that merely need a resource of their own, see :ref:`parallel-test-execution.writing-tests.worker-identity`.
+
+Two details are worth knowing:
+
+- Because it is run first, a test class with this attribute is also run when a test that precedes it in the test suite fails and an option such as ``--stop-on-failure`` stops the test run. Its results are not reported then.
+- A test class with this attribute that must be run in the main process (see :ref:`parallel-test-execution.main-process`) is run alone as well, but at the position at which a sequential run would run it. PHPUnit then waits until the tests that are running have finished and starts no other test until the last test of the test class has been run. This takes longer, so avoid combining this attribute with process isolation or with a dependency on a test of another test class.
+
+
 .. _parallel-test-execution.main-process:
 
 Tests that are not run by a worker
 ==================================
 
-Some tests cannot be run by a worker, or must not be.
+Some tests cannot be run by a worker.
 PHPUnit runs them in the main process, at the position at which a sequential run would run them.
 Their results are reported like all others.
 
@@ -155,28 +187,6 @@ Use the ``--display-phpunit-notices`` CLI option to see the details:
 
 When a test depends on a test class as a whole, using the :ref:`DependsOnClass <appendixes.attributes.DependsOnClass>` attribute, no value is consumed.
 Only the test class that has the dependency is then run in the main process.
-
-
-.. _parallel-test-execution.main-process.do-not-run-in-parallel:
-
-Tests that must not be run in parallel
---------------------------------------
-
-The :ref:`DoNotRunInParallel <appendixes.attributes.DoNotRunInParallel>` attribute excludes a test class from parallel test execution:
-
-.. literalinclude:: examples/parallel-test-execution/do-not-run-in-parallel/tests/SchemaMigrationTest.php
-   :caption: A test class that is excluded from parallel test execution
-   :language: php
-
-A test class with this attribute is run in the main process, and it is run alone: PHPUnit waits until the workers have finished the test classes they are running and starts no other test until the last test of the test class has been run.
-
-The attribute can be used on a test class and on a test method.
-Used on a test method, it has the same effect as on the test class of that method, because the tests of a test class are not divided.
-The attribute is inherited from parent classes.
-
-Use this attribute for the few tests that cannot share the machine with other tests, for instance because they change something that all other tests rely on.
-Every test class that is excluded makes all workers wait, so that a test suite in which many test classes have this attribute gains little from being run in parallel.
-For tests that merely need a resource of their own, see :ref:`parallel-test-execution.writing-tests.worker-identity`.
 
 
 .. _parallel-test-execution.main-process.phpt:
@@ -253,7 +263,7 @@ They are not set in a sequential run, and they are not set for the tests that ar
 
 The bootstrap script can use ``PHPUNIT_WORKER_ID`` as well, for instance to create the database that the tests of the worker use (see :ref:`parallel-test-execution.writing-tests.bootstrap`).
 
-When a resource cannot be provided for each worker, and the tests that use it are in a few test classes, the ``DoNotRunInParallel`` attribute excludes these test classes from parallel test execution (see :ref:`parallel-test-execution.main-process.do-not-run-in-parallel`).
+When a resource cannot be provided for each worker, and the tests that use it are in a few test classes, the ``DoNotRunInParallel`` attribute excludes these test classes from parallel test execution (see :ref:`parallel-test-execution.do-not-run-in-parallel`).
 
 
 .. _parallel-test-execution.writing-tests.data-providers:
