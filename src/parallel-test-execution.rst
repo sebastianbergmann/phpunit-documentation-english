@@ -59,7 +59,6 @@ A few details are worth knowing:
 - Tests are only run in parallel when more than one worker is used. With ``--parallel 1``, and with ``--parallel auto`` when only one CPU core is available, the tests are run sequentially.
 - Parallel test execution is requested on the command line. There is no setting for it in the XML configuration file.
 - A value that is neither a positive integer nor ``auto`` is ignored: PHPUnit emits a warning and runs the tests sequentially.
-- ``--parallel`` requires a 64-bit build of PHP.
 
 .. admonition:: Tests must be independent of each other
 
