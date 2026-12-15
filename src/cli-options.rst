@@ -284,7 +284,7 @@ Execution
    Disables the signaling of failure when a test is marked incomplete. This overrides the corresponding XML configuration setting.
 
 ``--record-test-run-history``
-   Enables the recording of the status and duration of each test in the ``test-run-history`` file. The test run history is used by the ``--order-by defects``, ``--order-by duration-ascending``, and ``--order-by duration-descending`` options to reorder tests based on previous test suite runs.
+   Enables the recording of the status and duration of each test in the ``test-run-history`` file. The test run history is used by the ``--order-by defects``, ``--order-by duration-ascending``, and ``--order-by duration-descending`` options to reorder tests based on previous test suite runs, and to estimate how long running the tests will take (see :ref:`textui.output.runtime.estimate`).
 
 ``--do-not-record-test-run-history``
    Disables the recording of the status and duration of each test in the ``test-run-history`` file. This overrides the corresponding XML configuration setting. PHPUnit emits a test runner warning when this is combined with ``--order-by defects`` or ``--order-by duration-*``, as those cannot work without the test run history.

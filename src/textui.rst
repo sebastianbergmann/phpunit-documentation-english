@@ -323,9 +323,51 @@ The default output of PHPUnit's test runner consists of up to four sections.
 Runtime information
 -------------------
 
-This section contains information about the PHPUnit version, PHP version, and PHPUnit's XML configuration file. When PHPUnit seeds random number generators, this section also shows the seed (see :ref:`textui.random-numbers`). When the tests are run in parallel, this section also shows the number of worker processes (see :ref:`parallel-test-execution`). When only the tests that are affected by a change are run, this section also shows how many tests can be affected and when the test impact data that this is based on was recorded (see :ref:`test-impact-analysis.selecting`).
+This section contains information about the PHPUnit version, PHP version, and PHPUnit's XML configuration file. When PHPUnit seeds random number generators, this section also shows the seed (see :ref:`textui.random-numbers`). When the tests are run in parallel, this section also shows the number of worker processes (see :ref:`parallel-test-execution`). When only the tests that are affected by a change are run, this section also shows how many tests can be affected and when the test impact data that this is based on was recorded (see :ref:`test-impact-analysis.selecting`). When the tests have been run before, this section also shows an estimate of how long running them will take (see :ref:`textui.output.runtime.estimate`).
 
 This section can be disabled using the ``--no-output`` CLI option.
+
+
+.. _textui.output.runtime.estimate:
+
+Estimated duration
+^^^^^^^^^^^^^^^^^^
+
+Before the first test is run, PHPUnit prints an estimate of how long running the tests will take:
+
+.. parsed-literal::
+
+    $ ./tools/phpunit tests
+    PHPUnit |version|.0 by Sebastian Bergmann and contributors.
+
+    Runtime:       PHP 8.5.12
+    Estimate:      about 3 seconds
+
+    ......                                                              6 / 6 (100%)
+
+    Time: 00:03.009, Memory: 12.00 MB
+
+    OK (6 tests, 6 assertions)
+
+The estimate is the sum of the durations that were recorded in the :ref:`test run history <appendixes.xml-configuration-file.phpunit.recordTestRunHistory>` when the tests were last run.
+It only considers the tests that are selected, for instance using ``--filter``, and it includes the time that is spent in methods such as ``setUp()`` and ``setUpBeforeClass()``.
+A test that was skipped when it was last run is expected to be skipped again.
+
+Nothing is known about the duration of a test that has not been run before.
+The estimate does not include such tests, but tells you how many there are:
+
+.. parsed-literal::
+
+    Estimate:      about 1 second (4 tests have not been run before)
+
+The ``Estimate`` line is not printed when none of the tests has been run before, or when the recording of the test run history is disabled.
+
+The estimate is deliberately coarse, and the actual duration can differ from it:
+
+- Only the time that it takes to run the tests is estimated. What PHPUnit does before and after that, for instance generating a code coverage report, is not included.
+- Tests take longer while code coverage is collected. The estimate is too low when code coverage is collected but was not collected when the durations were recorded, and too high in the opposite case.
+- Options that can end the test run early, such as ``--stop-on-failure`` and ``--timeout``, are not considered.
+- When the tests are run in parallel, the estimate is usually too low (see :ref:`parallel-test-execution.other-features`).
 
 
 .. _textui.output.progress:

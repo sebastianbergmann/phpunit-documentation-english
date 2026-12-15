@@ -111,7 +111,7 @@ The ``recordTestRunHistory`` Attribute
 
 Possible values: ``true`` or ``false`` (default: ``true``)
 
-This attribute configures the recording of the status and duration of each test in the ``test-run-history`` file. This is required for ordering tests by defects or duration with the ``executionOrder`` attribute (see :ref:`appendixes.xml-configuration-file.phpunit.executionOrder`).
+This attribute configures the recording of the status and duration of each test in the ``test-run-history`` file. This is required for ordering tests by defects or duration with the ``executionOrder`` attribute (see :ref:`appendixes.xml-configuration-file.phpunit.executionOrder`). PHPUnit also uses it to estimate how long running the tests will take (see :ref:`textui.output.runtime.estimate`).
 
 Use ``--do-not-record-test-run-history`` on the command line or set this attribute to ``false`` to prevent the writing of the ``test-run-history`` file.
 
