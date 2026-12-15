@@ -11,20 +11,28 @@ namespace PHPUnit\Runner\TestRunHistory;
 
 use function assert;
 use function round;
+use function sprintf;
+use PHPUnit\Event\Emitter;
 use PHPUnit\Event\Event;
 use PHPUnit\Event\Facade;
 use PHPUnit\Event\Telemetry\HRTime;
+use PHPUnit\Event\Test\AfterLastTestMethodCalled;
+use PHPUnit\Event\Test\AfterLastTestMethodFinished;
+use PHPUnit\Event\Test\BeforeFirstTestMethodCalled;
+use PHPUnit\Event\Test\BeforeFirstTestMethodFinished;
 use PHPUnit\Event\Test\ConsideredRisky;
 use PHPUnit\Event\Test\Errored;
 use PHPUnit\Event\Test\Failed;
 use PHPUnit\Event\Test\Finished;
 use PHPUnit\Event\Test\MarkedIncomplete;
 use PHPUnit\Event\Test\Passed;
-use PHPUnit\Event\Test\Prepared;
+use PHPUnit\Event\Test\PreparationStarted;
 use PHPUnit\Event\Test\PropertyFalsified;
 use PHPUnit\Event\Test\Skipped;
 use PHPUnit\Framework\InvalidArgumentException;
+use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\TestStatus\TestStatus;
+use PHPUnit\Runner\Exception;
 
 /**
  * @no-named-arguments Parameter names are not covered by the backward compatibility promise for PHPUnit
@@ -34,9 +42,31 @@ use PHPUnit\Framework\TestStatus\TestStatus;
 final class TestRunHistoryHandler
 {
     private readonly TestRunHistory $testRunHistory;
+    private readonly Emitter $emitter;
     private bool $pruneOnPersist;
-    private ?HRTime $time        = null;
-    private bool $testWasSkipped = false;
+    private ?HRTime $time         = null;
+    private bool $testWasPrepared = false;
+    private bool $testWasSkipped  = false;
+
+    /**
+     * The test class whose before-first-test methods or after-last-test
+     * methods were called last, null when the latter have finished.
+     *
+     * @var ?class-string<TestCase>
+     */
+    private ?string $testClass = null;
+
+    /**
+     * When the first of the before-first-test methods, or the first of the
+     * after-last-test methods, was called, null when they have finished.
+     */
+    private ?HRTime $timeOfHookMethods = null;
+
+    /**
+     * The time that was spent in the before-first-test methods and in the
+     * after-last-test methods of the test class so far, in seconds.
+     */
+    private float $durationOfHookMethods = 0.0;
 
     /**
      * A status loaded from a previous run must always be replaced by the
@@ -48,9 +78,10 @@ final class TestRunHistoryHandler
      */
     private array $statusesRecordedInThisRun = [];
 
-    public function __construct(TestRunHistory $testRunHistory, Facade $facade, bool $pruneOnPersist)
+    public function __construct(TestRunHistory $testRunHistory, Facade $facade, Emitter $emitter, bool $pruneOnPersist)
     {
         $this->testRunHistory = $testRunHistory;
+        $this->emitter        = $emitter;
         $this->pruneOnPersist = $pruneOnPersist;
 
         $this->registerSubscribers($facade);
@@ -66,10 +97,21 @@ final class TestRunHistoryHandler
      */
     public function testRunnerExecutionFinished(): void
     {
-        if ($this->pruneOnPersist) {
-            $this->testRunHistory->persistAndPrune();
-        } else {
-            $this->testRunHistory->persist();
+        try {
+            if ($this->pruneOnPersist) {
+                $this->testRunHistory->persistAndPrune();
+            } else {
+                $this->testRunHistory->persist();
+            }
+        } catch (Exception $e) {
+            // the tests were run: that their result cannot be recorded for
+            // the next test run must not keep it from being reported
+            $this->emitter->testRunnerTriggeredPhpunitWarning(
+                sprintf(
+                    'The test run history could not be recorded: %s',
+                    $e->getMessage(),
+                ),
+            );
         }
     }
 
@@ -80,10 +122,54 @@ final class TestRunHistoryHandler
         $this->pruneOnPersist = false;
     }
 
-    public function testPrepared(Prepared $event): void
+    public function beforeFirstTestMethodCalled(BeforeFirstTestMethodCalled $event): void
     {
-        $this->time           = $event->telemetryInfo()->time();
-        $this->testWasSkipped = false;
+        $this->hookMethodCalled($event->testClassName(), $event);
+    }
+
+    /**
+     * @throws \PHPUnit\Event\InvalidArgumentException
+     * @throws InvalidArgumentException
+     */
+    public function beforeFirstTestMethodFinished(BeforeFirstTestMethodFinished $event): void
+    {
+        $this->hookMethodsFinished($event->testClassName(), $event);
+    }
+
+    public function afterLastTestMethodCalled(AfterLastTestMethodCalled $event): void
+    {
+        $this->hookMethodCalled($event->testClassName(), $event);
+    }
+
+    /**
+     * @throws \PHPUnit\Event\InvalidArgumentException
+     * @throws InvalidArgumentException
+     */
+    public function afterLastTestMethodFinished(AfterLastTestMethodFinished $event): void
+    {
+        $this->hookMethodsFinished($event->testClassName(), $event);
+
+        // the tests of the test class may be run again in this test run, when
+        // the test class belongs to more than one test suite, for instance
+        $this->testClass = null;
+    }
+
+    /**
+     * The duration of a test is measured from here, and not from when the test
+     * was prepared, so that it includes what preparing the test costs: the
+     * before-test methods and, for a test that is run in a separate process,
+     * starting that process and the before-first-test methods called in it.
+     */
+    public function testPreparationStarted(PreparationStarted $event): void
+    {
+        $this->time            = $event->telemetryInfo()->time();
+        $this->testWasPrepared = false;
+        $this->testWasSkipped  = false;
+    }
+
+    public function testPrepared(): void
+    {
+        $this->testWasPrepared = true;
     }
 
     public function testMarkedIncomplete(MarkedIncomplete $event): void
@@ -179,12 +265,57 @@ final class TestRunHistoryHandler
         // not the cost of running the test, and a test that was not prepared
         // has no duration at all; neither must replace a duration that was
         // measured when the test actually ran
-        if (!$this->testWasSkipped && $this->time !== null) {
+        if ($this->testWasPrepared && !$this->testWasSkipped && $this->time !== null) {
             $this->testRunHistory->setTime(TestRunHistoryId::fromTest($event->test()), $this->duration($event));
         }
 
-        $this->time           = null;
-        $this->testWasSkipped = false;
+        $this->time            = null;
+        $this->testWasPrepared = false;
+        $this->testWasSkipped  = false;
+    }
+
+    /**
+     * An event is emitted for each before-first-test method and for each
+     * after-last-test method that is called, but only one when all of them
+     * have finished.
+     *
+     * @param class-string<TestCase> $testClass
+     */
+    private function hookMethodCalled(string $testClass, Event $event): void
+    {
+        if ($this->testClass !== $testClass) {
+            $this->testClass             = $testClass;
+            $this->timeOfHookMethods     = null;
+            $this->durationOfHookMethods = 0.0;
+        }
+
+        if ($this->timeOfHookMethods === null) {
+            $this->timeOfHookMethods = $event->telemetryInfo()->time();
+        }
+    }
+
+    /**
+     * The time that is spent in the before-first-test methods and in the
+     * after-last-test methods of a test class is not part of the duration of
+     * any of its tests; it is recorded for the test class.
+     *
+     * @param class-string<TestCase> $testClass
+     *
+     * @throws \PHPUnit\Event\InvalidArgumentException
+     * @throws InvalidArgumentException
+     */
+    private function hookMethodsFinished(string $testClass, Event $event): void
+    {
+        assert($this->testClass === $testClass);
+        assert($this->timeOfHookMethods !== null);
+
+        $this->durationOfHookMethods += $event->telemetryInfo()->time()->duration($this->timeOfHookMethods)->asFloat();
+        $this->timeOfHookMethods = null;
+
+        $this->testRunHistory->setTime(
+            TestRunHistoryId::fromTestClass($testClass),
+            round($this->durationOfHookMethods, 3),
+        );
     }
 
     private function recordStatus(TestRunHistoryId $id, TestStatus $status): void
@@ -216,6 +347,9 @@ final class TestRunHistoryHandler
     {
         $facade->registerSubscribers(
             new TestRunnerExecutionFinishedSubscriber($this),
+            new BeforeFirstTestMethodCalledSubscriber($this),
+            new BeforeFirstTestMethodFinishedSubscriber($this),
+            new TestPreparationStartedSubscriber($this),
             new TestPreparedSubscriber($this),
             new TestMarkedIncompleteSubscriber($this),
             new TestConsideredRiskySubscriber($this),
@@ -225,6 +359,8 @@ final class TestRunHistoryHandler
             new TestPropertyFalsifiedSubscriber($this),
             new TestSkippedSubscriber($this),
             new TestFinishedSubscriber($this),
+            new AfterLastTestMethodCalledSubscriber($this),
+            new AfterLastTestMethodFinishedSubscriber($this),
             new TestRunnerExecutionAbortedSubscriber($this),
         );
     }

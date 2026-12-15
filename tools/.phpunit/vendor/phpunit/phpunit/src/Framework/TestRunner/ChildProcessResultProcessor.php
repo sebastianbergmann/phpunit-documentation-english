@@ -28,12 +28,15 @@ use PHPUnit\Framework\Test;
 use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\TestStatus\TestStatus;
 use PHPUnit\Runner\CodeCoverage;
+use PHPUnit\Runner\TimeLimit\TimeLimitHandler;
 use PHPUnit\TestRunner\TestResult\Facade as TestResultFacade;
 use PHPUnit\TestRunner\TestResult\PassedTests;
 use Throwable;
 
 /**
  * @no-named-arguments Parameter names are not covered by the backward compatibility promise for PHPUnit
+ *
+ * @internal This class is not covered by the backward compatibility promise for PHPUnit
  */
 final readonly class ChildProcessResultProcessor
 {
@@ -159,6 +162,43 @@ final readonly class ChildProcessResultProcessor
                 ),
             );
         }
+    }
+
+    /**
+     * A child process that was still running when the time limit for the test
+     * run was exceeded was terminated and did not produce a result. The test
+     * is reported the way a test that is aborted in the test runner's process
+     * is reported.
+     *
+     * @param ?int $exitCode the exit code of the child process, or null when it was terminated by a signal
+     * @param ?int $signal   the signal that terminated the child process, or null when it was not terminated by a signal
+     */
+    public function processTerminationAtDeadline(Test $test, ?int $exitCode, ?int $signal): void
+    {
+        assert($test instanceof TestCase);
+
+        $exception = TimeLimitHandler::exceptionForAbortedTest();
+
+        $this->emitter->childProcessErrored(
+            ChildProcessReason::TestRequiringProcessIsolation,
+            'Test was run in child process that was terminated because the time limit for the test run was exceeded',
+            $exitCode,
+            $signal,
+        );
+
+        $test->setStatus(TestStatus::error($exception->getMessage()));
+
+        $valueObjectForEvents = $test->valueObjectForEvents();
+
+        $this->emitter->testErrored(
+            $valueObjectForEvents,
+            ThrowableBuilder::from($exception),
+        );
+
+        $this->emitter->testFinished(
+            $valueObjectForEvents,
+            0,
+        );
     }
 
     /**

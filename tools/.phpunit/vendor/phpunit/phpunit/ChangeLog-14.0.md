@@ -7,7 +7,10 @@ All notable changes of the PHPUnit 14.0 release series are documented in this fi
 ### Added
 
 * [#6784](https://github.com/sebastianbergmann/phpunit/pull/6784): [Parallel test execution](https://docs.phpunit.de/en/14.0/parallel-test-execution.html)
-* [#7052](https://github.com/sebastianbergmann/phpunit/pull/7052): Native support for [Property-Based Testing](https://docs.phpunit.de/en/14.0/property-based-testing.html)
+* [#6919](https://github.com/sebastianbergmann/phpunit/pull/6919): [Test Impact Analysis](https://docs.phpunit.de/en/14.0/test-impact-analysis.html)
+* [#7052](https://github.com/sebastianbergmann/phpunit/pull/7052): [Property-Based Testing](https://docs.phpunit.de/en/14.0/property-based-testing.html)
+* `#[DoNotRunInParallel]` attribute for test classes and test methods that must not be run in parallel: such a test class is run alone, before all other tests of its test suite
+* An [estimate of how long running the tests will take](https://docs.phpunit.de/en/14.0/textui.html#textui-output-runtime-estimate) is printed before the first test is run
 
 ### Changed
 
@@ -18,11 +21,15 @@ All notable changes of the PHPUnit 14.0 release series are documented in this fi
 * [#7004](https://github.com/sebastianbergmann/phpunit/issues/7004): Guarantee that tests, test suites, and hook methods are bracketed by events
 * A test that runs another test, for instance by calling `run()` on a `TestCase` object, now errors
 * `default` in the value of the `--order-by` CLI option or the `executionOrder` XML configuration attribute no longer turns the resolution of dependencies between tests back on: `--ignore-dependencies` and `resolveDependencies="false"` now take effect regardless of `default`
+* The duration of a test that is recorded in the test run history, and that is used for ordering tests by duration, now includes the time that is spent in before-test methods, for instance `setUp()`
+* Random order now uses the Xoshiro256** random number generator instead of Mt19937: the same `--random-seed` results in a different order of tests than with PHPUnit 13.5
+* The seeds that PHPUnit derives from `--random-seed` for each test, and uses to seed `mt_rand()` and `shuffle()` for instance, are now derived differently: the same `--random-seed` results in different seeds, and therefore in different random numbers, than with PHPUnit 13.5
 
 ### Deprecated
 
 * [#6538](https://github.com/sebastianbergmann/phpunit/issues/6538): `id()` and `after()` for mock object expectations
 * [#6561](https://github.com/sebastianbergmann/phpunit/issues/6561): `expectExceptionMessage()`
+* [#7218](https://github.com/sebastianbergmann/phpunit/issues/7218): `expectNotToPerformAssertions()`
 
 ### Removed
 

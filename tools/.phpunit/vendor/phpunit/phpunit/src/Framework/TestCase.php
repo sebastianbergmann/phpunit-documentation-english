@@ -814,6 +814,14 @@ abstract class TestCase extends Assert implements Reorderable, SelfDescribing, T
     }
 
     /**
+     * @internal This method is not covered by the backward compatibility promise for PHPUnit
+     */
+    final public function wasPrepared(): bool
+    {
+        return $this->wasPrepared;
+    }
+
+    /**
      * @return positive-int
      *
      * @internal This method is not covered by the backward compatibility promise for PHPUnit
@@ -1065,7 +1073,7 @@ abstract class TestCase extends Assert implements Reorderable, SelfDescribing, T
      * with #[StateMachineRule] are the steps that can be taken, whose methods
      * with #[InitializeStateMachine] are called before the first step, and
      * whose methods with #[StateMachineInvariant] are called after each step,
-     * or only after the last one with #[StateMachineInvariant(atEnd: true)].
+     * or only after the last one with #[StateMachineInvariant(true)].
      * The steps are drawn like the values that are drawn with draw(), so they
      * are replayed and shrunk together with the arguments of the property, and
      * the steps that the minimal counterexample takes are reported as PHP code
@@ -1192,8 +1200,24 @@ abstract class TestCase extends Assert implements Reorderable, SelfDescribing, T
         $this->expectExceptionCode($exception->getCode());
     }
 
+    /**
+     * @deprecated https://github.com/sebastianbergmann/phpunit/issues/7217
+     */
     final protected function expectNotToPerformAssertions(): void
     {
+        Event\Facade::emitter()->testTriggeredPhpunitDeprecation(
+            $this->valueObjectForEvents(),
+            'expectNotToPerformAssertions() is deprecated and will be removed in PHPUnit 15. ' .
+            'Use the #[DoesNotPerformAssertions] attribute instead.',
+        );
+
+        if ($this->doesNotPerformAssertions) {
+            Event\Facade::emitter()->testTriggeredPhpunitNotice(
+                $this->valueObjectForEvents(),
+                'expectNotToPerformAssertions() is redundant because the test is already expected not to perform assertions',
+            );
+        }
+
         $this->doesNotPerformAssertions = true;
     }
 

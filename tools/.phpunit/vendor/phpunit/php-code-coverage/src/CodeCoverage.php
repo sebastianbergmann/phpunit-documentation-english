@@ -140,6 +140,8 @@ final class CodeCoverage
     public function getData(bool $raw = false): ProcessedCodeCoverageData
     {
         if (!$raw) {
+            $this->addUnreportedCodeUnits();
+
             if ($this->includeUncoveredFiles) {
                 $this->addUncoveredFilesFromFilter();
             }
@@ -259,6 +261,7 @@ final class CodeCoverage
 
         $filterProcessor = new FilterProcessor;
 
+        $filterProcessor->removeDataForKnownFilesThatWereNotExecuted($rawData, $this->data);
         $filterProcessor->applyFilter($rawData, $this->filter);
 
         $analyser = $this->analyser($this->filesIn($rawData));
@@ -553,15 +556,16 @@ final class CodeCoverage
     }
 
     /**
-     * @return array{name: non-empty-string, version: non-empty-string}
+     * @return array{name: non-empty-string, version: non-empty-string, granularity: 'Line'|'LineAndBranch'|'LineBranchAndPath'}
      *
      * @internal This method is not covered by the backward compatibility promise for phpunit/php-code-coverage
      */
     public function driverInformation(): array
     {
         return [
-            'name'    => $this->driver->name(),
-            'version' => $this->driver->version(),
+            'name'        => $this->driver->name(),
+            'version'     => $this->driver->version(),
+            'granularity' => $this->driver->granularity()->name,
         ];
     }
 
@@ -580,6 +584,22 @@ final class CodeCoverage
 
         foreach ($uncoveredFilesData as $rawData) {
             $this->append($rawData, self::UNCOVERED_FILES);
+        }
+    }
+
+    private function addUnreportedCodeUnits(): void
+    {
+        $unreportedCodeUnits = (new FilterProcessor)->unreportedCodeUnits(
+            $this->filter,
+            $this->data,
+            $this->analyser(),
+            $this->useAnnotationsForIgnoringCode,
+        );
+
+        foreach ($unreportedCodeUnits as $file => $codeUnits) {
+            foreach ($codeUnits as $lines) {
+                $this->data->initializeUnreportedCodeUnit($file, $lines);
+            }
         }
     }
 

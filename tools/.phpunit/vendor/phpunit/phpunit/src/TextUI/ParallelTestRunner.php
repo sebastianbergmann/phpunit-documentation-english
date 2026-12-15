@@ -13,7 +13,6 @@ use function assert;
 use function class_exists;
 use function count;
 use function explode;
-use function get_parent_class;
 use function in_array;
 use function is_subclass_of;
 use function spl_object_id;
@@ -32,10 +31,10 @@ use PHPUnit\Framework\TestRunner\ProcessIsolation;
 use PHPUnit\Framework\TestSuite;
 use PHPUnit\Metadata\Api\Dependencies;
 use PHPUnit\Metadata\Api\Requirements;
-use PHPUnit\Metadata\Parser\Registry as MetadataRegistry;
 use PHPUnit\Runner\CodeCoverage;
 use PHPUnit\Runner\Exception as PhptException;
 use PHPUnit\Runner\Parallel\CompletedWorkUnit;
+use PHPUnit\Runner\Parallel\Exclusivity;
 use PHPUnit\Runner\Parallel\PersistentWorker;
 use PHPUnit\Runner\Parallel\PhptRunner;
 use PHPUnit\Runner\Parallel\PhptWorkUnit;
@@ -69,6 +68,10 @@ use Throwable;
  * The top-level <testsuite> elements of an XML configuration are run one after
  * another, just as they are in sequential mode: only tests that belong to the
  * same top-level test suite run concurrently with each other.
+ *
+ * The test classes of a top-level test suite that are attributed with
+ * #[DoNotRunInParallel] are run by a worker as well, but before everything else
+ * that belongs to that test suite, and one at a time.
  *
  * Apart from the parallel execution itself, this runner is a drop-in
  * replacement for the sequential TestRunner: it performs the same test suite
@@ -133,15 +136,25 @@ final class ParallelTestRunner
 
     /**
      * The chunks are run one after another; within a chunk, three kinds of
-     * units run concurrently.
+     * units run concurrently, once the units that must run alone are done.
      *
-     * Units whose tests may run in a worker process — those that are not
-     * attributed with #[DoNotRunInParallel], do not need process isolation,
-     * and do not depend on another class — are distributed across the worker
-     * pool. The data of a data-provided test does not travel to the worker:
-     * the worker invokes the data provider again and selects the data set by
-     * name (see WorkerDataProvider), so what a data provider provides never
-     * decides where a unit runs.
+     * Units that are attributed with #[DoNotRunInParallel] run alone: the
+     * author has declared that their tests must not run alongside others, for
+     * instance because they share a machine-global resource. They run in a
+     * worker process, one at a time, before anything else of the chunk is
+     * started. Were such a unit run when its turn in suite order comes, the
+     * pool and the PHPT runner would have to finish the units that they are
+     * executing and start nothing new until then, and a single unit that takes
+     * long would keep all the other workers idle. Run first, the unit does not
+     * have to wait for anything. Its results are released when its turn comes,
+     * like those of any other unit.
+     *
+     * Units whose tests may run in a worker process — those that do not need
+     * process isolation and do not depend on another class — are distributed
+     * across the worker pool. The data of a data-provided test does not travel
+     * to the worker: the worker invokes the data provider again and selects the
+     * data set by name (see WorkerDataProvider), so what a data provider
+     * provides never decides where a unit runs.
      *
      * PHPT tests are not PHPUnit\Framework\TestCase instances and cannot run in
      * a worker, so they run concurrently in the main process, each as its own
@@ -152,27 +165,24 @@ final class ParallelTestRunner
      *
      * The remaining units run one at a time in the main PHPUnit process, each
      * at the moment its suite index comes up in the aggregator's release
-     * sequence. A unit runs there when it is attributed with
-     * #[DoNotRunInParallel] (the author has declared that its tests must not run
-     * alongside others, for instance because they share a machine-global
-     * resource — such a unit runs alone: the pool and the PHPT runner first
-     * finish the units they are executing and start nothing new until the
-     * unit is done), when it is configured to run in a separate process (an
-     * isolation that a shared worker cannot provide but the main process can),
-     * or when one of its tests depends on a test of another class (whose
-     * result is only available in the main process, once the unit it belongs
-     * to has been released). Running in the main process is ordinary
+     * sequence. A unit runs there when it is configured to run in a separate
+     * process (an isolation that a shared worker cannot provide but the main
+     * process can), or when one of its tests depends on a test of another class
+     * (whose result is only available in the main process, once the unit it
+     * belongs to has been released). Running in the main process is ordinary
      * execution that behaves exactly as it would in sequential mode — but it
      * is not what the author of a test suite that opted into parallel
      * execution expects, so a unit that runs there because of a dependency on
      * a test of another class is reported with a test runner notice that
-     * names the reason. Process isolation and #[DoNotRunInParallel] are
-     * deliberate choices and are not reported. Any remaining standalone
-     * test — one that is neither a TestCase nor a PHPT test — is run the same
-     * way, at its own suite index. Unless it must run alone, a unit that runs
-     * in the main process runs alongside the units that are executing in the
-     * worker pool and the PHPT runner, which go on being advanced while it
-     * waits for a child process (see runPendingUnit()).
+     * names the reason. Process isolation is a deliberate choice and is not
+     * reported. Any remaining standalone test — one that is neither a TestCase
+     * nor a PHPT test — is run the same way, at its own suite index. A unit
+     * that runs in the main process runs alongside the units that are executing
+     * in the worker pool and the PHPT runner, which go on being advanced while
+     * it waits for a child process (see runPendingUnit()). One that is also
+     * attributed with #[DoNotRunInParallel] runs alone nevertheless. It cannot
+     * run before its turn, so it is run once the pool and the PHPT runner have
+     * finished what they are executing, and they start nothing new until then.
      *
      * In sequential mode, TestSuite::run() wraps every suite's tests in a pair
      * of "test suite started" / "test suite finished" events. The workers and
@@ -211,12 +221,13 @@ final class ParallelTestRunner
             CodeCoverage::instance(),
             static function (): bool
             {
-                return TestResultFacade::shouldStop();
+                return TestResultFacade::shouldStopForWhatWasCollected();
             },
             DefaultPrinter::standardError(),
         );
 
         $processIsolation = new ProcessIsolation(Event\Facade::emitter());
+        $exclusivity      = new Exclusivity;
 
         $runs           = [];
         $poolIsNeeded   = false;
@@ -227,6 +238,7 @@ final class ParallelTestRunner
 
         foreach ($chunks as $chunk) {
             $parallel  = [];
+            $exclusive = [];
             $inProcess = [];
 
             foreach ($chunk['units'] as $unit) {
@@ -236,7 +248,7 @@ final class ParallelTestRunner
                     $testCases = $this->testCasesOf($unit);
                 }
 
-                $mustNotRunInParallel     = $unit instanceof TestClassWorkUnit && $this->mustNotRunInParallel($unit, $testCases);
+                $mustNotRunInParallel     = $unit instanceof TestClassWorkUnit && $this->mustNotRunInParallel($testCases, $exclusivity);
                 $requiresProcessIsolation = $unit instanceof TestClassWorkUnit && $this->requiresProcessIsolation($testCases, $processIsolation);
 
                 // A unit that runs in the main process for a reason its
@@ -244,13 +256,13 @@ final class ParallelTestRunner
                 // notice that names the reason, so that the author can act
                 // on it. Process isolation, whether it is configured for the
                 // whole run or requested with #[RunInSeparateProcess] or
-                // #[RunTestsInSeparateProcesses], and #[DoNotRunInParallel]
-                // are deliberate choices and are not reported; a dependency
-                // on a test of another class is a property of the tests that
-                // their author may not know disqualifies them from a worker.
+                // #[RunTestsInSeparateProcesses], is a deliberate choice and
+                // is not reported; a dependency on a test of another class is
+                // a property of the tests that their author may not know
+                // disqualifies them from a worker.
                 $reason = null;
 
-                if ($unit instanceof TestClassWorkUnit && !$requiresProcessIsolation && !$mustNotRunInParallel) {
+                if ($unit instanceof TestClassWorkUnit && !$requiresProcessIsolation) {
                     $reason = $this->crossClassDependencyOf($unit, $testCases);
 
                     if ($reason === null && isset($classesDependedUponFromOtherClasses[$unit->className()])) {
@@ -259,9 +271,7 @@ final class ParallelTestRunner
                 }
 
                 if ($unit instanceof TestClassWorkUnit &&
-                    ($requiresProcessIsolation ||
-                     $mustNotRunInParallel ||
-                     $reason !== null)) {
+                    ($requiresProcessIsolation || $reason !== null)) {
                     if ($reason !== null) {
                         Event\Facade::emitter()->testRunnerTriggeredPhpunitNotice(
                             sprintf(
@@ -277,7 +287,9 @@ final class ParallelTestRunner
                     // the release sequence, which keeps the output in global
                     // suite order. A unit whose class is attributed with
                     // #[DoNotRunInParallel] additionally runs alone: nothing
-                    // else may be executing while it runs (see runChunk()).
+                    // else may be executing while it runs, and as it cannot
+                    // run before its turn, what is executing then has to
+                    // finish first (see runChunk()).
                     $index = $unit->index();
 
                     $this->inProcessUnits[$index] = $unit;
@@ -294,7 +306,11 @@ final class ParallelTestRunner
                     continue;
                 }
 
-                $parallel[] = $unit;
+                if ($mustNotRunInParallel) {
+                    $exclusive[] = $unit;
+                } else {
+                    $parallel[] = $unit;
+                }
 
                 if ($unit instanceof TestClassWorkUnit && $this->requiresXdebug($unit, $testCases)) {
                     $requiresXdebug = true;
@@ -316,7 +332,7 @@ final class ParallelTestRunner
             }
             // @codeCoverageIgnoreEnd
 
-            if ($parallel !== []) {
+            if ($parallel !== [] || $exclusive !== []) {
                 $poolIsNeeded = true;
             }
 
@@ -327,6 +343,7 @@ final class ParallelTestRunner
             $runs[] = [
                 'suite'                        => Event\TestSuite\TestSuiteBuilder::from($chunk['suite']),
                 'parallel'                     => $scheduler->schedule($parallel),
+                'exclusive'                    => $exclusive,
                 'phpt'                         => $scheduler->schedule($chunk['phpt']),
                 'inProcess'                    => $inProcess,
                 'suiteEnvelopeIsEmittedByUnit' => $this->suiteEnvelopeIsEmittedByUnit($chunk),
@@ -407,7 +424,7 @@ final class ParallelTestRunner
 
         try {
             foreach ($runs as $run) {
-                if ($this->runChunk($run['suite'], $run['parallel'], $run['phpt'], $run['inProcess'], $run['suiteEnvelopeIsEmittedByUnit'], $pool, $phptRunner, $aggregator)) {
+                if ($this->runChunk($run['suite'], $run['parallel'], $run['exclusive'], $run['phpt'], $run['inProcess'], $run['suiteEnvelopeIsEmittedByUnit'], $pool, $phptRunner, $aggregator)) {
                     // The run was stopped early; the remaining chunks are
                     // abandoned, exactly as the sequential runner does not
                     // start another test suite once it has decided to stop.
@@ -443,6 +460,10 @@ final class ParallelTestRunner
      * the release sequence reaches their indexes, between two polling rounds,
      * so that the pool and the PHPT runner can be advanced while they run.
      *
+     * The chunk's units that must run alone come before all of that: the pool
+     * runs them first, and until it is done with them, neither a PHPT test nor
+     * an in-process unit is started.
+     *
      * The chunk's in-process units are registered with the aggregator here,
      * not before the chunks run: were the units of every chunk registered up
      * front, the release sequence — which knows suite indexes but no chunk
@@ -464,10 +485,11 @@ final class ParallelTestRunner
      * soon as the stop condition holds.
      *
      * @param list<WorkUnit>                                                                  $parallel
+     * @param list<WorkUnit>                                                                  $exclusive
      * @param list<PhptWorkUnit>                                                              $phpt
      * @param list<array{index: non-negative-int, exclusive: bool, runner: callable(): void}> $inProcess
      */
-    private function runChunk(Event\TestSuite\TestSuite $suiteValueObject, array $parallel, array $phpt, array $inProcess, bool $suiteEnvelopeIsEmittedByUnits, ?WorkerPool $pool, ?PhptRunner $phptRunner, ResultAggregator $aggregator): bool
+    private function runChunk(Event\TestSuite\TestSuite $suiteValueObject, array $parallel, array $exclusive, array $phpt, array $inProcess, bool $suiteEnvelopeIsEmittedByUnits, ?WorkerPool $pool, ?PhptRunner $phptRunner, ResultAggregator $aggregator): bool
     {
         if (!$suiteEnvelopeIsEmittedByUnits) {
             Event\Facade::emitter()->testSuiteStarted($suiteValueObject);
@@ -479,7 +501,7 @@ final class ParallelTestRunner
 
         $activePool = null;
 
-        if ($parallel !== []) {
+        if ($parallel !== [] || $exclusive !== []) {
             assert($pool !== null);
 
             $pool->begin(
@@ -496,6 +518,7 @@ final class ParallelTestRunner
                 {
                     return $aggregator->discardStreamedEventsFor($unit->index());
                 },
+                $exclusive,
             );
 
             $activePool = $pool;
@@ -530,7 +553,7 @@ final class ParallelTestRunner
             // right now are halted and their results discarded — their
             // results would be for tests that a sequential run would not have
             // run.
-            if (TestResultFacade::shouldStop()) {
+            if (TestResultFacade::shouldStopForWhatWasCollected()) {
                 $this->halt($activePool, $activePhptRunner, $aggregator);
 
                 $aborted = true;
@@ -559,11 +582,12 @@ final class ParallelTestRunner
                 continue;
             }
 
-            // A unit that must run alone — its class is attributed with
-            // #[DoNotRunInParallel] — has reached its turn in the release
-            // sequence: it runs once the pool and the PHPT runner have
-            // nothing executing anymore. Until then, neither starts new
-            // work, so that the units that are executing drain away.
+            // A unit that runs in the main process and must run alone — its
+            // class is attributed with #[DoNotRunInParallel] — has reached its
+            // turn in the release sequence: it runs once the pool and the PHPT
+            // runner have nothing executing anymore. Until then, neither
+            // starts new work, so that the units that are executing drain
+            // away.
             $exclusiveUnitIsPending = $aggregator->hasPendingExclusiveUnit();
 
             if ($exclusiveUnitIsPending &&
@@ -576,9 +600,11 @@ final class ParallelTestRunner
 
             // Any other unit that runs in the main process runs as soon as it
             // has reached its turn, alongside the units that are executing,
-            // unless a PHPT test that must run alone is running.
+            // unless the pool still has units that must run alone or a PHPT
+            // test that must run alone is running.
             if (!$exclusiveUnitIsPending &&
                 $aggregator->hasPendingUnit() &&
+                ($activePool === null || !$activePool->hasUnfinishedExclusiveUnits()) &&
                 ($activePhptRunner === null || !$activePhptRunner->isRunningExclusiveTest())) {
                 $this->runPendingUnit($activePool, $activePhptRunner, $aggregator);
 
@@ -596,7 +622,12 @@ final class ParallelTestRunner
                 $progressed = true;
             }
 
-            if ($activePhptRunner !== null && $activePhptRunner->tick(!$exclusiveUnitIsPending)) {
+            // While the pool has units that must run alone, no PHPT test is
+            // started.
+            $mayStart = !$exclusiveUnitIsPending &&
+                ($activePool === null || !$activePool->hasUnfinishedExclusiveUnits());
+
+            if ($activePhptRunner !== null && $activePhptRunner->tick($mayStart)) {
                 $progressed = true;
             }
 
@@ -621,7 +652,7 @@ final class ParallelTestRunner
         // The chunk's very last releases may have tripped the stop condition
         // after the loop's final check; the remaining chunks are then
         // abandoned just the same.
-        if (!$aborted && TestResultFacade::shouldStop()) {
+        if (!$aborted && TestResultFacade::shouldStopForWhatWasCollected()) {
             $aborted = true;
         }
 
@@ -765,7 +796,7 @@ final class ParallelTestRunner
         }
         // @codeCoverageIgnoreEnd
 
-        $mayStart = !TestResultFacade::shouldStop() && !TimeLimitHandler::deadlineHasPassed();
+        $mayStart = !TestResultFacade::shouldStopForWhatWasCollected() && !TimeLimitHandler::deadlineHasPassed();
 
         try {
             if ($pool !== null) {
@@ -852,20 +883,10 @@ final class ParallelTestRunner
      *
      * @param list<TestCase> $testCases
      */
-    private function mustNotRunInParallel(TestClassWorkUnit $unit, array $testCases): bool
+    private function mustNotRunInParallel(array $testCases, Exclusivity $exclusivity): bool
     {
-        $className = $unit->className();
-
-        $class = $className;
-
-        do {
-            if (MetadataRegistry::parser()->forClass($class)->isDoNotRunInParallel()->isNotEmpty()) {
-                return true;
-            }
-        } while (($class = get_parent_class($class)) !== false);
-
         foreach ($testCases as $test) {
-            if (MetadataRegistry::parser()->forMethod($className, $test->name())->isDoNotRunInParallel()->isNotEmpty()) {
+            if ($exclusivity->isRequestedFor($test)) {
                 return true;
             }
         }

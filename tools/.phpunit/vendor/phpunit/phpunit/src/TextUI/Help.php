@@ -334,6 +334,8 @@ final class Help
                 ['spacer' => ''],
 
                 ['arg' => '--compact', 'desc' => 'Replace default progress and result output with compact format'],
+                ['arg' => '--json', 'desc' => 'Replace all output with the result of the test run as a single JSON document'],
+                ['arg' => '--details-limit <n>', 'desc' => 'For --compact and --json: limit each message, stack trace, and test output to <n> characters'],
                 ['arg' => '--teamcity', 'desc' => 'Replace default progress and result output with TeamCity format'],
                 ['arg' => '--testdox', 'desc' => 'Replace default result output with TestDox format'],
                 ['arg' => '--testdox-summary', 'desc' => 'Repeat TestDox output for tests with errors, failures, or issues'],
@@ -344,6 +346,7 @@ final class Help
             ],
 
             'Logging' => [
+                ['arg' => '--log-json <file>', 'desc' => 'Write result of the test run as a single JSON document to file'],
                 ['arg' => '--log-junit <file>', 'desc' => 'Write test results in JUnit XML format to file'],
                 ['arg' => '--log-otr <file>', 'desc' => 'Write test results in Open Test Reporting XML format to file'],
                 ['arg' => '--log-teamcity <file>', 'desc' => 'Write test results in TeamCity format to file'],
@@ -363,6 +366,7 @@ final class Help
                 ['arg' => '--without-class-view', 'desc' => 'Render code coverage report in HTML format without class view'],
                 ['arg' => '--without-file-view', 'desc' => 'Render code coverage report in HTML format without file view'],
                 ['arg' => '--coverage-jsonl <dir>', 'desc' => 'Write code coverage report in JSONL format to directory'],
+                ['arg' => '--gaps-only', 'desc' => 'Option for code coverage report in JSONL format: only report what is not covered'],
                 ['arg' => '--coverage-php <file>', 'desc' => 'Write serialized code coverage data to file'],
                 ['arg' => '--coverage-text=<file>', 'desc' => 'Write code coverage report in text format to file [default: standard output]'],
                 ['arg' => '--only-summary-for-coverage-text', 'desc' => 'Option for code coverage report in text format: only show summary'],

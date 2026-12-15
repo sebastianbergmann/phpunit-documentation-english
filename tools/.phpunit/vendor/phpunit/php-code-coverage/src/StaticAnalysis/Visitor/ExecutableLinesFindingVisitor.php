@@ -12,6 +12,7 @@ namespace SebastianBergmann\CodeCoverage\StaticAnalysis;
 use function array_any;
 use function array_diff_key;
 use function array_intersect_key;
+use function array_pop;
 use function assert;
 use function count;
 use function ctype_space;
@@ -26,6 +27,7 @@ use function str_replace;
 use function strtolower;
 use function trim;
 use PhpParser\Node;
+use PhpParser\NodeFinder;
 use PhpParser\NodeVisitorAbstract;
 
 /**
@@ -55,7 +57,9 @@ use PhpParser\NodeVisitorAbstract;
  * After traversal, two cleanup passes run in {@see afterTraverse()}:
  *
  *  - Blank lines and lines whose only content matches a tracked comment are
- *    removed from the executable map.
+ *    removed from the executable map. The blank line that follows the opening
+ *    line of a heredoc or nowdoc is kept: PHP attributes the heredoc or
+ *    nowdoc to that line.
  *  - The {@see $unsets} map is applied destructively to the executable map,
  *    and {@see $branchOperatorLines} is intersected with the result so it
  *    cannot reference lines no longer in the executable map.
@@ -101,6 +105,7 @@ final class ExecutableLinesFindingVisitor extends NodeVisitorAbstract
     ];
     private int $nextBranch = 0;
     private readonly string $source;
+    private readonly NodeFinder $nodeFinder;
 
     /**
      * @var LinesType
@@ -158,19 +163,71 @@ final class ExecutableLinesFindingVisitor extends NodeVisitorAbstract
     private int $propertyHookDepth         = 0;
 
     /**
+     * Depth of the nesting in expressions that the compiler tries to evaluate
+     * before it compiles them: the elements of an array literal, the
+     * conditions of the arms of a match expression, and the initializer of a
+     * static variable. A constant that is substituted by that evaluation is
+     * no longer attributed to its own line, and neither is the opcode of the
+     * operator it is an operand of ($b !== null, for instance).
+     */
+    private int $constantEvaluationDepth = 0;
+
+    /**
+     * @var list<int> the depth of the enclosing functions, methods, closures,
+     *                and property hooks, which are compiled separately
+     */
+    private array $constantEvaluationDepthStack = [];
+
+    /**
+     * @var array<int, true> keyed by spl_object_id(), the conditions of the
+     *                       arms of match expressions
+     */
+    private array $matchConditions = [];
+
+    /**
      * @var array<int, true> keyed by spl_object_id() of expressions that are
      *                       the value of an array literal element
      */
     private array $arrayItemValues = [];
 
+    /**
+     * @var array<int, true> keyed by line number, the lines on which an
+     *                       expression statement or a return statement starts
+     */
+    private array $statementStartLines = [];
+
+    /**
+     * @var array<int, true> keyed by spl_object_id() of the property fetches,
+     *                       array accesses, and method calls in the operand
+     *                       of ??, isset(), and empty(), which PHP may read
+     *                       without warnings
+     */
+    private array $expressionsReadQuietly = [];
+
+    /**
+     * @var array<int, true> keyed by line number, the lines that follow the
+     *                       opening line of a heredoc or nowdoc
+     */
+    private array $linesThatFollowOpeningLineOfHeredocOrNowdoc = [];
+
     public function __construct(string $source)
     {
-        $this->source = str_replace("\r\n", "\n", $source);
+        $this->source     = str_replace("\r\n", "\n", $source);
+        $this->nodeFinder = new NodeFinder;
     }
 
     public function enterNode(Node $node): null
     {
         $this->rememberNodePosition($node);
+
+        if ($node instanceof Node\FunctionLike) {
+            $this->constantEvaluationDepthStack[] = $this->constantEvaluationDepth;
+            $this->constantEvaluationDepth        = 0;
+        }
+
+        if ($this->isEvaluatedBeforeItIsCompiled($node)) {
+            $this->constantEvaluationDepth++;
+        }
 
         if ($node instanceof Node\ArrayItem) {
             if ($node->unpack) {
@@ -184,7 +241,18 @@ final class ExecutableLinesFindingVisitor extends NodeVisitorAbstract
             $this->propertyHookDepth++;
         }
 
+        if ($node instanceof Node\Stmt\Expression ||
+            $node instanceof Node\Stmt\Return_) {
+            $this->statementStartLines[$node->getStartLine()] = true;
+        }
+
+        $this->rememberExpressionsReadQuietly($node);
+
         $this->collectMatchingComments($node);
+
+        if ($this->isHeredocOrNowdoc($node)) {
+            $this->linesThatFollowOpeningLineOfHeredocOrNowdoc[$node->getStartLine() + 1] = true;
+        }
 
         if ($node instanceof Node\Scalar\String_ ||
             $node instanceof Node\InterpolatedStringPart) {
@@ -258,6 +326,15 @@ final class ExecutableLinesFindingVisitor extends NodeVisitorAbstract
             return null;
         }
 
+        if ($node instanceof Node\Expr\BinaryOp\BooleanAnd ||
+            $node instanceof Node\Expr\BinaryOp\LogicalAnd ||
+            $node instanceof Node\Expr\BinaryOp\BooleanOr ||
+            $node instanceof Node\Expr\BinaryOp\LogicalOr) {
+            $this->enterShortCircuitingOperator($node);
+
+            return null;
+        }
+
         if ($node instanceof Node\Stmt\If_ ||
             $node instanceof Node\Stmt\ElseIf_) {
             $this->enterConditional($node);
@@ -309,16 +386,32 @@ final class ExecutableLinesFindingVisitor extends NodeVisitorAbstract
 
             $this->setLineBranch($node->getStartLine(), $node->getEndLine(), $branch);
 
+            if ($node instanceof Node\Expr\NullsafeMethodCall) {
+                $this->enterNullsafe($node);
+            }
+
             return null;
         }
 
         $this->enterDefault($node);
+
+        if ($node instanceof Node\Expr\NullsafePropertyFetch) {
+            $this->enterNullsafe($node);
+        }
 
         return null;
     }
 
     public function leaveNode(Node $node): null
     {
+        if ($this->isEvaluatedBeforeItIsCompiled($node)) {
+            $this->constantEvaluationDepth--;
+        }
+
+        if ($node instanceof Node\FunctionLike) {
+            $this->constantEvaluationDepth = array_pop($this->constantEvaluationDepthStack) ?? 0;
+        }
+
         if ($node instanceof Node\ArrayItem && $node->unpack) {
             $this->spreadDepth--;
         }
@@ -381,14 +474,41 @@ final class ExecutableLinesFindingVisitor extends NodeVisitorAbstract
         }
     }
 
+    /**
+     * The lines between the first and the last line of a string that spans
+     * multiple lines carry no opcode.
+     *
+     * A heredoc or nowdoc is the exception: PHP attributes it to the line
+     * that follows its opening line, and the opcodes of its statement that
+     * are compiled after it are attributed to that line as well (the RETURN
+     * of return <<<'TEXT', for instance). That line is kept, so that the
+     * other lines of the statement can get their status from it.
+     */
     private function stripMultilineStringInterior(Node $node): void
     {
         $startLine = $node->getStartLine() + 1;
         $endLine   = $node->getEndLine() - 1;
 
+        if ($this->isHeredocOrNowdoc($node)) {
+            $startLine++;
+        }
+
         for ($line = $startLine; $line <= $endLine; $line++) {
             unset($this->executableLinesGroupedByBranch[$line]);
         }
+    }
+
+    private function isHeredocOrNowdoc(Node $node): bool
+    {
+        if (!$node instanceof Node\Scalar\String_ &&
+            !$node instanceof Node\Scalar\InterpolatedString) {
+            return false;
+        }
+
+        $kind = $node->getAttribute('kind');
+
+        return $kind === Node\Scalar\String_::KIND_HEREDOC ||
+               $kind === Node\Scalar\String_::KIND_NOWDOC;
     }
 
     private function isAlwaysIgnored(Node $node): bool
@@ -403,6 +523,10 @@ final class ExecutableLinesFindingVisitor extends NodeVisitorAbstract
     private function enterMatch(Node\Expr\Match_ $node): void
     {
         foreach ($node->arms as $arm) {
+            foreach ($arm->conds ?? [] as $cond) {
+                $this->matchConditions[spl_object_id($cond)] = true;
+            }
+
             $this->setLineBranch(
                 $arm->body->getStartLine(),
                 $arm->body->getEndLine(),
@@ -693,6 +817,253 @@ final class ExecutableLinesFindingVisitor extends NodeVisitorAbstract
     }
 
     /**
+     * The line of the right operand of a && or || that spans multiple lines
+     * gets a branch of its own: the right operand is not evaluated when the
+     * left operand decides the result, and its line must then not get its
+     * status from the other lines of the statement.
+     *
+     * Whether this has an effect depends on what the driver reports. Xdebug
+     * and PCOV only report the line of the last operand of an assignment or
+     * of an expression statement as not executed: the line of any other
+     * right operand also holds an opcode that is executed when the operand is
+     * not evaluated (the jump of the operator that follows, or the opcode
+     * that returns the result). PCOV reports more of these lines as not
+     * executed when the optimizer of OPcache is enabled.
+     *
+     * The grouping is kept wherever the line of an operand may not carry an
+     * opcode of its own, as that line could then no longer get its status
+     * from the other lines of the statement.
+     */
+    private function enterShortCircuitingOperator(Node\Expr\BinaryOp $node): void
+    {
+        $this->enterDefault($node);
+
+        if ($this->spreadDepth > 0 || $this->constantEvaluationDepth > 0) {
+            return;
+        }
+
+        $line     = $node->right->getStartLine();
+        $leftLine = $node->left->getEndLine();
+
+        if ($line <= $leftLine ||
+            $line !== $node->right->getEndLine() ||
+            !isset($this->executableLinesGroupedByBranch[$line], $this->executableLinesGroupedByBranch[$leftLine])) {
+            return;
+        }
+
+        // The line of the right operand may be the first line of a range of
+        // lines that was grouped before (the body of an arrow function, an
+        // arm of a ternary operator or of a match expression): the other
+        // lines of that range can only get their status from that line
+        if ($this->executableLinesGroupedByBranch[$line] !== $this->executableLinesGroupedByBranch[$leftLine]) {
+            return;
+        }
+
+        if (!$this->containsVariable($node->left) ||
+            !$this->containsVariable($node->right)) {
+            return;
+        }
+
+        if (($node instanceof Node\Expr\BinaryOp\BooleanOr || $node instanceof Node\Expr\BinaryOp\LogicalOr) &&
+            !$this->lineOfOperandBeforeJumpHasStatusOfItsOwn($node->left)) {
+            return;
+        }
+
+        $this->executableLinesGroupedByBranch[$line] = ++$this->nextBranch;
+    }
+
+    /**
+     * The lines of a nullsafe method call or property fetch that starts on a
+     * line of its own get a branch of their own: the method is not called,
+     * and the property is not fetched, when the object is null, and these
+     * lines must then not get their status from the lines before them.
+     *
+     * The grouping is kept when the line the object expression ends on may
+     * depend on these lines for its status, see
+     * {@see lineOfOperandBeforeJumpHasStatusOfItsOwn()}.
+     */
+    private function enterNullsafe(Node\Expr\NullsafeMethodCall|Node\Expr\NullsafePropertyFetch $node): void
+    {
+        if ($this->spreadDepth > 0 || $this->constantEvaluationDepth > 0) {
+            return;
+        }
+
+        $objectLine = $node->var->getEndLine();
+        $startLine  = $node->name->getStartLine();
+        $endLine    = $node->getEndLine();
+
+        if ($startLine <= $objectLine ||
+            !isset($this->executableLinesGroupedByBranch[$startLine], $this->executableLinesGroupedByBranch[$objectLine])) {
+            return;
+        }
+
+        if (isset($this->expressionsReadQuietly[spl_object_id($node)]) ||
+            !$this->lineOfOperandBeforeJumpHasStatusOfItsOwn($node->var)) {
+            return;
+        }
+
+        $branch = $this->executableLinesGroupedByBranch[$objectLine];
+
+        for ($line = $startLine; $line <= $endLine; $line++) {
+            if (!isset($this->executableLinesGroupedByBranch[$line]) ||
+                $this->executableLinesGroupedByBranch[$line] !== $branch) {
+                return;
+            }
+        }
+
+        $branch = ++$this->nextBranch;
+
+        for ($line = $startLine; $line <= $endLine; $line++) {
+            $this->executableLinesGroupedByBranch[$line] = $branch;
+        }
+    }
+
+    /**
+     * Xdebug does not report every opcode as executed: not the jump of ||
+     * (JMPNZ_EX) and of the nullsafe operator (JMP_NULL), not the opcodes of
+     * isset(), a static property, and clone, and not the opcodes of a
+     * property fetch or an array access that is read without warnings. A
+     * variable is not compiled to an opcode of its own.
+     *
+     * The line of the left operand of ||, or of the object of a nullsafe
+     * operator, on which no opcode is executed that Xdebug reports can only
+     * get its status from the line of the right operand, or of the method
+     * call or property fetch: PHP attributes the opcode that uses the value
+     * of the expression to that line, and that opcode is always executed.
+     *
+     * Such a line has a status of its own when a statement starts on it, or
+     * when the operand is compiled to an opcode that is executed whenever
+     * the line is reached and that Xdebug and PCOV report. The jump of &&
+     * (JMPZ_EX) is reported.
+     */
+    private function lineOfOperandBeforeJumpHasStatusOfItsOwn(Node\Expr $operand): bool
+    {
+        $line = $operand->getEndLine();
+
+        if (isset($this->statementStartLines[$line])) {
+            return true;
+        }
+
+        // The left operand of || is evaluated whenever the || is
+        if ($operand instanceof Node\Expr\BinaryOp\BooleanOr ||
+            $operand instanceof Node\Expr\BinaryOp\LogicalOr) {
+            return $this->lineOfOperandBeforeJumpHasStatusOfItsOwn($operand->left);
+        }
+
+        if ($operand instanceof Node\Expr\MethodCall ||
+            $operand instanceof Node\Expr\NullsafeMethodCall ||
+            $operand instanceof Node\Expr\PropertyFetch ||
+            $operand instanceof Node\Expr\NullsafePropertyFetch ||
+            $operand instanceof Node\Expr\ArrayDimFetch) {
+            return $this->lineOfChainHasStatusOfItsOwn($operand, $line);
+        }
+
+        return $operand instanceof Node\Expr\FuncCall ||
+               $operand instanceof Node\Expr\StaticCall ||
+               $operand instanceof Node\Expr\New_ ||
+               $operand instanceof Node\Expr\Assign ||
+               $operand instanceof Node\Expr\BooleanNot ||
+               $operand instanceof Node\Expr\Instanceof_ ||
+               $operand instanceof Node\Expr\Ternary ||
+               $operand instanceof Node\Expr\Cast\Bool_ ||
+               $operand instanceof Node\Expr\BinaryOp\BooleanAnd ||
+               $operand instanceof Node\Expr\BinaryOp\LogicalAnd ||
+               $operand instanceof Node\Expr\BinaryOp\Coalesce ||
+               $operand instanceof Node\Expr\BinaryOp\Identical ||
+               $operand instanceof Node\Expr\BinaryOp\NotIdentical ||
+               $operand instanceof Node\Expr\BinaryOp\Equal ||
+               $operand instanceof Node\Expr\BinaryOp\NotEqual ||
+               $operand instanceof Node\Expr\BinaryOp\Smaller ||
+               $operand instanceof Node\Expr\BinaryOp\SmallerOrEqual ||
+               $operand instanceof Node\Expr\BinaryOp\Greater ||
+               $operand instanceof Node\Expr\BinaryOp\GreaterOrEqual;
+    }
+
+    /**
+     * A method call, a property fetch, and an array access are compiled to
+     * an opcode that Xdebug reports, unless they are read without warnings.
+     * That opcode is not executed when a nullsafe operator before it in the
+     * chain skips the rest of the chain. When the object of that nullsafe
+     * operator ends on the same line, the line is reached nevertheless, and
+     * only has a status of its own when that object has.
+     *
+     * @param Node\Expr\ArrayDimFetch|Node\Expr\MethodCall|Node\Expr\NullsafeMethodCall|Node\Expr\NullsafePropertyFetch|Node\Expr\PropertyFetch $chain
+     */
+    private function lineOfChainHasStatusOfItsOwn(Node\Expr $chain, int $line): bool
+    {
+        if (isset($this->expressionsReadQuietly[spl_object_id($chain)])) {
+            return false;
+        }
+
+        $expr = $chain;
+
+        while ($expr instanceof Node\Expr\MethodCall ||
+               $expr instanceof Node\Expr\NullsafeMethodCall ||
+               $expr instanceof Node\Expr\PropertyFetch ||
+               $expr instanceof Node\Expr\NullsafePropertyFetch ||
+               $expr instanceof Node\Expr\ArrayDimFetch) {
+            if (($expr instanceof Node\Expr\NullsafeMethodCall || $expr instanceof Node\Expr\NullsafePropertyFetch) &&
+                $expr->var->getEndLine() === $line) {
+                return $this->lineOfOperandBeforeJumpHasStatusOfItsOwn($expr->var);
+            }
+
+            $expr = $expr->var;
+        }
+
+        return true;
+    }
+
+    /**
+     * PHP reads the operand of ??, isset(), and empty() without warnings for
+     * an undefined variable, property, or array element: a property fetch or
+     * an array access in such an operand is compiled to another opcode.
+     */
+    private function rememberExpressionsReadQuietly(Node $node): void
+    {
+        $expressions = [];
+
+        if ($node instanceof Node\Expr\BinaryOp\Coalesce) {
+            $expressions[] = $node->left;
+        } elseif ($node instanceof Node\Expr\AssignOp\Coalesce) {
+            $expressions[] = $node->var;
+        } elseif ($node instanceof Node\Expr\Isset_) {
+            $expressions = $node->vars;
+        } elseif ($node instanceof Node\Expr\Empty_) {
+            $expressions[] = $node->expr;
+        }
+
+        foreach ($expressions as $expr) {
+            while ($expr instanceof Node\Expr\MethodCall ||
+                   $expr instanceof Node\Expr\NullsafeMethodCall ||
+                   $expr instanceof Node\Expr\PropertyFetch ||
+                   $expr instanceof Node\Expr\NullsafePropertyFetch ||
+                   $expr instanceof Node\Expr\ArrayDimFetch) {
+                $this->expressionsReadQuietly[spl_object_id($expr)] = true;
+
+                $expr = $expr->var;
+            }
+        }
+    }
+
+    /**
+     * An expression that does not contain a variable may be evaluated when
+     * the file is compiled: the compiler substitutes constants and folds
+     * operators that are applied to them (\PHP_VERSION_ID >= 80100, -1, ...),
+     * and the optimizer of OPcache evaluates calls such as
+     * \function_exists('name') and \defined('NAME'). The line of such an
+     * expression then carries no opcode and can only get its status from
+     * another line of its branch.
+     */
+    private function containsVariable(Node\Expr $expr): bool
+    {
+        return null !== $this->nodeFinder->findFirst(
+            $expr,
+            static fn (Node $node): bool => $node instanceof Node\Expr\Variable ||
+                                            $node instanceof Node\Expr\StaticPropertyFetch,
+        );
+    }
+
+    /**
      * @param Node\Stmt\ElseIf_|Node\Stmt\If_ $node
      */
     private function enterConditional(Node $node): void
@@ -815,6 +1186,13 @@ final class ExecutableLinesFindingVisitor extends NodeVisitorAbstract
         }
     }
 
+    private function isEvaluatedBeforeItIsCompiled(Node $node): bool
+    {
+        return $node instanceof Node\ArrayItem ||
+               $node instanceof Node\StaticVar ||
+               isset($this->matchConditions[spl_object_id($node)]);
+    }
+
     private function rememberArrayItemValue(Node\Expr $node): void
     {
         $this->arrayItemValues[spl_object_id($node)] = true;
@@ -931,7 +1309,11 @@ final class ExecutableLinesFindingVisitor extends NodeVisitorAbstract
             $lineNumber = $i + 1;
 
             if ($line === '' || ctype_space($line)) {
-                unset($this->executableLinesGroupedByBranch[$lineNumber]);
+                // A heredoc or nowdoc that starts with a blank line is
+                // attributed to that line
+                if (!isset($this->linesThatFollowOpeningLineOfHeredocOrNowdoc[$lineNumber])) {
+                    unset($this->executableLinesGroupedByBranch[$lineNumber]);
+                }
 
                 continue;
             }

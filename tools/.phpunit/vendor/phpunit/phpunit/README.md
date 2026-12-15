@@ -62,14 +62,12 @@ Here is a list of all components that are primarily developed and maintained by 
 
 In addition to the components listed above, PHPUnit depends on the components listed below:
 
-* [myclabs/deep-copy](https://github.com/myclabs/DeepCopy)
 * [nikic/php-parser](https://github.com/nikic/php-parser)
 * [staabm/side-effects-detector](https://github.com/staabm/side-effects-detector)
 
 These tools are used to develop PHPUnit:
 
 * [Composer](https://getcomposer.org/)
-* [Phive](https://phar.io/)
 * [PHP-CS-Fixer](https://cs.symfony.com/)
 * [PHP-Scoper](https://github.com/humbug/php-scoper)
 * [PHPStan](https://phpstan.org/)
