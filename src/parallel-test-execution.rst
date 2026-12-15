@@ -434,8 +434,9 @@ Test run history
 Estimated duration
     The estimate of how long running the tests will take considers the number of workers and that a test class is not divided among them (see :ref:`textui.output.runtime.estimate`).
     It also considers that test classes with tests that are run in separate processes are run one after another in the main process, while the workers run other test classes.
+    No other test is run alongside test classes that must not be run in parallel, so the time that these take is included in full.
     Apart from that, it assumes that all workers are busy all the time.
-    The time it takes to start the workers, and the time during which workers are idle, for instance because of tests that must not be run in parallel, is not included.
+    The time it takes to start the workers, and the time during which workers are idle for other reasons, for instance because of a test that depends on a test of another test class, is not included.
     The test run therefore usually takes longer than estimated.
 
 Test impact analysis
