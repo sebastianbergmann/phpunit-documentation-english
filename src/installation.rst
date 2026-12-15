@@ -13,6 +13,9 @@ obtaining and using PHPUnit, let us have a look at installing and configuring th
 
 PHPUnit 12 requires PHP 8.3; using the latest version of PHP is highly recommended.
 
+A 64-bit build of PHP is required, 32-bit builds of PHP are not supported. The operating systems that PHPUnit is supported on
+are listed on the `PHPUnit website <https://phpunit.de/supported-versions.html#supported-platforms>`__.
+
 The following PHP extensions are required by PHPUnit:
 
 - ``ctype``
@@ -146,7 +149,7 @@ Native Binaries
 """""""""""""""
 
 The PHP Project provides native binaries for Windows at `windows.php.net <https://windows.php.net/>`_.
-Choose the appropriate binary package for your architecture (32-bit or 64-bit) and version of Windows and
+Choose a 64-bit (x64) binary package that is appropriate for your version of Windows and
 follow the installation instructions given on this website.
 
 Enable the ``mbstring`` extension by adding ``extension=mbstring`` to the ``php.ini`` configuration file used
@@ -690,26 +693,20 @@ Global Installation
 
 So far we have discussed how to install PHPUnit on a per-project basis, using either a PHP Archive (PHAR) or Composer.
 
-For the sake of completeness, we shall also discuss the possibility of installing PHPUnit globally. What we mean by that is having one global installation of PHPUnit where the command-line tool, ``phpunit``, is on your ``$PATH`` to make it globally available in all your projects.
+A global installation is a single installation of PHPUnit that is shared by all your projects. Examples are a PHAR in a
+directory that is on your ``$PATH``, an installation using ``composer global require``, and a package provided by the
+package manager of your operating system.
 
-A common approach for installing PHPUnit globally is to download a release of PHPUnit packaged as a PHP archive, make it executable, and put it into your ``$PATH``:
+`Global installations of PHPUnit are not supported. <https://phpunit.de/supported-versions.html#supported-installation-methods>`__
 
-.. code::
+The test suite of a project is written for a specific version of PHPUnit, and the different projects you work on may require
+different versions of PHPUnit. Use a project-local installation of the version of PHPUnit that the project at hand requires.
 
-    wget -O phpunit.phar https://phar.phpunit.de/phpunit-12.phar
-    chmod +x phpunit.phar
-    sudo mv phpunit.phar /usr/local/bin/phpunit
-    phpunit --version
-    PHPUnit 12.5.0 by Sebastian Bergmann and contributors.
+A package provided by the package manager of your operating system may also combine PHPUnit with versions of its dependencies
+that PHPUnit has not been tested with.
 
-Composer can also be used to perform a global installation of PHPUnit.
-
-Using such a global installation of PHPUnit is almost always a bad idea as the different projects you work on may require
-different versions of PHPUnit, for instance.
-
-It is therefore best to use a project-local installation of the version of PHPUnit that should be used for the project at hand.
-
-Consequently, the package manager of your operating system should not be used to install PHPUnit as this would result in a global installation of PHPUnit.
+If you run into a problem while using a global installation of PHPUnit, please reproduce it with a project-local installation
+before you report it.
 
 
 Web Server
