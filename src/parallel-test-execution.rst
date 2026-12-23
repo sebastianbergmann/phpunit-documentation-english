@@ -51,8 +51,8 @@ Use ``auto`` instead of a number to let PHPUnit use one worker for each CPU core
     $ ./tools/phpunit --parallel auto
 
 How much faster a test suite runs in parallel depends on the test suite.
-Starting the workers takes time, each of them loads the bootstrap script and the test classes, and a test class is never divided among workers.
-A test suite that takes a second or two to run sequentially gains little, and a test suite whose time is dominated by a single test class cannot run faster than this one test class does.
+Starting the workers takes time, each of them loads the bootstrap script and the test classes, and a test class is not divided among workers unless it asks for it.
+A test suite that takes a second or two to run sequentially gains little, and a test suite whose time is dominated by a single test class cannot run faster than this one test class does, unless the tests of this test class can be divided (see :ref:`parallel-test-execution.run-tests-in-parallel`).
 
 A few details are worth knowing:
 
@@ -75,6 +75,7 @@ How tests are distributed
 The test class is the unit of distribution.
 All tests of a test class are run by the same worker, one after another, in the order in which a sequential run would run them.
 Tests of the same test class are never run at the same time.
+The only exception are test classes that use the :ref:`RunTestsInParallel <appendixes.attributes.RunTestsInParallel>` attribute to opt out of this (see :ref:`parallel-test-execution.run-tests-in-parallel`).
 
 This means that everything that connects the tests of a test class works as it does in a sequential run:
 
@@ -113,6 +114,43 @@ The same is true for the reports and logs that PHPUnit writes, for instance in J
 The only visible differences are the ``Parallel`` line and the rhythm of the progress output: the progress of the test class whose turn it is to be reported is shown while it runs, the progress of a test class that had to wait is shown at once.
 
 
+.. _parallel-test-execution.run-tests-in-parallel:
+
+Dividing the tests of a test class among workers
+================================================
+
+A parallel run takes at least as long as the test class that takes longest.
+This is a problem for a test suite in which one test class takes most of the time, for instance because it has a test method with a data provider that provides hundreds of data sets.
+
+The :ref:`RunTestsInParallel <appendixes.attributes.RunTestsInParallel>` attribute allows PHPUnit to divide the tests of a test class among the workers:
+
+.. literalinclude:: examples/parallel-test-execution/run-tests-in-parallel/tests/TemplateTest.php
+   :caption: A test class whose tests are divided among workers
+   :language: php
+
+The tests are divided into at most as many parts as there are workers, both between test methods and between the data sets of a data provider.
+The durations recorded in the :ref:`test run history <appendixes.xml-configuration-file.phpunit.recordTestRunHistory>` are used to make the parts take about the same time.
+When no durations are recorded, each part has about the same number of tests.
+
+You do not need this attribute to use ``--parallel``.
+It gives up the guarantee that all tests of a test class are run by the same process, one after another, and only the author of a test class knows whether its tests rely on that.
+Before you use it, make sure that the following is not a problem for the test class:
+
+- The methods that are called before the first and after the last test of a test class, such as ``setUpBeforeClass()`` and ``tearDownAfterClass()``, are called for each part. An error in such a method can therefore be reported more than once.
+- What a test leaves behind in the process, for instance in a static property, is not available to tests that are run by another worker.
+- Tests of the test class are run at the same time. When they use the same file, database, or other resource outside of the PHP process, each worker needs a resource of its own (see :ref:`parallel-test-execution.writing-tests.worker-identity`).
+
+Some tests are not separated from each other:
+
+- A test and the tests of the same test class that it depends on are run by the same worker, together with the tests between them.
+- The repetitions and retries of a test (see :ref:`flaky-tests`) and the examples of a property (see :ref:`property-based-testing`) are run by the same worker.
+
+The attribute has no effect on a test class that must not be run in parallel (see :ref:`parallel-test-execution.do-not-run-in-parallel`) or that is run in the main process (see :ref:`parallel-test-execution.main-process`).
+It is inherited from parent classes.
+
+Results are reported as if the test class had not been divided: it is one test suite in the logs, and its tests are reported in the order in which a sequential run would run them.
+
+
 .. _parallel-test-execution.do-not-run-in-parallel:
 
 Tests that must not be run in parallel
@@ -131,7 +169,7 @@ When the XML configuration file configures more than one test suite, they are ru
 Their results are reported when it is their turn, like those of any other test class.
 
 The attribute can be used on a test class and on a test method.
-Used on a test method, it has the same effect as on the test class of that method, because the tests of a test class are not divided.
+Used on a test method, it has the same effect as on the test class of that method, because PHPUnit decides for a test class as a whole whether it is run alone.
 The attribute is inherited from parent classes.
 
 Use this attribute for the few tests that cannot share the machine with other tests, for instance because they change something that all other tests rely on.
@@ -350,6 +388,7 @@ Replacing workers
 
 A worker runs many test classes, and whatever their tests leave behind in the process accumulates: the values of static properties, caches, objects that are not freed.
 When this becomes a problem, for instance because the workers run out of memory towards the end of a long test run, PHPUnit can replace a worker with a new process after it has run a number of test classes.
+A part of a test class whose tests are divided among workers counts as a test class.
 
 This is configured using the ``--recycle-workers-after`` CLI option or the :ref:`numberOfTestClassesBeforeWorkerRecycling <appendixes.xml-configuration-file.phpunit.numberOfTestClassesBeforeWorkerRecycling>` attribute of the XML configuration file:
 
@@ -387,6 +426,8 @@ A new worker process is started in place of the one that ended and runs the test
 
 When a worker ends before a result of the test class that it was running has been reported, PHPUnit runs this test class again, once, in a new worker process.
 All of its tests are then run again, including those that were run before the worker ended, and so are the methods that are called before the first and after the last test of the test class.
+
+When the tests of the test class are divided among workers (see :ref:`parallel-test-execution.run-tests-in-parallel`), all of this only applies to the part that the worker was running.
 
 
 .. _parallel-test-execution.other-features:
@@ -431,7 +472,7 @@ Test run history
     The test run history is recorded by the main process and covers the tests that were run by workers.
 
 Estimated duration
-    The estimate of how long running the tests will take considers the number of workers and that a test class is not divided among them (see :ref:`textui.output.runtime.estimate`).
+    The estimate of how long running the tests will take considers the number of workers and whether a test class can be divided among them (see :ref:`textui.output.runtime.estimate`).
     It also considers that test classes with tests that are run in separate processes are run one after another in the main process, while the workers run other test classes.
     No other test is run alongside test classes that must not be run in parallel, so the time that these take is included in full.
     Apart from that, it assumes that all workers are busy all the time.
@@ -452,7 +493,7 @@ Test runner extensions
 Limitations
 ===========
 
-- The tests of a test class are not run in parallel. A test suite that consists of few, large test classes gains less than a test suite with many small test classes.
+- The tests of a test class are not run in parallel unless the test class allows it (see :ref:`parallel-test-execution.run-tests-in-parallel`). A test suite that consists of few, large test classes gains less than a test suite with many small test classes.
 - Parallel test execution cannot be enabled in the XML configuration file.
 - Tests that are run in separate processes, tests that depend on tests of another test class, and the tests of the test classes they depend on are not run by workers (see :ref:`parallel-test-execution.main-process`).
 - A data provider is invoked more than once and has to provide the same data sets, under the same names, each time (see :ref:`parallel-test-execution.writing-tests.data-providers`).

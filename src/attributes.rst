@@ -2081,7 +2081,7 @@ the last one wins.
 Parallel Test Execution
 =======================
 
-The attribute documented in this section is used for :ref:`running tests in parallel <parallel-test-execution>`.
+The attributes documented in this section are used for :ref:`running tests in parallel <parallel-test-execution>`.
 
 .. _appendixes.attributes.DoNotRunInParallel:
 
@@ -2098,7 +2098,7 @@ The ``DoNotRunInParallel`` attribute can be used to exclude a test class from pa
 When tests are run in parallel, using the ``--parallel`` CLI option, no other test is run while the tests of such a test class are run.
 To achieve this, PHPUnit runs such a test class before the other tests of its test suite.
 
-The tests of a test class are always run by the same process.
+PHPUnit decides for a test class as a whole whether it is run alone.
 Using the attribute on a test method therefore has the same effect as using it on the test class of that method.
 
 This attribute is inherited from parent classes: if a parent class is annotated with ``#[DoNotRunInParallel]``, all child classes are excluded from parallel test execution as well.
@@ -2122,6 +2122,50 @@ The attribute has no effect when tests are not run in parallel.
     }
 
 See :ref:`parallel-test-execution.do-not-run-in-parallel` for details.
+
+
+.. _appendixes.attributes.RunTestsInParallel:
+
+``RunTestsInParallel``
+----------------------
+
++-------------+--------------+------------+
+| Class Level | Method Level | Repeatable |
++=============+==============+============+
+| yes         | no           | no         |
++-------------+--------------+------------+
+
+The ``RunTestsInParallel`` attribute can be used to allow PHPUnit to divide the tests of a test class among worker processes when tests are run in parallel, using the ``--parallel`` CLI option.
+
+Without this attribute, all tests of a test class are run by the same process, one after another.
+A test class with this attribute gives up this guarantee: its tests are run by more than one process, at the same time, and methods such as ``setUpBeforeClass()`` and ``tearDownAfterClass()`` are called more than once.
+
+This attribute is inherited from parent classes.
+
+The attribute has no effect when tests are not run in parallel.
+It also has no effect on a test class that must not be run in parallel, or that is run in the main process.
+
+.. code-block:: php
+    :caption: Using the ``RunTestsInParallel`` attribute
+
+    <?php declare(strict_types=1);
+    use PHPUnit\Framework\Attributes\DataProvider;
+    use PHPUnit\Framework\Attributes\RunTestsInParallel;
+    use PHPUnit\Framework\TestCase;
+
+    #[RunTestsInParallel]
+    final class TemplateTest extends TestCase
+    {
+        #[DataProvider('templates')]
+        public function testTemplateCanBeRendered(string $file): void
+        {
+            // ...
+        }
+
+        // ...
+    }
+
+See :ref:`parallel-test-execution.run-tests-in-parallel` for details.
 
 
 .. _appendixes.attributes.test-impact-analysis:

@@ -379,7 +379,7 @@ Consequently, when all tests of a test class are run in separate processes and a
 Sharing Fixture and Parallel Test Execution
 -------------------------------------------
 
-When tests are run in parallel (see :ref:`parallel-test-execution`), all tests of a test class are run by the same worker process. The before-first-test and after-last-test methods are called once, in this worker process, and a fixture that is shared using these methods is available to all tests of the test class, as it is when tests are not run in parallel.
+When tests are run in parallel (see :ref:`parallel-test-execution`), all tests of a test class are run by the same worker process. The before-first-test and after-last-test methods are called once, in this worker process, and a fixture that is shared using these methods is available to all tests of the test class, as it is when tests are not run in parallel. This does not apply to a test class whose tests are divided among worker processes (see :ref:`parallel-test-execution.run-tests-in-parallel`).
 
 Test classes that are run at the same time by different worker processes do not share anything inside PHP. They can still get in each other's way when their fixtures use the same resource outside of PHP, for instance the same database. :ref:`parallel-test-execution.writing-tests.worker-identity` explains how each worker process can be given a resource of its own.
 
