@@ -406,8 +406,9 @@ XML configuration file, this isolation can be extended to static properties of c
    The backup and restore operations for global variables and static class properties use
    ``serialize()`` and ``unserialize()``.
 
-   Objects of some classes (e.g., ``PDO``) cannot be serialized and the backup operation
-   will break when such an object is stored e.g. in the ``$GLOBALS`` array.
+   Values that cannot be serialized, such as a ``PDO`` object or a closure, are not backed up.
+   A global variable with such a value is removed after the test, unless it is excluded from the
+   backup. A static property with such a value is not restored after the test.
 
 The ``PHPUnit\Framework\Attributes\BackupGlobals`` attribute can be used to control the
 backup and restore operations for global variables.
