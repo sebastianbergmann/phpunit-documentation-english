@@ -154,6 +154,12 @@ option on the :ref:`command-line <appendixes.cli-options.execution>` or by setti
 ``beStrictAboutChangesToGlobalState="true"`` in PHPUnit's
 :ref:`XML configuration file <appendixes.xml-configuration-file>`.
 
+.. admonition:: Deprecation: The strict check for changes to global state will be removed
+
+   This check will be hard-deprecated in PHPUnit 14 and it will be removed in PHPUnit 15.
+
+   See :ref:`fixtures.global-state` for what to use instead.
+
 
 .. _risky-tests.leaked-error-and-exception-handlers:
 

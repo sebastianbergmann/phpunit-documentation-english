@@ -22,6 +22,12 @@ PHPUnit can optionally backup all global and super-global variables before each 
 
 This attribute configures this operation for all tests. This configuration can be overridden using the ``BackupGlobals`` attribute on the test case class and test method level.
 
+.. admonition:: Deprecation: The ``backupGlobals`` attribute will be removed
+
+   The ``backupGlobals`` attribute will be hard-deprecated in PHPUnit 14 and it will be removed in PHPUnit 15.
+
+   See :ref:`fixtures.global-state` for what to use instead.
+
 .. _appendixes.xml-configuration-file.phpunit.backupStaticProperties:
 
 The ``backupStaticProperties`` Attribute
@@ -32,6 +38,12 @@ Possible values: ``true`` or ``false`` (default: ``false``)
 PHPUnit can optionally backup all static properties in all declared classes before each test and restore this backup after each test.
 
 This attribute configures this operation for all tests. This configuration can be overridden using the ``BackupStaticProperties`` attribute on the test case class and test method level.
+
+.. admonition:: Deprecation: The ``backupStaticProperties`` attribute will be removed
+
+   The ``backupStaticProperties`` attribute will be hard-deprecated in PHPUnit 14 and it will be removed in PHPUnit 15.
+
+   See :ref:`fixtures.global-state` for what to use instead.
 
 .. _appendixes.xml-configuration-file.phpunit.bootstrap:
 
@@ -533,6 +545,12 @@ The ``beStrictAboutChangesToGlobalState`` Attribute
 Possible values: ``true`` or ``false`` (default: ``false``)
 
 This attribute configures whether PHPUnit should mark a test as risky when global state is manipulated by the code under test (or the test code).
+
+.. admonition:: Deprecation: The ``beStrictAboutChangesToGlobalState`` attribute will be removed
+
+   The ``beStrictAboutChangesToGlobalState`` attribute will be hard-deprecated in PHPUnit 14 and it will be removed in PHPUnit 15.
+
+   See :ref:`fixtures.global-state` for what to use instead.
 
 .. _appendixes.xml-configuration-file.phpunit.beStrictAboutOutputDuringTests:
 
