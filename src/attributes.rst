@@ -1185,6 +1185,10 @@ Test Isolation
 The ``BackupGlobals`` attribute can be used to specify that global and super-global variables
 should be backed up before a test and then restored after the test has been run.
 
+``BackupGlobals(false)`` only has an effect on a test method whose test class uses ``BackupGlobals(true)``:
+the backup is then disabled for this test method. It does not disable a backup that is enabled for all
+tests, either using ``backupGlobals="true"`` in the XML configuration file or using the ``--globals-backup`` option.
+
 
 .. _appendixes.attributes.ExcludeGlobalVariableFromBackup:
 
@@ -1215,6 +1219,10 @@ variables.
 
 The ``BackupStaticProperties`` attribute can be used to specify that static properties of classes
 should be backed up before a test and then restored after the test has been run.
+
+``BackupStaticProperties(false)`` only has an effect on a test method whose test class uses ``BackupStaticProperties(true)``:
+the backup is then disabled for this test method. It does not disable a backup that is enabled for all
+tests, either using ``backupStaticProperties="true"`` in the XML configuration file or using the ``--static-backup`` option.
 
 
 .. _appendixes.attributes.ExcludeStaticPropertyFromBackup:
