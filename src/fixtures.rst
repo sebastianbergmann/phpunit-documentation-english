@@ -415,15 +415,15 @@ In PHP, global variables work like this:
 Besides global variables, static properties of classes are also part of
 the global state.
 
-.. admonition:: Deprecation: The features for dealing with global state will be removed
+.. admonition:: Deprecation: The features for dealing with global state are deprecated
 
    The features for backing up and restoring global state that are described in this section, the
    :ref:`strict check for changes to global state <risky-tests.global-state-manipulation>`, and the
    :ref:`preservation of global state <appendixes.attributes.PreserveGlobalState>` for tests that are
-   run in separate processes will be removed in PHPUnit 15.
+   run in separate processes are deprecated and will be removed in PHPUnit 15.
 
-   The attributes are soft-deprecated since PHPUnit 13.5.7.
-   The attributes, the CLI options, and the XML configuration attributes will be hard-deprecated in PHPUnit 14.
+   PHPUnit triggers a PHPUnit deprecation when one of the attributes, CLI options, or XML configuration attributes is used.
+   This includes settings such as ``backupGlobals="false"`` that only state what is the default. These can be deleted.
 
    Use the following instead:
 
@@ -437,7 +437,8 @@ the global state.
    There is no replacement for the strict check. Running the tests in random order, using ``--order-by random``, finds
    tests that depend on what another test left behind.
 
-   See `GitHub issue #7296 <https://github.com/sebastianbergmann/phpunit/issues/7296>`_ for details.
+   See GitHub issues `#7296 <https://github.com/sebastianbergmann/phpunit/issues/7296>`_ and
+   `#7297 <https://github.com/sebastianbergmann/phpunit/issues/7297>`_ for details.
 
 PHPUnit can optionally run your tests in a way where changes to global and super-global variables
 (``$GLOBALS``, ``$_ENV``, ``$_POST``, ``$_GET``, ``$_COOKIE``, ``$_SERVER``, ``$_FILES``,

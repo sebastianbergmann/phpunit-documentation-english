@@ -22,9 +22,10 @@ PHPUnit can optionally backup all global and super-global variables before each 
 
 This attribute configures this operation for all tests. This configuration can be overridden using the ``BackupGlobals`` attribute on the test case class and test method level.
 
-.. admonition:: Deprecation: The ``backupGlobals`` attribute will be removed
+.. admonition:: Deprecation: The ``backupGlobals`` attribute is deprecated
 
-   The ``backupGlobals`` attribute will be hard-deprecated in PHPUnit 14 and it will be removed in PHPUnit 15.
+   The ``backupGlobals`` attribute is deprecated and will be removed in PHPUnit 15.
+   PHPUnit triggers a PHPUnit deprecation when it is used, whatever its value is.
 
    See :ref:`fixtures.global-state` for what to use instead.
 
@@ -39,9 +40,10 @@ PHPUnit can optionally backup all static properties in all declared classes befo
 
 This attribute configures this operation for all tests. This configuration can be overridden using the ``BackupStaticProperties`` attribute on the test case class and test method level.
 
-.. admonition:: Deprecation: The ``backupStaticProperties`` attribute will be removed
+.. admonition:: Deprecation: The ``backupStaticProperties`` attribute is deprecated
 
-   The ``backupStaticProperties`` attribute will be hard-deprecated in PHPUnit 14 and it will be removed in PHPUnit 15.
+   The ``backupStaticProperties`` attribute is deprecated and will be removed in PHPUnit 15.
+   PHPUnit triggers a PHPUnit deprecation when it is used, whatever its value is.
 
    See :ref:`fixtures.global-state` for what to use instead.
 
@@ -546,9 +548,10 @@ Possible values: ``true`` or ``false`` (default: ``false``)
 
 This attribute configures whether PHPUnit should mark a test as risky when global state is manipulated by the code under test (or the test code).
 
-.. admonition:: Deprecation: The ``beStrictAboutChangesToGlobalState`` attribute will be removed
+.. admonition:: Deprecation: The ``beStrictAboutChangesToGlobalState`` attribute is deprecated
 
-   The ``beStrictAboutChangesToGlobalState`` attribute will be hard-deprecated in PHPUnit 14 and it will be removed in PHPUnit 15.
+   The ``beStrictAboutChangesToGlobalState`` attribute is deprecated and will be removed in PHPUnit 15.
+   PHPUnit triggers a PHPUnit deprecation when it is used, whatever its value is.
 
    See :ref:`fixtures.global-state` for what to use instead.
 

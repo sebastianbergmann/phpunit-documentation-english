@@ -1899,8 +1899,8 @@ has been run.
 
 .. admonition:: Deprecation: The ``BackupGlobals`` attribute is deprecated
 
-   The ``BackupGlobals`` attribute is soft-deprecated since PHPUnit 13.5.7.
-   It will be hard-deprecated in PHPUnit 14 and it will be removed in PHPUnit 15.
+   The ``BackupGlobals`` attribute is deprecated and will be removed in PHPUnit 15.
+   PHPUnit triggers a PHPUnit deprecation for each test that uses it.
 
    See :ref:`fixtures.global-state` for what to use instead.
 
@@ -1922,8 +1922,8 @@ variables.
 
 .. admonition:: Deprecation: The ``ExcludeGlobalVariableFromBackup`` attribute is deprecated
 
-   The ``ExcludeGlobalVariableFromBackup`` attribute is soft-deprecated since PHPUnit 13.5.7.
-   It will be hard-deprecated in PHPUnit 14 and it will be removed in PHPUnit 15.
+   The ``ExcludeGlobalVariableFromBackup`` attribute is deprecated and will be removed in PHPUnit 15.
+   PHPUnit triggers a PHPUnit deprecation for each test that uses it.
 
    See :ref:`fixtures.global-state` for what to use instead.
 
@@ -1945,8 +1945,8 @@ been run.
 
 .. admonition:: Deprecation: The ``BackupStaticProperties`` attribute is deprecated
 
-   The ``BackupStaticProperties`` attribute is soft-deprecated since PHPUnit 13.5.7.
-   It will be hard-deprecated in PHPUnit 14 and it will be removed in PHPUnit 15.
+   The ``BackupStaticProperties`` attribute is deprecated and will be removed in PHPUnit 15.
+   PHPUnit triggers a PHPUnit deprecation for each test that uses it.
 
    See :ref:`fixtures.global-state` for what to use instead.
 
@@ -1969,8 +1969,8 @@ properties of classes.
 
 .. admonition:: Deprecation: The ``ExcludeStaticPropertyFromBackup`` attribute is deprecated
 
-   The ``ExcludeStaticPropertyFromBackup`` attribute is soft-deprecated since PHPUnit 13.5.7.
-   It will be hard-deprecated in PHPUnit 14 and it will be removed in PHPUnit 15.
+   The ``ExcludeStaticPropertyFromBackup`` attribute is deprecated and will be removed in PHPUnit 15.
+   PHPUnit triggers a PHPUnit deprecation for each test that uses it.
 
    See :ref:`fixtures.global-state` for what to use instead.
 
@@ -2034,8 +2034,8 @@ the child process when a test is run in a separate process.
 
 .. admonition:: Deprecation: The ``PreserveGlobalState`` attribute is deprecated
 
-   The ``PreserveGlobalState`` attribute is soft-deprecated since PHPUnit 13.5.7.
-   It will be hard-deprecated in PHPUnit 14 and it will be removed in PHPUnit 15.
+   The ``PreserveGlobalState`` attribute is deprecated and will be removed in PHPUnit 15.
+   PHPUnit triggers a PHPUnit deprecation for each test that uses it.
 
    See :ref:`fixtures.global-state` for what to use instead.
 
