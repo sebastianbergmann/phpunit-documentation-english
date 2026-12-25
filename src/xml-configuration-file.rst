@@ -20,7 +20,7 @@ Possible values: ``true`` or ``false`` (default: ``false``)
 
 PHPUnit can optionally backup all global and super-global variables before each test and restore this backup after each test.
 
-This attribute configures this operation for all tests. This configuration can be overridden using the ``BackupGlobals`` attribute on the test case class and test method level.
+This attribute configures this operation for all tests. When it is ``false``, the operation can be enabled for individual test classes and test methods using the ``BackupGlobals`` attribute. When it is ``true``, the operation cannot be disabled using ``BackupGlobals(false)``.
 
 .. admonition:: Deprecation: The ``backupGlobals`` attribute is deprecated
 
@@ -38,7 +38,7 @@ Possible values: ``true`` or ``false`` (default: ``false``)
 
 PHPUnit can optionally backup all static properties in all declared classes before each test and restore this backup after each test.
 
-This attribute configures this operation for all tests. This configuration can be overridden using the ``BackupStaticProperties`` attribute on the test case class and test method level.
+This attribute configures this operation for all tests. When it is ``false``, the operation can be enabled for individual test classes and test methods using the ``BackupStaticProperties`` attribute. When it is ``true``, the operation cannot be disabled using ``BackupStaticProperties(false)``.
 
 .. admonition:: Deprecation: The ``backupStaticProperties`` attribute is deprecated
 
