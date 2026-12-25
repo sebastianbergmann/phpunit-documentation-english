@@ -24,6 +24,7 @@ The following PHP extensions are required by PHPUnit:
 - ``json``
 - ``libxml``
 - ``mbstring``
+- ``sqlite3``
 - ``tokenizer``
 - ``xmlwriter``
 
@@ -58,6 +59,7 @@ Here is how you install PHP's command-line interpreter together with the extensi
                      php-json \
                      php-mbstring \
                      php-process \
+                     php-sqlite3 \
                      php-xml \
                      php-pecl-pcov \
                      php-pecl-xdebug
@@ -78,6 +80,7 @@ together with the extensions required for PHPUnit:
 
     sudo apt install php8.5-cli \
                      php8.5-mbstring \
+                     php8.5-sqlite3 \
                      php8.5-xml \
                      php8.5-pcov \
                      php8.5-xdebug
@@ -94,6 +97,7 @@ Here is how you install PHP's command-line interpreter together with the extensi
     sudo apt install php-cli \
                      php-json \
                      php-mbstring \
+                     php-sqlite3 \
                      php-xml \
                      php-pcov \
                      php-xdebug
@@ -150,8 +154,8 @@ The PHP Project provides native binaries for Windows at `windows.php.net <https:
 Choose a 64-bit (x64) binary package that is appropriate for your version of Windows and
 follow the installation instructions given on this website.
 
-Enable the ``mbstring`` extension by adding ``extension=mbstring`` to the ``php.ini`` configuration file used
-by the PHP command-line interpreter.
+Enable the ``mbstring`` and ``sqlite3`` extensions by adding ``extension=mbstring`` and ``extension=sqlite3`` to the
+``php.ini`` configuration file used by the PHP command-line interpreter.
 
 
 Windows Subsystem for Linux
