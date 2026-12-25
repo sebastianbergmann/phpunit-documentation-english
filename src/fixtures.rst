@@ -424,6 +424,7 @@ only applies to static class properties, not static variables within functions.
 
 The ``PHPUnit\Framework\Attributes\ExcludeStaticPropertyFromBackup`` attribute can be used
 to exclude specific static properties from the backup and restore operations for static properties.
+A static property that is inherited has to be excluded for the class that declares it.
 
 .. admonition:: Note
 
@@ -432,9 +433,10 @@ to exclude specific static properties from the backup and restore operations for
    did not have ``BackupStaticProperties(true)``, then that value will be backed up and restored —
    not the originally declared default value.
 
-   The same applies to static properties of classes that were newly loaded/declared within a test.
-   They cannot be reset to their originally declared default value after the test, since that value
-   is unknown. Whichever value is set will leak into subsequent tests.
+   Static properties of classes that are loaded while a test is run are reset to their declared
+   default values after the test. This is not possible for typed properties that are declared
+   without a default value, because PHP cannot make them uninitialized again. Whichever value
+   is set will leak into subsequent tests.
 
 For unit tests, it is recommended to explicitly reset the values of static properties under test
 in your ``setUp()`` code instead (and ideally also ``tearDown()``, so as to not affect subsequently

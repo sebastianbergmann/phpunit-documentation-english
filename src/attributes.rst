@@ -1231,6 +1231,7 @@ should be backed up before a test and then restored after the test has been run.
 The ``ExcludeStaticPropertyFromBackup(string $className, string $propertyName)`` attribute can be
 used to exclude the specified static property from the backup and restore operations for static
 properties of classes.
+``$className`` has to be the class that declares the property, not a class that inherits it.
 
 
 .. _appendixes.attributes.RunInSeparateProcess:
