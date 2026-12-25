@@ -204,13 +204,18 @@ State That Is Kept Between Runs
 -------------------------------
 
 Test run history
-   The status and duration of each test are written at the end of a run, unless this is
-   disabled with ``--do-not-record-test-run-history`` or the
+   The status and duration of each test, and the counterexamples of
+   :ref:`properties <property-based-testing>` that were falsified, are added to an SQLite
+   database at the end of a run, unless this is disabled with
+   ``--do-not-record-test-run-history`` or the
    :ref:`recordTestRunHistory <appendixes.xml-configuration-file.phpunit.recordTestRunHistory>`
-   attribute. The file is ``test-run-history`` in the cache directory. When no cache directory
-   is configured, it is ``.phpunit.result.cache`` in the directory of the XML configuration
-   file or, when no XML configuration file is used, in the directory of the ``phpunit`` script.
-   When the file cannot be written, a test runner warning is triggered.
+   attribute, which also explains how long they are kept. The file is ``test-run-history`` in
+   the cache directory. When no cache directory is configured, it is
+   ``.phpunit.result.cache`` in the directory of the XML configuration file or, when no XML
+   configuration file is used, in the directory of the ``phpunit`` script. While SQLite writes
+   to this file, it uses a temporary file in the same directory that has the same name with
+   ``-journal`` appended, and deletes it afterwards. When the database cannot be written, a
+   test runner warning is triggered.
 
 Test index
    An index of the test files is written to ``test-index`` in the cache directory when this is

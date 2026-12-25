@@ -38,7 +38,7 @@ Configuration
 ``--cache-directory <dir>``
    Specifies the directory where PHPUnit stores data between test suite runs. The following data is stored in this directory:
 
-   - ``test-run-history``: Status and duration of each test from the previous test suite run (used for reordering tests based on previous defects or duration with the ``--order-by`` option, for instance)
+   - ``test-run-history``: Status and duration of each test from previous test suite runs (used for reordering tests based on previous defects or duration with the ``--order-by`` option, for instance)
    - ``code-coverage``: Results of static analysis of tested code and test code (only written when code coverage reporting is requested; significantly improves performance of code coverage analysis on subsequent runs)
 
    The directory is created when PHPUnit loads the configuration, also by an invocation that does not run tests. Tests are not run when the directory cannot be created or cannot be written to (see :ref:`appendixes.xml-configuration-file.phpunit.cacheDirectory`).

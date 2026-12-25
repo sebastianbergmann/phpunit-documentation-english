@@ -48,7 +48,7 @@ The ``cacheDirectory`` Attribute
 This attribute configures the directory in which PHPUnit stores data between test suite runs.
 The following data is stored in this directory:
 
-- ``test-run-history``: Status and duration of each test from the previous test suite run (used for reordering tests based on previous defects or duration, for instance; see below)
+- ``test-run-history``: Status and duration of each test from previous test suite runs (used for reordering tests based on previous defects or duration, for instance; see below)
 - ``test-index``: What is known about the tests in each test file without loading it (only written when this is enabled, see :ref:`appendixes.xml-configuration-file.phpunit.cacheTestIndex`; used to not load test files that cannot contribute a test when tests are selected by group or by name)
 - ``test-impact-data``: What each test depends on (only written when the recording of test impact data is enabled, see :ref:`appendixes.xml-configuration-file.phpunit.recordTestImpactData`; used to only run the tests that can be affected by what changed, see :ref:`test-impact-analysis`)
 - ``code-coverage``: Results of static analysis of tested code and test code (only written when code coverage reporting is requested; significantly improves performance of code coverage analysis on subsequent runs)
@@ -112,6 +112,8 @@ The ``recordTestRunHistory`` Attribute
 Possible values: ``true`` or ``false`` (default: ``true``)
 
 This attribute configures the recording of the status and duration of each test in the ``test-run-history`` file. This is required for ordering tests by defects or duration with the ``executionOrder`` attribute (see :ref:`appendixes.xml-configuration-file.phpunit.executionOrder`). PHPUnit also uses it to estimate how long running the tests will take (see :ref:`textui.output.runtime.estimate`).
+
+The file is an SQLite database to which each test run adds its results. The results of the last 100 test runs are kept. Older results are deleted from time to time, unless they are the last that is known about a test. A file that PHPUnit cannot use, for instance because it is damaged or was written by a version of PHPUnit that uses another format, is replaced, and the test run history starts anew. The structure of the database is an implementation detail of PHPUnit and can change at any time.
 
 Use ``--do-not-record-test-run-history`` on the command line or set this attribute to ``false`` to prevent the writing of the ``test-run-history`` file.
 
