@@ -1397,6 +1397,13 @@ The ``BackupGlobals(bool $enabled)`` attribute can be used to specify whether gl
 super-global variables should be backed up before a test and then restored after the test
 has been run.
 
+.. admonition:: Deprecation: The ``BackupGlobals`` attribute is deprecated
+
+   The ``BackupGlobals`` attribute is soft-deprecated since PHPUnit 13.5.7.
+   It will be hard-deprecated in PHPUnit 14 and it will be removed in PHPUnit 15.
+
+   See :ref:`fixtures.global-state` for what to use instead.
+
 
 .. _appendixes.attributes.ExcludeGlobalVariableFromBackup:
 
@@ -1412,6 +1419,13 @@ has been run.
 The ``ExcludeGlobalVariableFromBackup(string $globalVariableName)`` attribute can be used to exclude
 the specified global variable from the backup and restore operations for global and super-global
 variables.
+
+.. admonition:: Deprecation: The ``ExcludeGlobalVariableFromBackup`` attribute is deprecated
+
+   The ``ExcludeGlobalVariableFromBackup`` attribute is soft-deprecated since PHPUnit 13.5.7.
+   It will be hard-deprecated in PHPUnit 14 and it will be removed in PHPUnit 15.
+
+   See :ref:`fixtures.global-state` for what to use instead.
 
 
 .. _appendixes.attributes.BackupStaticProperties:
@@ -1429,6 +1443,13 @@ The ``BackupStaticProperties(bool $enabled)`` attribute can be used to specify w
 properties of classes should be backed up before a test and then restored after the test has
 been run.
 
+.. admonition:: Deprecation: The ``BackupStaticProperties`` attribute is deprecated
+
+   The ``BackupStaticProperties`` attribute is soft-deprecated since PHPUnit 13.5.7.
+   It will be hard-deprecated in PHPUnit 14 and it will be removed in PHPUnit 15.
+
+   See :ref:`fixtures.global-state` for what to use instead.
+
 
 .. _appendixes.attributes.ExcludeStaticPropertyFromBackup:
 
@@ -1445,6 +1466,13 @@ The ``ExcludeStaticPropertyFromBackup(string $className, string $propertyName)``
 used to exclude the specified static property from the backup and restore operations for static
 properties of classes.
 ``$className`` has to be the class that declares the property, not a class that inherits it.
+
+.. admonition:: Deprecation: The ``ExcludeStaticPropertyFromBackup`` attribute is deprecated
+
+   The ``ExcludeStaticPropertyFromBackup`` attribute is soft-deprecated since PHPUnit 13.5.7.
+   It will be hard-deprecated in PHPUnit 14 and it will be removed in PHPUnit 15.
+
+   See :ref:`fixtures.global-state` for what to use instead.
 
 
 .. _appendixes.attributes.RunInSeparateProcess:
@@ -1503,6 +1531,13 @@ of the test runner (see :ref:`fixtures.sharing-fixture.separate-processes`).
 The ``PreserveGlobalState(bool $enabled)`` attribute can be used to specify whether
 the global state of the main PHPUnit test runner process should be made available in
 the child process when a test is run in a separate process.
+
+.. admonition:: Deprecation: The ``PreserveGlobalState`` attribute is deprecated
+
+   The ``PreserveGlobalState`` attribute is soft-deprecated since PHPUnit 13.5.7.
+   It will be hard-deprecated in PHPUnit 14 and it will be removed in PHPUnit 15.
+
+   See :ref:`fixtures.global-state` for what to use instead.
 
 
 .. _appendixes.attributes.WithEnvironmentVariable:

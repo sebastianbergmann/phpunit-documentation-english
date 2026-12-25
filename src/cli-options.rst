@@ -142,8 +142,12 @@ Execution
 ``--globals-backup``
    Backs up and restores the ``$GLOBALS`` superglobal before and after each test. This prevents tests from inadvertently affecting each other through global state.
 
+   This option will be hard-deprecated in PHPUnit 14 and it will be removed in PHPUnit 15. See :ref:`fixtures.global-state` for what to use instead.
+
 ``--static-backup``
    Backs up and restores static properties of all classes before and after each test. This prevents tests from affecting each other through shared static state.
+
+   This option will be hard-deprecated in PHPUnit 14 and it will be removed in PHPUnit 15. See :ref:`fixtures.global-state` for what to use instead.
 
 ``--strict-coverage``
    Enforces strict mode for code coverage metadata. Tests that execute code not declared in their ``#[Covers*]`` or ``#[Uses*]`` metadata will be marked as risky.
@@ -153,6 +157,8 @@ Execution
 
 ``--strict-global-state``
    Enforces strict checking of global state changes. Tests that modify global state (such as global variables, super-globals, or static properties) will be marked as risky.
+
+   This option will be hard-deprecated in PHPUnit 14 and it will be removed in PHPUnit 15. See :ref:`fixtures.global-state` for what to use instead.
 
 ``--disallow-test-output``
    Marks tests that produce output (via ``echo``, ``print``, etc.) as risky. This helps ensure tests only communicate results through assertions.
